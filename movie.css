@@ -402,3 +402,6 @@ footer span {
     width: 42px;
   }
 }
+.screen canvas {
+  filter: drop-shadow(0 12px 10px rgba(13, 40, 45, 0.15));
+}

@@ -1,4 +1,4 @@
-import { angle, wording } from "./preview.js";
+import { wording } from "./preview.js";
 import { solve } from "./engine/solver.js";
 import { setupReader, reader, options, inspect } from "./interaction.js";
 import { textbook } from "./lesson.js";
@@ -81,7 +81,7 @@ function openBook() {
   idx = 0;
   selectedScene = null;
   label = "171手の見本";
-  home();
+  home(false);
   update();
 }
 $("book").onclick = openBook;
@@ -128,7 +128,7 @@ function load(c, name, i = 0, practice = "", resumeLegacy = false) {
   label = name;
   trial = practice;
   $("modal").close();
-  home();
+  home(false);
   update();
 }
 const current = () =>
@@ -137,8 +137,7 @@ let previewing = false;
 function render(t = 0) {
   const b = current(),
     showPath = previewing && b.preview && !asking() && !t;
-  const [az, el] = showPath ? angle(b.preview) : [yaw, pitch];
-  draw(canvas, { ...b, showPath, noArrow: asking() }, az, el, t);
+  draw(canvas, { ...b, showPath, noArrow: asking() }, yaw, pitch, t);
 }
 function showRoute(on) {
   const p = current().preview;
@@ -165,10 +164,10 @@ $("switchPath").onclick = () => {
   update();
   showRoute(on);
 };
-function home() {
+function home(redraw = true) {
   yaw = 0.57;
   pitch = 0.41;
-  render();
+  if (redraw) render();
 }
 function save() {
   if (reading) return;
@@ -342,7 +341,6 @@ async function run(preview = false, remaining = 1) {
   do {
     const b = current(),
       ms = 1000 / +$("speed").value;
-    if (yaw !== 0.57 || pitch !== 0.41) home();
     if (auto && voice && (b.first || b.intro || b.compare)) {
       await speak(
         reading && b.first
@@ -355,30 +353,7 @@ async function run(preview = false, remaining = 1) {
     if (hasGuide) {
       if (auto) await sleep(Math.max(950, ms));
       if (version !== epoch) return;
-      // Ease back from the inspection angle before showing the actual turn.
-      const [a0, e0] = angle(b.preview);
       previewing = false;
-      $("routeText").textContent = "回し方を確認";
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const t0 = performance.now();
-        await new Promise((resolve) => {
-          function settle(now) {
-            if (version !== epoch) return resolve();
-            const u = Math.max(0, Math.min(1, (now - t0) / 480));
-            const t = u * u * (3 - 2 * u);
-            draw(
-              canvas,
-              { ...b, noArrow: true },
-              a0 + (yaw - a0) * t,
-              e0 + (pitch - e0) * t,
-            );
-            if (u === 1) resolve();
-            else requestAnimationFrame(settle);
-          }
-          requestAnimationFrame(settle);
-        });
-      }
-      if (version !== epoch) return;
       showRoute(false);
       await sleep(Math.max(420, ms * 0.46));
       if (version !== epoch) return;

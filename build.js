@@ -21,6 +21,8 @@ writeFileSync(
       () =>
         "<!--\n" +
         read("LICENSE", "utf8") +
+        "\n" +
+        read("node_modules/three/LICENSE", "utf8") +
         "\n-->\n<script>" +
         js.text +
         "</script>",
@@ -56,6 +58,8 @@ writeFileSync(
       () =>
         "<!--\n" +
         read("LICENSE", "utf8") +
+        "\n" +
+        read("node_modules/three/LICENSE", "utf8") +
         "\n-->\n<script>" +
         movie.outputFiles[0].text +
         "</script>",

@@ -1,7 +1,7 @@
 import { wording } from "./preview.js";
 import { textbook } from "./lesson.js";
 import { script } from "./script.js";
-import { angle } from "./preview.js";
+
 export function timeline(audio) {
   const beats = textbook();
   let elapsed = 0;
@@ -30,11 +30,16 @@ export function timeline(audio) {
           preview: ["7", "48"].includes(s.id) ? first.preview : null,
         };
     const preview = (still || first).preview;
-    const lead = preview ? 1.45 : 0.48;
+    // Allow each of the four spoken directions to land before the next one.
+    const lead =
+      s.id === "26" ? 0.26 : s.id === "30" ? 0.21 : preview ? 1.45 : 0.48;
     const slow = ["26", "30"].includes(s.id);
     const tick = Math.max(
-      slow ? 1.45 : moves.length > 4 ? 0.6 : 0.85,
-      Math.min(slow ? 3 : 1.95, (slot - lead) / Math.max(1, moves.length)),
+      slow ? 1.08 : moves.length > 4 ? 0.52 : 0.76,
+      Math.min(
+        slow ? 2.7 : moves.length >= 4 ? 0.83 : 1.65,
+        (slot - lead) / Math.max(1, moves.length),
+      ),
     );
     const start = elapsed;
     elapsed += Math.max(slot + 0.48, lead + tick * moves.length + 0.42);
@@ -51,24 +56,27 @@ export function frame(s, time) {
   const b = s.still || s.moves[i];
   const u = (elapsed - s.lead) / s.tick - i;
   const t = s.still ? 0 : ease(Math.max(0, Math.min(1, (u - 0.21) / 0.72)));
-  const movingLeft =
-    b.hand === "左" || b.token?.startsWith("L") || s.id === "29";
-  const yaw = movingLeft ? -0.56 : 0.56;
-  const pitch =
-    s.step === 5 ? 0.64 : s.step === 7 && s.id !== "90" ? -0.39 : 0.43;
-  const path = b.preview && i === 0 && (s.still || elapsed < s.lead);
-  const a = path ? angle(b.preview) : [yaw, pitch];
-  const progress = s.still
-    ? 0
-    : path
-      ? ease(Math.max(0, (elapsed - s.lead + 0.45) / 0.45))
-      : 1;
-  const showPath = !!path && (s.still || elapsed < s.lead - 0.45);
+  // Keep a single view across individual turns. Only tilt for the lower
+  // corners and return to the opening pose during the final celebration.
+  const pan = ease(Math.min(1, elapsed / 1.5));
+  const underside =
+    s.id === "66"
+      ? pan
+      : s.id === "90"
+        ? 1 - pan
+        : s.step >= 6 && s.id !== "65"
+          ? 1
+          : 0;
+  const showPath = !!(
+    b.preview &&
+    i === 0 &&
+    (s.still || elapsed < s.lead - 0.28)
+  );
   return {
-    b: { ...b, showPath, noArrow: !!path },
+    b: { ...b, showPath, noArrow: showPath },
     t,
-    yaw: a[0] + (yaw - a[0]) * progress,
-    pitch: a[1] + (pitch - a[1]) * progress,
+    yaw: 0.5,
+    pitch: 0.47 - 0.88 * underside,
     i,
   };
 }

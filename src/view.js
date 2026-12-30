@@ -1,189 +1,302 @@
-import { drawPreview } from "./preview.js";
-import { stickerGeometry, moveGeometry, faceNormals } from "./engine/cube.js";
-import { rotatePoint as rot } from "./engine/geometry.js";
-import { colors } from "./board.js";
-const add = (p, n, d) => p.map((v, i) => v + n[i] * d);
-const dirs = Object.values(faceNormals);
-const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-const tiles = [];
-for (let x = -1; x <= 1; x++)
-  for (let y = -1; y <= 1; y++)
-    for (let z = -1; z <= 1; z++) {
-      const point = [x, y, z];
-      for (const normal of dirs) {
-        const sticker = stickerGeometry.findIndex(
-          (s) => s.normal === normal && s.point.join() === point.join(),
+import * as T from "three";
+import {
+  mergeGeometries,
+  mergeVertices,
+} from "three/addons/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { stickerGeometry, moveGeometry } from "./engine/cube.js";
+import { rotatePoint } from "./engine/geometry.js";
+import { trace } from "./preview.js";
+import { draw as fallback } from "./fallback.js";
+
+const V = (...args) => new T.Vector3(...args);
+const up = V(0, 1, 0),
+  out = V(0, 0, 1);
+const palette = {
+  W: 0xfffaf0,
+  R: 0xed223c,
+  O: 0xff7411,
+  Y: 0xffdb06,
+  G: 0x00be76,
+  B: 0x1162ef,
+};
+const paint = (color, shininess = 40) =>
+  new T.MeshPhongMaterial({ color, shininess, specular: 0x42444b });
+function mesh(parent, shape, material, p = V()) {
+  const o = new T.Mesh(shape, material);
+  o.position.copy(p);
+  parent.add(o);
+  return o;
+}
+function link(parent, start, end, radius, material, tip = false) {
+  const delta = end.clone().sub(start);
+  const obj = mesh(
+    parent,
+    new T.CylinderGeometry(tip ? 0 : radius, radius, delta.length(), 20),
+    material,
+    start.clone().lerp(end, 0.5),
+  );
+  obj.quaternion.setFromUnitVectors(up, delta.normalize());
+}
+function pipe(parent, points, radius, material) {
+  mesh(
+    parent,
+    new T.TubeGeometry(
+      new T.CatmullRomCurve3(points),
+      points.length,
+      radius,
+      10,
+      false,
+    ),
+    material,
+  );
+}
+function studio() {
+  const surface = document.createElement("canvas");
+  const context = surface.getContext("webgl2", {
+    alpha: true,
+    antialias: true,
+  });
+  if (!context) return null;
+  const renderer = new T.WebGLRenderer({
+    canvas: surface,
+    context,
+    alpha: true,
+    antialias: true,
+  });
+  const scene = new T.Scene(),
+    root = new T.Group(),
+    camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.1, 40);
+  camera.position.z = 12;
+  scene.add(root, new T.HemisphereLight(0xfffcfa, 0xe3e8ff, 1.96));
+  for (const [point, intensity, tint] of [
+    [[-4, 7, 5], 1.65, 0xfff6e7],
+    [[4, 1, 3], 1.29, 0xe1efff],
+    [[2, 5, -4], 2, 0xffffff],
+  ]) {
+    const light = new T.DirectionalLight(tint, intensity);
+    light.position.set(...point);
+    scene.add(light);
+  }
+  const plastic = paint(0x111823, 24),
+    dark = paint(0x10152b),
+    white = paint(0xffffff),
+    violet = paint(0x7928ed),
+    red = paint(0xf2173c);
+  const colors = {};
+  for (const [id, hex] of Object.entries(palette)) {
+    colors[id] = paint(hex, 36);
+    colors[id + "-"] = paint(new T.Color(hex).multiplyScalar(0.57));
+  }
+  const body = mergeVertices(
+    new RoundedBoxGeometry(0.982, 0.982, 0.982, 2, 0.096),
+  );
+  const tile = mergeVertices(
+    new RoundedBoxGeometry(0.906, 0.906, 0.12, 2, 0.06),
+  );
+  const pieces = new Map(),
+    faces = [];
+  for (const [i, s] of stickerGeometry.entries()) {
+    if (!pieces.has(s.position)) {
+      const obj = mesh(root, body, plastic, V(...s.point));
+      pieces.set(s.position, { obj, point: s.point });
+    }
+    const obj = pieces.get(s.position).obj;
+    const tileMesh = mesh(
+      obj,
+      tile,
+      white,
+      V(...s.normal).multiplyScalar(0.456),
+    );
+    tileMesh.quaternion.setFromUnitVectors(out, V(...s.normal));
+    faces.push({ i, s, tileMesh });
+  }
+  const templates = {};
+  const ring = (templates.ring = new T.Group());
+  mesh(ring, new T.TorusGeometry(0.205, 0.058, 10, 48), dark, V(0, 0, 0.075));
+  mesh(ring, new T.TorusGeometry(0.205, 0.032, 10, 48), white, V(0, 0, 0.115));
+  for (const dashed of [true, false]) {
+    const frame = (templates[dashed ? "dash" : "focus"] = new T.Group());
+    for (let j = 0; j < 4; j++) {
+      const side = new T.Group();
+      frame.add(side);
+      side.rotation.z = (j * Math.PI) / 2;
+      link(side, V(-0.366, 0.366, 0.078), V(0.366, 0.366, 0.078), 0.038, dark);
+      const n = dashed ? 4 : 1;
+      for (let k = 0; k < n; k++) {
+        const x = -0.366 + (k * 0.732) / n;
+        link(
+          side,
+          V(x, 0.366, 0.11),
+          V(x + (dashed ? 0.119 : 0.732), 0.366, 0.11),
+          0.021,
+          white,
         );
-        const axes = dirs.filter((a) => !dot(a, normal));
-        tiles.push({ point, normal, sticker, u: axes[0], v: axes[1] });
       }
     }
+  }
+  // Batch each material once per sticker, including the 16 individual dashes.
+  for (const name of ["dash", "focus"]) {
+    const frame = templates[name];
+    frame.updateMatrixWorld();
+    const combined = new T.Group();
+    for (const material of [white, dark]) {
+      const parts = [];
+      frame.traverse((o) => {
+        if (o.material === material)
+          parts.push(o.geometry.applyMatrix4(o.matrixWorld));
+      });
+      mesh(combined, mergeGeometries(parts), material);
+    }
+    templates[name] = combined;
+  }
+  const guides = new T.Group();
+  root.add(guides);
+  function markers(b) {
+    for (const { i, s, tileMesh: m } of faces) {
+      const c = b.before.key[i],
+        id = b.before.piece(s.position);
+      const marked =
+        b.spots?.some((x) => x.color === c && id === x.piece) ||
+        (s.position.length === 1 && b.centers?.includes(c));
+      const dest = b.target?.includes(s.position);
+      const selected = b.focus.includes(id);
+      m.material =
+        colors[
+          c +
+            (b.built?.length &&
+            !b.built.includes(s.position) &&
+            !selected &&
+            !dest &&
+            !marked &&
+            s.position.length > 1
+              ? "-"
+              : "")
+        ];
+      const type = marked ? "ring" : dest ? "dash" : selected ? "focus" : null;
+      if (m.userData.type !== type) {
+        m.clear();
+        if (type) m.add(templates[type].clone());
+        m.userData.type = type;
+      }
+    }
+  }
+  function route(b, move) {
+    guides.traverse((o) => o.geometry?.dispose());
+    guides.clear();
+    if (b.showPath) {
+      const p = b.preview,
+        samples = trace(p),
+        path = samples.map((f) => V(...f.center));
+      pipe(guides, path, 0.049, violet);
+      for (const f of [samples[0], samples.at(-1)]) {
+        link(guides, V(...f.center), V(...f.tip), 0.165, violet, true);
+      }
+      const mid = path[24],
+        dir = mid.clone().sub(path[21]).normalize();
+      link(
+        guides,
+        mid.clone().addScaledVector(dir, -0.17),
+        mid.clone().addScaledVector(dir, 0.17),
+        0.14,
+        violet,
+        true,
+      );
+      if (p.blocked) {
+        const tip = V(...samples.at(-1).tip);
+        const cross = new T.Group();
+        guides.add(cross);
+        cross.position.copy(tip).addScaledVector(up, 0.185);
+        cross.quaternion.setFromUnitVectors(out, up);
+        for (const sign of [-1, 1])
+          link(
+            cross,
+            V(-0.24, -0.24 * sign, 0),
+            V(0.24, 0.24 * sign, 0),
+            0.072,
+            red,
+          );
+      }
+    } else if (move && !b.noArrow) {
+      const { axis, turns } = move;
+      const x = b.grip ? 0 : b.token.startsWith("L") ? -1 : 1;
+      const y = b.grip
+        ? 0
+        : b.token.startsWith("U")
+          ? 1
+          : b.token.includes("w")
+            ? -0.5
+            : -1;
+      const point =
+        axis === 0 ? [x, 0, 1.78] : axis === 1 ? [0, y, 1.78] : [0, 1, 1.66];
+      const path = Array.from({ length: 25 }, (_, j) =>
+        V(...rotatePoint(point, axis, (j - 12) * 0.04 * Math.sign(turns))),
+      );
+      pipe(guides, path.slice(0, 20), 0.065, dark);
+      link(guides, path[18], path[24], 0.166, dark, true);
+      const inset = path.map((v) => v.clone().add(V(0, 0, 0.051)));
+      pipe(guides, inset.slice(0, 20), 0.039, white);
+      link(guides, inset[18], inset[24], 0.124, white, true);
+    }
+  }
+  let last, routeKey;
+  return (canvas, b, yaw, pitch, t, guide) => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(3, devicePixelRatio);
+    const width = Math.round(w * dpr),
+      height = Math.round(h * dpr);
+    if (surface.width !== width || surface.height !== height)
+      renderer.setSize(width, height, false);
+    const span = 5.9;
+    const scale = span / Math.min(w, h) / 2;
+    camera.right = w * scale;
+    camera.left = -camera.right;
+    camera.top = h * scale;
+    camera.bottom = -camera.top;
+    camera.updateProjectionMatrix();
+    root.rotation.set(pitch, -yaw, 0, "XYZ");
+    const move = b.token && moveGeometry(b.token);
+    const key = [
+      b.before.key,
+      b.token,
+      b.focus,
+      b.target,
+      b.centers,
+      b.built,
+      JSON.stringify(b.spots),
+      guide,
+    ].join(";");
+    if (last !== key) {
+      markers(guide ? b : { before: b.before, focus: [] });
+      last = key;
+    }
+    const k = key + JSON.stringify(b.showPath ? b.preview : null) + b.noArrow;
+    if (routeKey !== k) {
+      route(b, move);
+      routeKey = k;
+    }
+    guides.visible = !!guide && !t;
+    for (const { obj, point } of pieces.values()) {
+      obj.position.set(...point);
+      obj.rotation.set(0, 0, 0);
+      if (t && move?.includes(point)) {
+        const axis = V().setComponent(move.axis, 1);
+        obj.quaternion.setFromAxisAngle(axis, (-move.turns * t * Math.PI) / 2);
+        obj.position.applyQuaternion(obj.quaternion);
+      }
+    }
+    renderer.render(scene, camera);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, width, height);
+    ctx.drawImage(surface, 0, 0);
+  };
+}
+let draw3d;
 export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
-  const w = canvas.clientWidth,
-    h = canvas.clientHeight,
-    dpr = Math.min(3, devicePixelRatio);
-  if (!w || !h) return;
-  const width = Math.round(w * dpr),
-    height = Math.round(h * dpr);
-  if (canvas.width !== width) canvas.width = width;
-  if (canvas.height !== height) canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  // The translation in setTransform is in backing pixels, even on HiDPI screens.
-  ctx.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
-  ctx.clearRect(-w, -h, w * 2, h * 2);
-  const scale = Math.min(w / 5.55, h / 5.55);
-  const move = b.token && moveGeometry(b.token);
-  const spin = (p, on) =>
-    on ? rot(p, move.axis, ((move.turns * Math.PI) / 2) * t) : p;
-  const view = (p) => rot(rot(p, 1, yaw), 0, -pitch);
-  const project = (p) => [p[0] * scale, -p[1] * scale];
-  const list = [];
-  for (const { point, normal, u, v, sticker } of tiles) {
-    const on = move?.includes(point);
-    const cv = (p) => view(spin(p, on));
-    const n = cv(normal);
-    if (n[2] < 0.001) continue;
-    if (
-      sticker < 0 &&
-      (!move || !t || on === move.includes(add(point, normal, 1)))
-    )
-      continue;
-    const center = add(point, normal, 0.5);
-    const square = (d) =>
-      [
-        [1, 1],
-        [1, -1],
-        [-1, -1],
-        [-1, 1],
-      ].map(([i, j]) => project(cv(add(add(center, u, i * d), v, j * d))));
-    list.push({ z: cv(center)[2], square, n, sticker });
-  }
-  function path(pts, r) {
-    ctx.beginPath();
-    const mid = (p, q) => p.map((v, i) => (v + q[i]) / 2);
-    ctx.moveTo(...mid(pts[3], pts[0]));
-    // Project rounded corners with the tile so grazing angles stay bounded.
-    const near = (p, q) => p.map((v, k) => v + ((q[k] - v) * r) / scale);
-    for (let i = 0; i < 4; i++) {
-      const p = pts[i];
-      ctx.lineTo(...near(p, pts[(i + 3) % 4]));
-      ctx.quadraticCurveTo(...p, ...near(p, pts[(i + 1) % 4]));
-    }
-    ctx.closePath();
-  }
-  const selected = new Set(b.focus.map((p) => b.before.locate(p)));
-  for (const { square, n, sticker: i } of list.sort((a, b) => a.z - b.z)) {
-    path(square(0.504), scale * 0.012);
-    ctx.fillStyle = "#172626";
-    ctx.fill();
-    if (i < 0) continue;
-    path(square(0.465), scale * 0.082);
-    ctx.fillStyle = colors[b.before.key[i]];
-    ctx.fill();
-    const shine = ctx.createLinearGradient(0, -2 * scale, 0, 2 * scale);
-    shine.addColorStop(0, "rgba(255,255,255,.14)");
-    shine.addColorStop(1, "rgba(0,20,40,.10)");
-    ctx.fillStyle = shine;
-    ctx.fill();
-    ctx.fillStyle =
-      "rgba(0,18,26," + Math.max(0, n[0] * 0.23 - n[1] * 0.12) + ")";
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff55";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    const pos = stickerGeometry[i].position;
-    const color = b.before.key[i];
-    const ring = b.spots?.some(
-      (s) => s.color === color && b.before.piece(pos) === s.piece,
-    );
-    const dest = !t && b.target?.includes(pos);
-    if (
-      guide &&
-      b.built?.length &&
-      !b.built.includes(pos) &&
-      !selected.has(pos) &&
-      !dest &&
-      pos.length > 1
-    ) {
-      ctx.fillStyle = "rgba(15,31,25,.19)";
-      ctx.fill();
-    }
-    if (guide && dest) {
-      ctx.save();
-      path(square(0.435), scale * 0.04);
-      ctx.strokeStyle = "#163c35";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.setLineDash([scale * 0.067, scale * 0.065]);
-      ctx.lineWidth = 2.3;
-      ctx.strokeStyle = "#fff";
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (guide && (ring || (pos.length === 1 && b.centers?.includes(color)))) {
-      const pts = square(0.29);
-      const center = pts[0].map((x, j) => (x + pts[2][j]) / 2);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(...center, scale * 0.152, 0, 2 * Math.PI);
-      ctx.lineWidth = scale * 0.088;
-      ctx.strokeStyle = "#102c28";
-      ctx.stroke();
-      ctx.lineWidth = scale * 0.042;
-      ctx.strokeStyle = "#fff";
-      ctx.stroke();
-      ctx.restore();
-    } else if (guide && !dest && selected.has(pos)) {
-      path(square(0.397), scale * 0.066);
-      ctx.strokeStyle = "#102d32";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.strokeStyle = "white";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-  }
-  if (b.showPath && !t)
-    return drawPreview(ctx, b.preview, (p) => project(view(p)), scale);
-  if (!move || t || !guide || b.noArrow) return;
-  const { axis, turns } = move;
-  const p =
-    axis === 0
-      ? [b.grip ? 0 : b.token[0] === "L" ? -1 : 1, 0, 1.57]
-      : axis === 1
-        ? [
-            0,
-            b.grip
-              ? 0
-              : b.token[0] === "U"
-                ? 1
-                : b.token.includes("w")
-                  ? -0.5
-                  : -1,
-            1.57,
-          ]
-        : [0, 1, 1.6];
-  if (view([0, 0, 1])[2] < 0.28 || b.token[0] === "B") return;
-  const curve = Array.from({ length: 31 }, (_, i) =>
-    project(view(rot(p, axis, (i - 15) * 0.033 * Math.sign(turns)))),
-  );
-  const [x, y] = curve.at(-1),
-    [ax, ay] = curve.at(-3),
-    angle = Math.atan2(y - ay, x - ax);
-  ctx.beginPath();
-  curve.forEach((v) => ctx.lineTo(...v));
-  for (const s of [-1, 1]) {
-    ctx.moveTo(x, y);
-    ctx.lineTo(
-      x - scale * 0.23 * Math.cos(angle + s * 0.72),
-      y - scale * 0.23 * Math.sin(angle + s * 0.72),
-    );
-  }
-  ctx.lineJoin = ctx.lineCap = "round";
-  ctx.lineWidth = scale * 0.134;
-  ctx.strokeStyle = "#122c2a";
-  ctx.stroke();
-  ctx.lineWidth = scale * 0.068;
-  ctx.strokeStyle = "#fff";
-  ctx.stroke();
+  if (draw3d === undefined) draw3d = studio() || fallback;
+  draw3d(canvas, b, yaw, pitch, t, guide);
 }

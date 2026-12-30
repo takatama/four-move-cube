@@ -21,7 +21,7 @@ const buttons = titles.map((title, i) => {
 for (const s of rows)
   $("scene").add(new Option(s.index + 1 + "　" + s.title, s.index));
 $("seek").max = duration;
-let current, raf;
+let current, raf, lastFrame;
 function render(time) {
   const s = rows.find((s) => time < s.end) || rows.at(-1);
   if (current !== s) {
@@ -38,7 +38,22 @@ function render(time) {
     $("next").disabled = s === rows.at(-1);
   }
   const { b, t, yaw, pitch, i } = frame(s, time);
-  draw(canvas, b, yaw, pitch, t);
+  // Do not repaint a paused cube at the screen refresh rate during narration.
+  const signature = [
+    s.index,
+    i,
+    t,
+    yaw,
+    pitch,
+    b.showPath,
+    canvas.clientWidth,
+    canvas.clientHeight,
+    devicePixelRatio,
+  ].join("/");
+  if (signature !== lastFrame) {
+    draw(canvas, b, yaw, pitch, t);
+    lastFrame = signature;
+  }
   const hint = $("hint");
   hint.className = b.showPath ? (b.preview.blocked ? "warn" : "path") : "";
   hint.textContent = cue(s, b);

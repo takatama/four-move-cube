@@ -1,3 +1,4 @@
+import { mixTurns } from "./src/foley.js";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import clips from "./src/audio.json" with { type: "json" };
@@ -23,6 +24,7 @@ for (const scene of rows) {
     throw Error(scene.id);
   audio.copy(pcm, offset(scene.start + 0.12));
 }
+mixTurns(pcm, rows);
 const stamp = (t) =>
   new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace(".", ",");
 writeFileSync(

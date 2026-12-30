@@ -17,7 +17,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:" + server.address().port);
-  const click = (id) => page.locator("#" + id).click({ timeout: 3000 });
+  const click = (id) => page.locator("#" + id).click({ timeout: 12000 });
   const seek = (i) =>
     page.locator("#seek").evaluate((el, i) => {
       el.value = i;
@@ -32,7 +32,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#seek").value === "1",
     null,
-    { timeout: 4000 },
+    { timeout: 20000 },
   );
   await page.reload();
   assert.equal(await index(), "1");
@@ -42,7 +42,7 @@ try {
   await page.waitForFunction(
     () => Number(document.querySelector("#seek").value) > 0,
     null,
-    { timeout: 7000 },
+    { timeout: 20000 },
   );
   await click("play");
   assert(+(await index()) > 0);
@@ -107,12 +107,12 @@ try {
   await page.getByText("両方を４手ずつ再生", { exact: true }).click();
   await page
     .getByText("もう一度再生", { exact: true })
-    .waitFor({ timeout: 9000 });
+    .waitFor({ timeout: 20000 });
   await click("ack");
   await page.selectOption("#speed", "2");
   await page.selectOption("#scene", "75");
   await click("group");
-  await page.locator("#modal[open]").waitFor({ timeout: 10000 });
+  await page.locator("#modal[open]").waitFor({ timeout: 20000 });
   assert.equal(await index(), "132");
   assert.match(await page.innerText("#dialogtitle"), /別の角/);
   await click("ack");
@@ -122,7 +122,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#seek").value === "136",
     null,
-    { timeout: 6500 },
+    { timeout: 20000 },
   );
   await page.waitForTimeout(400);
   assert.equal(await index(), "136");

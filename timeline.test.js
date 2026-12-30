@@ -35,3 +35,12 @@ const blocked = rows.find((s) => s.id === "7");
 assert.match(cue(blocked, frame(blocked, blocked.start).b), /^×/);
 assert.equal(rows.at(-1).still.before.key, moves.at(-1).after.key);
 console.log("91 timed scenes, narration, previews and seek states verified");
+// Every scene boundary must carry the exact same camera pose.
+for (const [i, row] of rows.entries()) {
+  const a = frame(row, row.start);
+  assert.equal(a.yaw, 0.5);
+  if (!i) continue;
+  const b = frame(rows[i - 1], row.start);
+  assert.equal(a.yaw, b.yaw);
+  assert(Math.abs(a.pitch - b.pitch) < 1e-8, row.id);
+}
