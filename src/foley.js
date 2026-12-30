@@ -67,6 +67,9 @@ export function mixTurns(pcm, rows) {
         link ? 0.76 : b.grip ? 0.72 : 1 + 0.023 * (b.j ?? 0),
       );
     });
+    if (s.demos)
+      for (let j = 0; j < 4; j++)
+        snap(s.start + s.asideAt + 1.45 + (j + 0.9) * s.demoTick, 0.32, 1);
     for (const event of s.events)
       shimmer(s.start + event.at + 0.08, event.kind === "slot");
   }

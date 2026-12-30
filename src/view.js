@@ -87,6 +87,7 @@ function studio() {
   const colors = {};
   for (const [id, hex] of Object.entries(palette)) {
     colors[id] = paint(hex, 36);
+    colors[id + "~"] = paint(new T.Color(hex).multiplyScalar(0.22), 8);
     colors[id + "-"] = paint(new T.Color(hex).multiplyScalar(0.57));
   }
   const body = mergeVertices(
@@ -112,6 +113,28 @@ function studio() {
     tileMesh.quaternion.setFromUnitVectors(out, V(...s.normal));
     faces.push({ i, s, tileMesh });
   }
+  const trackers = ["UF", "UR", "UB", "UL"].map((position) => {
+    const obj = pieces.get(position).obj;
+    const mark = new T.Group();
+    obj.add(mark);
+    mark.position.y = 0.54;
+    for (const [radius, material] of [
+      [0.265, dark],
+      [0.21, white],
+    ])
+      mesh(
+        mark,
+        new T.CylinderGeometry(radius, radius, 0.027, 32),
+        material,
+        V(0, material === white ? 0.022 : 0, 0),
+      );
+    const a = V(-0.125, 0.05, 0),
+      m = V(-0.036, 0.05, 0.09),
+      e = V(0.125, 0.05, -0.095);
+    link(mark, a, m, 0.039, dark);
+    link(mark, m, e, 0.039, dark);
+    return { position, mark };
+  });
   const templates = {};
   const ring = (templates.ring = new T.Group());
   mesh(ring, new T.TorusGeometry(0.205, 0.058, 10, 48), dark, V(0, 0, 0.075));
@@ -160,7 +183,15 @@ function studio() {
       if (attentionMode) {
         m.clear();
         m.userData.type = null;
-        m.material = colors[c + (lit(attentionMode, b, s) ? "" : "-")];
+        m.material =
+          colors[
+            c +
+              (lit(attentionMode, b, s)
+                ? ""
+                : b.demo || b.goal || b.overhead > 0.55
+                  ? "~"
+                  : "-")
+          ];
         continue;
       }
       const marked =
@@ -248,15 +279,15 @@ function studio() {
   }
   let last, routeKey;
   return (canvas, b, yaw, pitch, t, guide) => {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
+    const w = canvas.logicalSize || canvas.clientWidth,
+      h = canvas.logicalSize || canvas.clientHeight;
     if (!w || !h) return;
     const dpr = Math.min(3, devicePixelRatio);
     const width = Math.round(w * dpr),
       height = Math.round(h * dpr);
     if (surface.width !== width || surface.height !== height)
       renderer.setSize(width, height, false);
-    const span = 5.9;
+    const span = b.demo ? 5.15 : 5.9;
     const scale = span / Math.min(w, h) / 2;
     camera.right = w * scale;
     camera.left = -camera.right;
@@ -269,6 +300,8 @@ function studio() {
     const key = [
       mode?.mode,
       mode?.id,
+      b.goal,
+      b.follow,
       b.before.key,
       b.token,
       b.focus,
@@ -299,6 +332,17 @@ function studio() {
         obj.quaternion.setFromAxisAngle(axis, (-move.turns * t * Math.PI) / 2);
         obj.position.applyQuaternion(obj.quaternion);
       }
+    }
+    for (const { position, mark } of trackers) {
+      mark.rotation.y = b.follow && move ? (move.turns * t * Math.PI) / 2 : 0;
+      const face = position[1],
+        color = b.before.sticker(position, face);
+      mark.visible =
+        b.overhead > 0.83 &&
+        (b.follow
+          ? b.follow.includes(color)
+          : color === b.before.center(face) && (!b.token || !t));
+      mark.scale.setScalar(Math.max(0, ((b.overhead || 0) - 0.83) / 0.17));
     }
     renderer.render(scene, camera);
     if (canvas.width !== width) canvas.width = width;

@@ -83,7 +83,7 @@ export function schedule(notes, lead, tick) {
   let cursor = lead;
   return notes.map((note, i) => {
     const phase = note.exchange;
-    if (i && (phase === 4 || phase === 5)) cursor += 0.48;
+    if (i && (phase === 4 || phase === 5)) cursor += phase === 5 ? 0.78 : 0.48;
     const length = phase == null ? tick : phase === 4 ? 0.68 : 0.5;
     const start = cursor;
     cursor += length;
@@ -93,6 +93,9 @@ export function schedule(notes, lead, tick) {
 
 // Identity is a color set, so it survives a turn and a regrip.
 export function attention(b) {
+  if (b.demo) return { mode: "demo" };
+  if (b.goal) return { mode: "goal" };
+  if (b.overhead > 0.55) return { mode: "top" };
   if (b.clean) return b.whiteCross ? { mode: "cross" } : { mode: "plain" };
   if (b.step === 0) {
     const id =
@@ -103,6 +106,26 @@ export function attention(b) {
   return null;
 }
 export function lit(f, b, s) {
+  if (f.mode === "demo") return b.focus.includes(b.before.piece(s.position));
+  if (f.mode === "goal") {
+    if ([1, 4].includes(b.goal))
+      return s.face === "U" && s.position.length <= 2;
+    if (b.goal === 2) return s.position.includes("D") && s.position.length <= 2;
+    if (b.goal === 3)
+      return b.built.includes(s.position) || s.position.length === 1;
+    if (b.goal === 5)
+      return (
+        s.position.length === 1 ||
+        (s.position.startsWith("U") && s.position.length === 2)
+      );
+    if (b.goal === 6) return s.position.length === 3 || s.position.length === 1;
+    return true;
+  }
+  if (f.mode === "top")
+    return (
+      s.position === "U" ||
+      (s.position.startsWith("U") && s.position.length === 2)
+    );
   if (f.mode === "single") return b.before.piece(s.position) === f.id;
   if (f.mode === "cross")
     return s.position.includes("D") && s.position.length <= 2;

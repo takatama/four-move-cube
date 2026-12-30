@@ -1,477 +1,516 @@
 {
+  "goal1": {
+    "url": "audio/fbb11dc47f789f6d.mp3",
+    "duration": 8.376,
+    "text": "４手メソッド。最初のゴールはデイジーです。黄色い中心の周りに、白い花びらを４枚集めましょう。"
+  },
+  "goal2": {
+    "url": "audio/533fba516a511315.mp3",
+    "duration": 6.144,
+    "text": "次は白十字です。下に白い十字を作って、横の色も中心に合わせましょう。"
+  },
+  "goal3": {
+    "url": "audio/91e45afc05f3131e.mp3",
+    "duration": 7.848,
+    "text": "次は３つのペアです。角と辺を組にして、下の２段を３か所そろえます。１か所は残しましょう。"
+  },
+  "goal4": {
+    "url": "audio/c79c82075a7c6e70.mp3",
+    "duration": 8.088,
+    "text": "次は黄色十字です。上に黄色い十字を作りましょう。四隅は、まだ気にしなくて大丈夫です。"
+  },
+  "goal5": {
+    "url": "audio/616395875ad6a851.mp3",
+    "duration": 7.2,
+    "text": "黄色の十字ができたら、次は横の色です。４つの辺を、それぞれの中心と同じ色にそろえましょう。"
+  },
+  "goal6": {
+    "url": "audio/8756031558bcfc58.mp3",
+    "duration": 5.496,
+    "text": "次は角の位置です。角の３つの色を手がかりに、入る場所を見つけましょう。"
+  },
+  "goal7": {
+    "url": "audio/3367432fa83e7996.mp3",
+    "duration": 5.112,
+    "text": "いよいよ最後です。残った角の向きを直せば、６面がそろいます。"
+  },
   "1": {
-    "url": "audio/144cd46bf65ef4ba.mp3",
-    "duration": 6.24,
-    "text": "４手メソッド。まず、黄色い中心が上になるように持ちます。白い花を作りましょう。"
+    "url": "audio/10f369748d68eb49.mp3",
+    "duration": 3.6,
+    "text": "まず、黄色い中心が上になるように持ちます。"
   },
   "2": {
-    "url": "audio/81ce5c5b923808ea.mp3",
-    "duration": 5.184,
+    "url": "audio/d7980696769a3927.mp3",
+    "duration": 5.712,
     "text": "２色の部品を、辺と呼びます。明るくなった白い辺を追いましょう。"
   },
   "3": {
-    "url": "audio/520f72b45d5724d7.mp3",
-    "duration": 1.872,
+    "url": "audio/074cbbc207687830.mp3",
+    "duration": 1.512,
     "text": "右の面を上に。"
   },
   "4": {
-    "url": "audio/efde2a4760f7322a.mp3",
-    "duration": 4.272,
+    "url": "audio/c80a6c1c48834d03.mp3",
+    "duration": 3.744,
     "text": "次は下段の白。手前を回して中段へ。"
   },
   "5": {
-    "url": "audio/8740789dbc4a5248.mp3",
-    "duration": 2.352,
+    "url": "audio/9b497379b3495020.mp3",
+    "duration": 1.992,
     "text": "今度は左の面を上げよう。"
   },
   "7": {
-    "url": "audio/dfc4c6e91d85eef2.mp3",
+    "url": "audio/1317547e1ac74239.mp3",
     "duration": 3.0,
     "text": "このまま上げると、真上の花びらが落ちるよ。"
   },
   "8": {
-    "url": "audio/32d993d95633d207.mp3",
-    "duration": 3.264,
+    "url": "audio/4bacec3fadcd6854.mp3",
+    "duration": 3.072,
     "text": "先に上段を回して、花びらをよけよう。"
   },
   "9": {
-    "url": "audio/a005deaf421e8d99.mp3",
-    "duration": 2.472,
+    "url": "audio/f94aeb0053beae84.mp3",
+    "duration": 2.328,
     "text": "空いたところへ、白を上げます。"
   },
   "10": {
-    "url": "audio/e0fcc12d6b8488a4.mp3",
-    "duration": 3.192,
+    "url": "audio/451f83ad7bdd67a7.mp3",
+    "duration": 3.528,
     "text": "左も上げて、花びらが４枚です。"
   },
   "11": {
-    "url": "audio/91e4138de1e83ecf.mp3",
-    "duration": 4.584,
-    "text": "今度は花びらの横。赤と、その下のセンターが合ってるね。"
+    "url": "audio/405cb2a9aeb037ca.mp3",
+    "duration": 4.824,
+    "text": "花びらの横を見てください。赤が、その下の中心と合っていますね。"
   },
   "12": {
-    "url": "audio/7b8bf4360a82c206.mp3",
-    "duration": 2.784,
+    "url": "audio/9149b3064a705f7c.mp3",
+    "duration": 2.88,
     "text": "センターと合ったら、半回転して落とす。"
   },
   "13": {
-    "url": "audio/e5f0c8c6f1b79ada.mp3",
-    "duration": 2.832,
+    "url": "audio/b83f8adb98450f92.mp3",
+    "duration": 2.64,
     "text": "次の花びらを手前に持ち替えよう。"
   },
   "14": {
-    "url": "audio/fa6556e947d0e306.mp3",
-    "duration": 3.48,
+    "url": "audio/e4d1fb7d6c23d90d.mp3",
+    "duration": 3.456,
     "text": "下の２段を一緒に回して、オレンジを合わせよう。"
   },
   "15": {
-    "url": "audio/e434df4523d91b58.mp3",
-    "duration": 1.704,
+    "url": "audio/b30ace1d9ce004a9.mp3",
+    "duration": 1.8,
     "text": "合ったら、半回転。"
   },
   "16": {
-    "url": "audio/8e1fccfe1189ebc1.mp3",
-    "duration": 1.944,
+    "url": "audio/bd97bbbd09b3f930.mp3",
+    "duration": 1.992,
     "text": "今度は青を手前に。"
   },
   "17": {
-    "url": "audio/ffa3a8fdeb49092b.mp3",
-    "duration": 2.232,
+    "url": "audio/a3486cec7d060b5e.mp3",
+    "duration": 2.208,
     "text": "青も合っています。下ろしましょう。"
   },
   "18": {
-    "url": "audio/51cfef85674f3a32.mp3",
-    "duration": 1.824,
+    "url": "audio/2b9ff34ed194c33a.mp3",
+    "duration": 1.536,
     "text": "最後は緑です。"
   },
   "19": {
-    "url": "audio/d922d6c6590c2793.mp3",
-    "duration": 3.36,
+    "url": "audio/6e88f14945d70f5b.mp3",
+    "duration": 2.928,
     "text": "下の２段を回して、緑を合わせます。"
   },
   "20": {
-    "url": "audio/61f4e23f6900f464.mp3",
-    "duration": 2.04,
+    "url": "audio/22a00960d9037c21.mp3",
+    "duration": 2.328,
     "text": "最後の白を下ろします。"
   },
   "21-intro": {
-    "url": "audio/52ace318455d4a7f.mp3",
-    "duration": 3.24,
-    "text": "点線の場所がスロット。３か所そろえて、１か所残そう。"
+    "url": "audio/9da876a06d7642fd.mp3",
+    "duration": 3.552,
+    "text": "点線の場所がスロットです。まずは、手前を見ましょう。"
   },
   "21": {
-    "url": "audio/2f611144b7dfc949.mp3",
-    "duration": 4.752,
+    "url": "audio/ea52c449a3d9ac45.mp3",
+    "duration": 4.584,
     "text": "隣り合うセンターを２色選ぼう。その間が行き先だよ。"
   },
   "22": {
-    "url": "audio/113affdbc85e5a1b.mp3",
-    "duration": 5.04,
+    "url": "audio/f701cfab79945c59.mp3",
+    "duration": 4.872,
     "text": "３色の部品が角。選んだ２色と白の角を探そう。"
   },
   "24": {
-    "url": "audio/1e40e1ccb0457413.mp3",
-    "duration": 4.464,
+    "url": "audio/1d7dc9aabdf696e3.mp3",
+    "duration": 4.656,
     "text": "上の段を回して、角を行き先の真上に合わせます。"
   },
   "25": {
-    "url": "audio/0c1779295b3a23f3.mp3",
-    "duration": 3.672,
+    "url": "audio/b182cca4bc96beb4.mp3",
+    "duration": 4.152,
     "text": "まずは右の４手。一緒にゆっくり、やってみましょう。"
   },
   "26": {
-    "url": "audio/07eb33461fe14651.mp3",
-    "duration": 4.44,
+    "url": "audio/7370837c05dabaa3.mp3",
+    "duration": 5.76,
     "text": "上段を左。右の面を上。上段を右。右の面を下。"
   },
   "27": {
-    "url": "audio/1e182605615fb0d2.mp3",
-    "duration": 4.872,
+    "url": "audio/bc12dece0b6e18c9.mp3",
+    "duration": 4.944,
     "text": "白が下を向くまで、同じ４手。今はここで止めよう。"
   },
   "28-align": {
-    "url": "audio/15f68206fbd07ad8.mp3",
-    "duration": 4.032,
+    "url": "audio/42f4ed7c18f216b1.mp3",
+    "duration": 4.512,
     "text": "上段にある辺を探そう。ここはもう手前だね。"
   },
   "28": {
-    "url": "audio/51a8054b2c5632f8.mp3",
-    "duration": 3.72,
+    "url": "audio/3f4efcf50aa82ce1.mp3",
+    "duration": 3.792,
     "text": "上段はそのまま。横の色にセンターを合わせよう。"
   },
   "29": {
-    "url": "audio/0cf9bd9801e25151.mp3",
-    "duration": 4.68,
+    "url": "audio/968c00d989712ae4.mp3",
+    "duration": 4.968,
     "text": "今度は左の４手です。上の辺と下の角をつなぎましょう。"
   },
   "30": {
-    "url": "audio/bc6f11171b2ab0fc.mp3",
-    "duration": 5.88,
+    "url": "audio/107777b183f15781.mp3",
+    "duration": 6.12,
     "text": "上段を右。左の面を上。上段を左。左の面を下。"
   },
   "31": {
-    "url": "audio/c341288fb3e057c8.mp3",
-    "duration": 2.664,
+    "url": "audio/682128502a233a6f.mp3",
+    "duration": 2.784,
     "text": "真上なら、白を手前に持ち替えよう。"
   },
   "32": {
-    "url": "audio/0843981d5b0ffaf8.mp3",
-    "duration": 3.264,
+    "url": "audio/2be4175a07ff9c9d.mp3",
+    "duration": 3.384,
     "text": "手前の白は右。右の４手で入れよう。"
   },
   "33": {
-    "url": "audio/5726ddb70ed8dfbd.mp3",
-    "duration": 3.672,
+    "url": "audio/acd8be6cf3367803.mp3",
+    "duration": 3.336,
     "text": "点線が行き先。辺と角を探そう。"
   },
   "34": {
-    "url": "audio/10c07c132e783bca.mp3",
-    "duration": 3.024,
+    "url": "audio/c6c3030c4315b4b6.mp3",
+    "duration": 2.856,
     "text": "上段にないから、右の４手。"
   },
   "35": {
-    "url": "audio/4fb2821fd1254942.mp3",
-    "duration": 3.6,
+    "url": "audio/17024b9349ec3937.mp3",
+    "duration": 3.792,
     "text": "角を真上に運び、白が見えるように持ち替えます。"
   },
   "36": {
-    "url": "audio/1a48fc04f87cf4d4.mp3",
-    "duration": 2.904,
+    "url": "audio/eb576cc9d3b22421.mp3",
+    "duration": 2.928,
     "text": "白は右。右の４手で落とします。"
   },
   "37": {
-    "url": "audio/fa2e31e1810c210e.mp3",
-    "duration": 4.632,
+    "url": "audio/336c7fc50e5d03f5.mp3",
+    "duration": 4.296,
     "text": "上の段を回して、辺の横の色を中心に合わせます。"
   },
   "38": {
-    "url": "audio/71c0e9e587fbd570.mp3",
-    "duration": 3.504,
+    "url": "audio/160626d045286086.mp3",
+    "duration": 3.456,
     "text": "下の角は右。右の４手でつなぎます。"
   },
   "39": {
-    "url": "audio/d5184fdaf0148cdd.mp3",
-    "duration": 2.112,
+    "url": "audio/8ef2629514e50036.mp3",
+    "duration": 1.848,
     "text": "白を手前に持ち替えます。"
   },
   "40": {
-    "url": "audio/0986cc9463c16aa1.mp3",
-    "duration": 2.784,
+    "url": "audio/3e33a485bf365c51.mp3",
+    "duration": 2.88,
     "text": "白は左。左の４手で入れます。"
   },
   "41-slot": {
-    "url": "audio/6913c7a1aeaec892.mp3",
-    "duration": 1.8,
+    "url": "audio/2ef4e235444a18eb.mp3",
+    "duration": 1.536,
     "text": "この間が行き先。"
   },
   "41": {
-    "url": "audio/fb7abaf3b829ff8d.mp3",
-    "duration": 1.92,
+    "url": "audio/841807175e8e609f.mp3",
+    "duration": 1.824,
     "text": "白が上を向いているね。"
   },
   "42": {
-    "url": "audio/469876dd584b8a0f.mp3",
-    "duration": 6.312,
+    "url": "audio/2dc4009db4d4ef9c.mp3",
+    "duration": 6.984,
     "text": "白が上なら、行き先を右手前に。白が下を向くまで、右の４手を繰り返そう。"
   },
   "43": {
-    "url": "audio/f7ae0fd7cebdd8ec.mp3",
-    "duration": 4.344,
+    "url": "audio/1c6597caa523ba87.mp3",
+    "duration": 3.192,
     "text": "辺の横の青を、青い中心に合わせます。"
   },
   "44": {
-    "url": "audio/81cb97a70ecb04f2.mp3",
-    "duration": 3.192,
+    "url": "audio/f446151f77b5ae59.mp3",
+    "duration": 3.552,
     "text": "右下の角を、右の４手で迎えにいきます。"
   },
   "45": {
-    "url": "audio/b5e7447cc9f91daf.mp3",
-    "duration": 3.384,
+    "url": "audio/18aeedbbdc72e438.mp3",
+    "duration": 2.904,
     "text": "持ち替えると、白が左に見えます。"
   },
   "46": {
-    "url": "audio/97ea92941081b1e7.mp3",
-    "duration": 3.0,
+    "url": "audio/b5d398154f33dcb0.mp3",
+    "duration": 2.52,
     "text": "左の４手で、３組目も入りました。"
   },
   "47": {
-    "url": "audio/965cb05221f6441b.mp3",
-    "duration": 2.664,
-    "text": "ここを使って、黄色十字を作ろう。"
+    "url": "audio/3d6d1f6c3ac1c77d.mp3",
+    "duration": 2.16,
+    "text": "さっき残した１か所を使います。"
   },
   "48": {
-    "url": "audio/79f4ebe8dbe3bc38.mp3",
-    "duration": 4.992,
+    "url": "audio/8d907a67fd16c173.mp3",
+    "duration": 5.568,
     "text": "中段の黄色を手前に。この黄色を上げたいから、真上を見よう。"
   },
   "49": {
-    "url": "audio/96887b8372aa4f0f.mp3",
-    "duration": 2.4,
+    "url": "audio/c26e50f45c1b93c0.mp3",
+    "duration": 2.832,
     "text": "右の４手で、黄色を上げます。"
   },
   "50": {
-    "url": "audio/2699172ad7319528.mp3",
-    "duration": 5.544,
+    "url": "audio/beab50fe6c705732.mp3",
+    "duration": 6.312,
     "text": "中段に黄色がないね。残した場所を右手前に。真上が黄色ならよけてね。"
   },
   "51": {
-    "url": "audio/a3a562658797b580.mp3",
-    "duration": 4.032,
+    "url": "audio/f93cdacec39afe80.mp3",
+    "duration": 4.656,
     "text": "上は緑だね。右の４手で、この辺を中段へ。"
   },
   "52": {
-    "url": "audio/b5c78626271b9cc1.mp3",
-    "duration": 2.424,
+    "url": "audio/4ce39582aa2e13f3.mp3",
+    "duration": 2.784,
     "text": "黄色が手前に見えるように持ち替えます。"
   },
   "53": {
-    "url": "audio/7b7f029c365dda22.mp3",
-    "duration": 3.12,
+    "url": "audio/c8d4b836037c6f1f.mp3",
+    "duration": 3.264,
     "text": "真上も黄色なら、上段を回してよけよう。"
   },
   "54": {
-    "url": "audio/c896c96dd272b7c9.mp3",
-    "duration": 3.432,
+    "url": "audio/900bf525e29bf793.mp3",
+    "duration": 3.528,
     "text": "左の４手で上げると、黄色い十字です。"
   },
   "55": {
-    "url": "audio/d0bc7c61ff28f050.mp3",
-    "duration": 2.592,
+    "url": "audio/850cec67603a0593.mp3",
+    "duration": 2.232,
     "text": "残した場所を右手前に戻そう。"
   },
   "56": {
-    "url": "audio/39a2fda117907c01.mp3",
-    "duration": 6.264,
+    "url": "audio/57ee66922bcaaa19.mp3",
+    "duration": 6.384,
     "text": "横の色が中心と合う辺を、２つ探します。４つとも合えば次の章です。"
   },
   "57": {
-    "url": "audio/7e85892416e2a66c.mp3",
-    "duration": 5.784,
+    "url": "audio/fe6e5ac2f9fb2f33.mp3",
+    "duration": 8.04,
     "text": "合ったのは手前と奥です。右の４手、上、右の４手。これでひと組です。"
   },
   "58": {
-    "url": "audio/684e3442fd4d5da4.mp3",
-    "duration": 1.56,
+    "url": "audio/a3cb15b37d0515a4.mp3",
+    "duration": 1.08,
     "text": "右の４手。"
   },
   "59": {
-    "url": "audio/9c5467844407002c.mp3",
-    "duration": 1.92,
+    "url": "audio/cdc8cce2773392fe.mp3",
+    "duration": 1.68,
     "text": "上を左に１回。"
   },
   "60": {
-    "url": "audio/684e3442fd4d5da4.mp3",
-    "duration": 1.56,
+    "url": "audio/a3cb15b37d0515a4.mp3",
+    "duration": 1.056,
     "text": "右の４手。"
   },
   "61": {
-    "url": "audio/b6fdc87cda55a3bd.mp3",
-    "duration": 4.224,
+    "url": "audio/051db599ac7511c9.mp3",
+    "duration": 4.968,
     "text": "上の段を回します。今度は、手前と左が合いましたね。"
   },
   "62": {
-    "url": "audio/6e09483ae6a6a179.mp3",
-    "duration": 5.544,
-    "text": "隣同士なら、合った２つを上段だけで左と奥へ。色は一度ずれていいよ。"
-  },
-  "63": {
-    "url": "audio/39cded02f771a5cd.mp3",
-    "duration": 4.992,
-    "text": "右の４手、上を左に１回、もう一度、右の４手です。"
+    "url": "audio/927d3f082ce583c2.mp3",
+    "duration": 7.368,
+    "text": "今そろった２つに注目。上の段を回して、左と奥へ運びます。いったん色がずれても大丈夫。"
   },
   "64": {
-    "url": "audio/cab5bf387b65549a.mp3",
-    "duration": 3.504,
+    "url": "audio/1ec9118d76a141a8.mp3",
+    "duration": 3.768,
     "text": "上の段を回すと、横の４色もそろいます。"
   },
   "65": {
-    "url": "audio/ec5c5a1e3aea2363.mp3",
-    "duration": 7.152,
-    "text": "白を上に。白い面でそろっていない角を右手前にしよう。白がそろっていたら、どの角でもいいよ。"
+    "url": "audio/e65adabc0832aebb.mp3",
+    "duration": 5.28,
+    "text": "白を上にして、残った白い角の入る場所を、右手前にします。"
   },
   "66": {
-    "url": "audio/3c350af7d5ea0b0c.mp3",
-    "duration": 4.344,
+    "url": "audio/a8d66f30263ad98c.mp3",
+    "duration": 3.48,
     "text": "ここからは持ち替えないよ。下段と右の４手だけ。"
   },
   "67": {
-    "url": "audio/b9e56bcc42567b32.mp3",
-    "duration": 3.72,
+    "url": "audio/2201c8135fdb9a87.mp3",
+    "duration": 4.08,
     "text": "この角に白があれば、下から黄色の入った角を上げよう。"
   },
   "68": {
-    "url": "audio/574d41cf1f9648b4.mp3",
-    "duration": 4.104,
+    "url": "audio/46cd63bbb18567f0.mp3",
+    "duration": 4.848,
     "text": "下段で両隣の辺と色が合わない角を、右手前へ。"
   },
   "69": {
-    "url": "audio/f31584f5691a9e97.mp3",
-    "duration": 2.04,
+    "url": "audio/10dd5da25cf38ec2.mp3",
+    "duration": 1.8,
     "text": "途中で崩れても大丈夫。"
   },
   "70": {
-    "url": "audio/57f3a10ec7136196.mp3",
-    "duration": 3.24,
+    "url": "audio/a78e8c8329577045.mp3",
+    "duration": 3.456,
     "text": "黄色以外の２色を見よう。赤と青だね。"
   },
   "71": {
-    "url": "audio/63ed0652f2c2b1c5.mp3",
-    "duration": 4.464,
+    "url": "audio/f80df83c13e1e59e.mp3",
+    "duration": 4.392,
     "text": "下段を回して、その２色の辺で右手前を挟もう。"
   },
   "72": {
-    "url": "audio/37a609a14ca6a32b.mp3",
-    "duration": 3.312,
+    "url": "audio/7ebd58c208096450.mp3",
+    "duration": 3.84,
     "text": "右の４手で、この角の黄色を下に向けます。"
   },
   "73": {
-    "url": "audio/a4a8cf124bac0e73.mp3",
-    "duration": 3.864,
+    "url": "audio/c26e7cef751eb2f7.mp3",
+    "duration": 3.552,
     "text": "次はオレンジと緑。下の段だけを回します。"
   },
   "74": {
-    "url": "audio/ba21ce89d98dfd7b.mp3",
-    "duration": 3.504,
+    "url": "audio/bacb363129fd3d36.mp3",
+    "duration": 3.48,
     "text": "この角の黄色が下を向くまで、右の４手。"
   },
   "75": {
-    "url": "audio/c2522ed1b48ead04.mp3",
-    "duration": 3.48,
+    "url": "audio/10468c29da464715.mp3",
+    "duration": 3.072,
     "text": "もう一度。追っている角は上に戻ります。"
   },
   "76": {
-    "url": "audio/bb19a0eecdebd0b5.mp3",
-    "duration": 5.52,
+    "url": "audio/1be982bbefcf915a.mp3",
+    "duration": 6.624,
     "text": "あれ？　下を向いたのは別の黄色です。追うのは、オレンジと緑の角です。"
   },
   "77": {
-    "url": "audio/165d16662ba1d63b.mp3",
-    "duration": 4.704,
+    "url": "audio/bef4942a78f17c59.mp3",
+    "duration": 5.28,
     "text": "もう一度、右の４手。今度は、この角の黄色が下です。"
   },
   "78": {
-    "url": "audio/b8c130576a6adf40.mp3",
-    "duration": 4.32,
+    "url": "audio/ead5420aecb7a1ca.mp3",
+    "duration": 4.296,
     "text": "下段で両隣と合わない角が１つになったら、右手前へ。"
   },
   "79": {
-    "url": "audio/5213b2293a7c04b6.mp3",
-    "duration": 5.592,
+    "url": "audio/8ad9e37932d40a64.mp3",
+    "duration": 5.352,
     "text": "右手前の上の角を除いて、上段と中段がそろうまで、右の４手。"
   },
   "80": {
-    "url": "audio/8269420338ed520f.mp3",
-    "duration": 3.864,
+    "url": "audio/f713285a7fab051f.mp3",
+    "duration": 4.08,
     "text": "下の段を回して、辺と中心の色を合わせます。"
   },
   "81": {
-    "url": "audio/1fbd32313aab0680.mp3",
-    "duration": 4.704,
-    "text": "２つとも下段に集めよう。右手前の上と、左奥の下にあるね。"
+    "url": "audio/031ea5773524932e.mp3",
+    "duration": 6.672,
+    "text": "残ったのは、右手前の上と、左奥の下です。２つを同じ面に集めましょう。"
   },
   "82": {
-    "url": "audio/95ac61a83c934a6c.mp3",
-    "duration": 4.92,
+    "url": "audio/2d69a0c4a4753810.mp3",
+    "duration": 5.16,
     "text": "同じ面にないから、手前の面を半回転して上の角を下ろそう。"
   },
   "83": {
-    "url": "audio/efaba497b02a1a32.mp3",
-    "duration": 5.28,
+    "url": "audio/5561bde4b42e5b10.mp3",
+    "duration": 6.216,
     "text": "今下ろした角は白、もう１つは黄色。それぞれ下を向くまで、右の４手。"
   },
   "84": {
-    "url": "audio/777a6ce8f2b15be5.mp3",
-    "duration": 3.312,
+    "url": "audio/ecea71535a53859a.mp3",
+    "duration": 3.12,
     "text": "まず白の角を、右手前に呼びます。"
   },
   "85": {
-    "url": "audio/6d4680d700f774cf.mp3",
-    "duration": 3.96,
+    "url": "audio/113b50f20ab36c38.mp3",
+    "duration": 3.336,
     "text": "白が下を向くまで、右の４手を２回。"
   },
   "86": {
-    "url": "audio/dab8cc5ceaec085d.mp3",
-    "duration": 2.712,
+    "url": "audio/d3634e3490993876.mp3",
+    "duration": 3.048,
     "text": "持ち替えずに、次の角を右手前へ。"
   },
   "87": {
-    "url": "audio/bff0f183be6109a5.mp3",
-    "duration": 5.904,
+    "url": "audio/bd52f3634f2cd109.mp3",
+    "duration": 5.832,
     "text": "黄色が下を向くまで、右の４手を４回。途中で崩れても大丈夫です。"
   },
   "88": {
-    "url": "audio/7b43789eae674ab9.mp3",
+    "url": "audio/becc9e916a11d6ac.mp3",
     "duration": 2.064,
     "text": "下の段を元に戻します。"
   },
   "89": {
-    "url": "audio/5d6616f3abff1130.mp3",
-    "duration": 3.312,
+    "url": "audio/0eae682221c4a63d.mp3",
+    "duration": 3.672,
     "text": "準備で半回転した人は、同じ面をもう一度。"
   },
   "90": {
-    "url": "audio/a4533df60a1eb9dd.mp3",
-    "duration": 3.6,
+    "url": "audio/f76f1abbfa5c5f5e.mp3",
+    "duration": 2.88,
     "text": "６面、完成です。おめでとうございます！"
   },
   "insert": {
-    "url": "audio/13a53e10c905d548.mp3",
-    "duration": 6.984,
+    "url": "audio/62b397aba4b15dac.mp3",
+    "duration": 7.32,
     "text": "白が手前を向いたら、白のある側を見ます。右なら右の４手、左なら左の４手です。"
   },
   "pair": {
-    "url": "audio/1a2d6af8294337c7.mp3",
-    "duration": 7.032,
+    "url": "audio/60ab4a31d9e8e053.mp3",
+    "duration": 7.8,
     "text": "ペアを作るときは、下の角を見ます。角が左なら左の４手、右なら右の４手です。"
   },
   "yellow": {
-    "url": "audio/8a71281a8ae97184.mp3",
-    "duration": 6.072,
+    "url": "audio/bb117531957dc0f7.mp3",
+    "duration": 6.96,
     "text": "中段の黄色を上げるときは、正面の黄色がある側の４手です。真上は先に空けておきます。"
   },
   "cross": {
-    "url": "audio/f81ae83f36263f0f.mp3",
-    "duration": 3.48,
+    "url": "audio/025f280fee81cb4e.mp3",
+    "duration": 3.648,
     "text": "下から見てみましょう。白い十字ができました！"
+  },
+  "63": {
+    "parts": [
+      "58",
+      "59",
+      "60"
+    ],
+    "duration": 3.816,
+    "text": "右の４手。上を左に１回。右の４手。"
   }
 }

@@ -7,39 +7,48 @@ function markup(key, html) {
   previous = key;
   $("hint").innerHTML = html;
 }
-function pairDiagram(kind, side, hand) {
-  const index =
-    { insert: 0, pair: 6, yellow: 3 }[kind] + (side === "左" ? 0 : 2);
-  const grid = Array.from(
-    { length: 9 },
-    (_, i) => '<i class="' + (i === index ? "chosen" : "") + '"></i>',
-  ).join("");
-  return (
-    '<span class="example ' +
-    (hand === side ? "seen" : "") +
-    '"><span class="tiles">' +
-    grid +
-    "</span>" +
-    side +
-    "の４手</span>"
-  );
-}
 export function present(s, f) {
   const { note, b, t, u, column, check, effect, voice } = f;
   const hint = $("hint");
   const fixed = b.lock && s.step >= 6 && s.moves.length;
-  const count =
-    note?.exchange != null
-      ? "手前と右を交換 ・ １セット"
-      : fixed
-        ? b.cycle
-          ? "崩れても大丈夫"
-          : "持ち替えずに"
-        : s.at + (s.still ? 0 : f.i + 1) + " / " + s.totalMoves + " 手";
+  const count = f.exhibit
+    ? "完成見本　見るだけ"
+    : column
+      ? "コラム　" +
+        (f.demo.landed > 0.3
+          ? {
+              insert: "白が下を向く",
+              pair: "上でペアになる",
+              yellow: "黄色が奥に上がる",
+            }[column.kind]
+          : columns[column.kind] + "を見る")
+      : note?.exchange != null
+        ? "手前と右を交換 ・ １セット"
+        : fixed
+          ? b.cycle
+            ? "崩れても大丈夫"
+            : "持ち替えずに"
+          : s.at + (s.still ? 0 : f.i + 1) + " / " + s.totalMoves + " 手";
   if ($("count").textContent !== count) $("count").textContent = count;
   if ($("line").textContent !== voice) $("line").textContent = voice;
   let mode = "quiet";
-  if (effect && check) {
+  if (f.exhibit) {
+    mode = "destination";
+    markup(
+      mode + s.step,
+      "<small>GOAL</small>" +
+        [
+          "",
+          "白い花びらを４枚",
+          "下面に白い十字",
+          "３組そろえて、１か所残す",
+          "上面に黄色い十字",
+          "４辺の横色を中心と合わせる",
+          "角を正しい場所へ",
+          "６面をそろえる",
+        ][s.step],
+    );
+  } else if (effect && check) {
     mode = "checks complete";
     hint.style.setProperty("--rise", Math.sin(effect.age * Math.PI));
     markup(
@@ -87,16 +96,24 @@ export function present(s, f) {
       Math.sin(Math.min(1, effect.age * 3) * Math.PI),
     );
   } else if (column) {
-    mode = "column " + column.kind;
+    mode = "duet";
+    const n = f.demo.index + 1;
     markup(
-      mode,
-      "<b>コラム<br>" +
-        columns[column.kind] +
-        "を見る</b>" +
-        ["左", "右"]
-          .map((side) => pairDiagram(column.kind, side, column.hand))
-          .join(""),
+      mode + n,
+      "<b>左の４手</b><strong>" + n + " / 4</strong><b>右の４手</b>",
     );
+  } else if (b.overhead > 0.62 && !effect) {
+    mode = "map";
+    const text = b.follow
+      ? t === 1
+        ? "✓ の２辺が左と奥に移動"
+        : "✓ の２辺を左と奥へ"
+      : check?.filter((x) => x.matched).length === 2
+        ? check[0].matched === check[2].matched
+          ? "✓ 向かい合う２辺が一致"
+          : "✓ 隣り合う２辺が一致"
+        : "内側は辺の横色　外側は中心";
+    markup(text, text);
   } else if (note?.exchange != null) {
     mode = "exchange";
     const j = note.exchange,

@@ -644,3 +644,39 @@ footer span {
     width: 12px;
   }
 }
+#hint.duet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  width: 100%;
+  gap: 0;
+}
+#hint.duet b {
+  justify-self: center;
+  background: #164f99;
+  color: white;
+  padding: 6px 13px;
+  border-radius: 24px;
+}
+#hint.duet b:last-child {
+  background: #ffc04a;
+  color: #312405;
+}
+#hint.duet strong {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+}
+#hint.destination {
+  font-size: clamp(15px, 4vw, 20px);
+  font-weight: bold;
+}
+#hint.destination small {
+  background: #075948;
+  color: white;
+  padding: 4px 9px;
+  letter-spacing: 1px;
+  font-size: 11px;
+  border-radius: 7px;
+}

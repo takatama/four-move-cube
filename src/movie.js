@@ -2,7 +2,7 @@ import clips from "./audio.json" with { type: "json" };
 import { present } from "./stage.js";
 import { frame, timeline } from "./timeline.js";
 import { titles } from "./lesson.js";
-import { draw } from "./view.js";
+import { illustrate } from "./presentation.js";
 const rows = timeline(clips),
   duration = rows.at(-1).end;
 const $ = (id) => document.getElementById(id);
@@ -51,12 +51,17 @@ function render(time) {
     b.pulse,
     b.clean,
     b.whiteCross,
+    state.demo?.landed,
+    state.demo?.index,
+    state.demo?.t,
+    state.exhibit?.age,
+    state.effect?.age,
     canvas.clientWidth,
     canvas.clientHeight,
     devicePixelRatio,
   ].join("/");
   if (signature !== lastFrame) {
-    draw(canvas, b, yaw, pitch, t);
+    illustrate(canvas, state);
     lastFrame = signature;
   }
   present(s, state);
@@ -116,12 +121,19 @@ $("again").onclick = () => {
   jump(current.index);
   if (media.paused) $("play").click();
 };
-const requested = new URLSearchParams(location.search).get("scene");
+const params = new URLSearchParams(location.search);
+const requested = params.get("scene");
 const target = rows.find((s) => s.id === requested);
 if (target) {
-  if (media.readyState) jump(target.index);
+  const openScene = () =>
+    seek(
+      target.start +
+        (params.get("part") === "column" && target.demos ? target.asideAt : 0) +
+        0.001,
+    );
+  if (media.readyState) openScene();
   else
-    media.addEventListener("loadedmetadata", () => jump(target.index), {
+    media.addEventListener("loadedmetadata", openScene, {
       once: true,
     });
 }

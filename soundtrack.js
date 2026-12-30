@@ -8,12 +8,25 @@ const offset = (t) => Math.round(t * 24000) * 2;
 const pcm = Buffer.alloc(offset(rows.at(-1).end));
 const speech = rows.flatMap((s) => {
   const middle = s.start + s.asideAt;
-  return s.aside
-    ? [
-        { ...s, end: middle },
-        { start: middle, end: s.end, voice: s.aside.text, clip: s.aside },
-      ]
-    : [s];
+  const main = { ...s, start: s.start + s.prefix };
+  return [
+    ...(s.intro
+      ? [
+          {
+            start: s.start,
+            end: main.start,
+            clip: s.intro,
+            voice: s.intro.text,
+          },
+        ]
+      : []),
+    ...(s.aside
+      ? [
+          { ...main, end: middle },
+          { start: middle, end: s.end, voice: s.aside.text, clip: s.aside },
+        ]
+      : [main]),
+  ];
 });
 const decode = (clip) =>
   execFileSync("ffmpeg", [
@@ -30,30 +43,15 @@ const decode = (clip) =>
     "-",
   ]);
 for (const scene of speech) {
-  const audio = decode(scene.clip);
-  if (audio.length > offset(scene.end - scene.start - 0.3))
-    throw Error(scene.id);
-  const cuts = [0, ...(scene.cueCuts || [])];
-  const starts = scene.cueCuts
-    ? [0.12, scene.notes[4].start - 0.5, scene.notes[5].start - 0.12]
-    : [0.12];
+  const takes = scene.parts || [{ at: 0.12, clip: scene.clip }];
   let end = 0;
-  cuts.forEach((cut, i) => {
-    const take = scene.cueTakes?.[i];
-    const part = take
-      ? decode(clips[take.id]).subarray(offset(take.from), offset(take.to))
-      : audio.subarray(
-          offset(cut),
-          i + 1 < cuts.length ? offset(cuts[i + 1]) : undefined,
-        );
-    if (
-      starts[i] < end ||
-      starts[i] + part.length / 48000 > scene.end - scene.start
-    )
-      throw Error("Voice overlap " + scene.id);
-    part.copy(pcm, offset(scene.start + starts[i]));
-    end = starts[i] + part.length / 48000;
-  });
+  for (const { clip, at } of takes) {
+    const part = decode(clip);
+    if (at < end || at + part.length / 48000 > scene.end - scene.start)
+      throw Error("Voice overlap " + scene.id + " " + at + " " + end);
+    part.copy(pcm, offset(scene.start + at));
+    end = at + part.length / 48000;
+  }
 }
 mixTurns(pcm, rows);
 const stamp = (t) =>

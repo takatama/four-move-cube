@@ -13,7 +13,8 @@ assert.throws(
 );
 assert.throws(() => timeline({ ...clips, 1: undefined }), /再生成/);
 for (const s of rows) {
-  assert(existsSync(s.clip.url));
+  for (const c of s.parts?.map((x) => x.clip) || [s.clip])
+    assert(existsSync(c.url));
   assert.equal(s.start, rows[s.index - 1]?.end ?? 0);
   assert(s.end - s.start >= s.clip.duration + 0.3);
   assert(s.title && s.voice && !/\b[URFDLB][2']?\b/.test(s.voice));
@@ -38,7 +39,7 @@ console.log("91 timed scenes, narration, previews and seek states verified");
 // Every scene boundary must carry the exact same camera pose.
 for (const [i, row] of rows.entries()) {
   const a = frame(row, row.start);
-  assert.equal(a.yaw, 0.5);
+  assert(a.yaw >= 0 && a.yaw <= 0.5);
   if (!i) continue;
   const b = frame(rows[i - 1], row.start);
   assert.equal(a.yaw, b.yaw);
@@ -93,4 +94,53 @@ assert.deepEqual(
     .check.filter((x) => setup.notes[0].follow.includes(x.edge))
     .map((x) => x.face),
   ["B", "L"],
+);
+
+import { mirror } from "./src/demonstration.js";
+import { IS, MIRIS } from "./src/engine/cube.js";
+const previews = rows.filter((s) => s.intro);
+assert.equal(previews.length, 7);
+for (const s of previews) {
+  const introduction = frame(s, s.start + 0.15);
+  assert.equal(introduction.voice, s.intro.text);
+  assert.equal(
+    introduction.exhibit.cube.key,
+    moves.findLast((b) => b.step === s.step - 1).after.key,
+  );
+  assert.equal(frame(s, s.start + s.prefix + 0.01).exhibit, null);
+  assert(s.notes.every((n) => n.start >= s.prefix));
+}
+for (const s of rows.filter((s) => s.demos)) {
+  const [left, right] = s.demos;
+  assert.deepEqual(
+    left.map((b) => b.token),
+    MIRIS,
+  );
+  assert.deepEqual(
+    right.map((b) => b.token),
+    IS,
+  );
+  for (let j = 0; j < 4; j++) {
+    assert.equal(mirror(left[j].before).key, right[j].before.key);
+    assert.equal(mirror(left[j].after).key, right[j].after.key);
+    assert.equal(
+      frame(s, s.start + s.asideAt + 1.45 + (j + 0.5) * s.demoTick).demo.index,
+      j,
+    );
+  }
+  for (const row of s.demos) {
+    const end = row[3].after;
+    const pos = end.locate(row[0].focus[0]);
+    if (s.extra === "yellow") assert.equal(end.sticker("UB", "U"), "Y");
+    else if (s.extra === "insert") assert.equal(end.sticker(pos, "D"), "W");
+    else assert(pos.startsWith("U") && end.locate(row[0].focus[1]) === "UF");
+  }
+  assert.equal(frame(s, s.end - 0.01).b.before.key, s.moves.at(-1).after.key);
+}
+const top = frame(setup, setup.start + setup.lead + 0.5);
+assert.equal(top.pitch, Math.PI / 2);
+assert.equal(top.yaw, 0);
+assert.deepEqual(top.b.follow, ["R", "B"]);
+console.log(
+  "Seven verified goals, three mirrored demonstrations and overhead tracking passed",
 );

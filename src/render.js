@@ -1,6 +1,6 @@
 import { timeline, frame, cue } from "./timeline.js";
 import { titles } from "./lesson.js";
-import { draw } from "./view.js";
+import { illustrate } from "./presentation.js";
 import clips from "./audio.json" with { type: "json" };
 const scenes = timeline(clips);
 const cube = document.createElement("canvas");
@@ -22,7 +22,8 @@ window.framesAt = (start, end, fps) => {
   for (let j = start; j < end; j++) {
     const sec = j / fps;
     const s = scenes.find((s) => sec < s.end) || scenes.at(-1);
-    const { b, t, yaw, pitch, i, voice, effect, column, note } = frame(s, sec);
+    const state = frame(s, sec);
+    const { b, t, yaw, pitch, i, voice, effect, column, note } = state;
     const key = [
       s.index,
       i,
@@ -34,10 +35,15 @@ window.framesAt = (start, end, fps) => {
       voice,
       b.pulse,
       effect?.kind,
+      state.demo?.landed,
+      state.demo?.index,
+      state.demo?.t,
+      state.exhibit?.age,
+      state.effect?.age,
     ].join(",");
     if (key === last) continue;
     last = key;
-    draw(cube, b, yaw, pitch, t);
+    illustrate(cube, state);
     ctx.fillStyle = "#eef7f1";
     ctx.fillRect(0, 0, 720, 1080);
     ctx.fillStyle = "#09483e";
@@ -49,7 +55,16 @@ window.framesAt = (start, end, fps) => {
       true,
       "white",
     );
-    label(s.title, 158, 41, true);
+    label(
+      state.exhibit
+        ? "完成見本　" + titles[s.step - 1]
+        : column
+          ? "コラム　左右の選び方"
+          : s.title,
+      158,
+      41,
+      true,
+    );
     ctx.drawImage(cube, 10, 168);
     ctx.fillStyle =
       b.preview?.blocked && b.showPath
@@ -61,14 +76,16 @@ window.framesAt = (start, end, fps) => {
     ctx.roundRect(46, 744, 628, 68, 34);
     ctx.fill();
     label(
-      effect?.label ||
-        (effect
-          ? "ペア完成 " + effect.count + " / 3"
-          : column
-            ? "コラム　左右の選び方"
-            : note?.exchange != null
-              ? "右の４手　・　上　・　右の４手"
-              : cue(s, b)),
+      state.exhibit
+        ? "まずはゴールを見てみましょう"
+        : effect?.label ||
+            (effect
+              ? "ペア完成 " + effect.count + " / 3"
+              : column
+                ? "左の４手　　　　右の４手"
+                : note?.exchange != null
+                  ? "右の４手　・　上　・　右の４手"
+                  : cue(s, b)),
       790,
       30,
       true,

@@ -20,8 +20,8 @@ for (let x = -1; x <= 1; x++)
       }
     }
 export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
-  const w = canvas.clientWidth,
-    h = canvas.clientHeight,
+  const w = canvas.logicalSize || canvas.clientWidth,
+    h = canvas.logicalSize || canvas.clientHeight,
     dpr = Math.min(3, devicePixelRatio);
   if (!w || !h) return;
   const width = Math.round(w * dpr),
