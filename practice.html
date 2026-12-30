@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>４手メソッド ｜ はじめての６面完成</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg
+            width="36"
+            height="38"
+            viewBox="0 0 36 38"
+            fill="none"
+            stroke="white"
+            stroke-width="2"
+            stroke-linejoin="round"
+          >
+            <path fill="#ffc846" d="M18 1 35 10 18 19 1 10Z" />
+            <path fill="#11a786" d="M1 10 18 19V37L1 28Z" />
+            <path fill="#094f46" d="M35 10 18 19V37L35 28Z" />
+            <path
+              d="M9 5.5 26.5 14.5V33M27 5.5 9.5 14.5V33M1 19 18 28 35 19"
+            /></svg
+          >４手メソッド
+        </div>
+        <div class="actions">
+          <button id="help" data-icon="help">使い方</button
+          ><button id="new" class="outline" data-icon="cube">
+            キューブを設定
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <a class="over" href="./index.html">← アニメで学ぶ</a>
+          <h1>はじめての６面完成</h1>
+        </div>
+        <div class="modes">
+          <button id="book">教科書</button
+          ><button id="mode" data-icon="edit"></button>
+        </div>
+      </div>
+      <nav id="steps" aria-label="ステップ"></nav>
+      <div id="reader" hidden>
+        <select id="scene" aria-label="教科書の場面"></select
+        ><span id="sceneNote"></span>
+      </div>
+      <section class="desk">
+        <div class="stage">
+          <div class="top">
+            <div id="orientation"></div>
+            <button id="home" data-icon="home" title="視点を戻す">
+              視点を戻す
+            </button>
+          </div>
+          <canvas aria-label="キューブの立体図。ドラッグで視点を変更"></canvas>
+          <div class="bottom">
+            <span data-icon="drag">ドラッグで見回す</span
+            ><button id="net" data-icon="net">展開図</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <span class="over" id="step"></span
+            ><button id="voice" data-icon="mute">音声オフ</button>
+          </div>
+          <h2 id="title"></h2>
+          <p id="goal"></p>
+          <hr />
+          <div aria-live="polite">
+            <div id="tag"></div>
+            <h3 id="caption"></h3>
+            <p id="why"></p>
+          </div>
+          <div class="space"></div>
+          <div id="route" hidden>
+            <strong id="routeText"></strong
+            ><button id="switchPath" type="button"></button>
+          </div>
+          <div id="prompt"></div>
+          <div id="land" hidden></div>
+          <div id="strip"></div>
+          <div class="row" id="counter"></div>
+          <input type="range" id="seek" min="0" aria-label="手順を移動" />
+          <div class="controls">
+            <button id="back" data-icon="left">戻る</button
+            ><button
+              id="replay"
+              data-icon="repeat"
+              title="この一手を見本再生"
+              aria-label="この一手を見本再生"
+            ></button
+            ><button class="primary" id="next">次の一手</button>
+          </div>
+          <div class="row tools">
+            <button id="group" hidden>４手進む</button
+            ><button id="play" data-icon="play">自動再生</button
+            ><select id="speed" aria-label="再生速度">
+              <option value=".5">0.5 倍速</option>
+              <option value=".75">0.75 倍速</option>
+              <option value="1" selected>1.0 倍速</option>
+              <option value="1.5">1.5 倍速</option>
+              <option value="2">2.0 倍速</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span data-icon="save" id="save">この端末に進み具合を自動保存</span
+        ><button id="reset" data-icon="repeat">最初からやり直す</button>
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="row">
+        <h2 id="dialogtitle"></h2>
+        <button id="close" data-icon="close" aria-label="閉じる"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

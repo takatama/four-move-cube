@@ -1,0 +1,347 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #113d36;
+  background: #f5f6f1;
+  font:
+    16px/1.6 "Noto Sans CJK JP",
+    sans-serif;
+}
+header,
+main,
+footer {
+  width: min(94%, 1130px);
+  margin: auto;
+}
+header,
+.logo,
+.label,
+.controls,
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  padding: 24px 0;
+}
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  line-height: 1.2;
+  gap: 10px;
+}
+small {
+  display: block;
+  font: 700 10px Arial;
+  letter-spacing: 1.1px;
+  margin-top: 3px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+header a {
+  font-size: 14px;
+  font-weight: bold;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+}
+#player,
+aside {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 6px 24px #1337280c;
+  background: white;
+  border: 1px solid #dee4db;
+}
+.screen {
+  background: radial-gradient(ellipse at 50% 39%, white, #e3f3ea);
+  padding: 20px 24px;
+  text-align: center;
+}
+.label {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+#count,
+time,
+nav span {
+  font:
+    14px ui-monospace,
+    monospace;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(280px, 44vh, 470px);
+}
+#hint {
+  display: inline-block;
+  min-height: 32px;
+  line-height: 32px;
+  font-size: 15px;
+  border-radius: 20px;
+  font-weight: bold;
+  padding: 0 16px;
+  background: #124b42;
+  color: white;
+}
+#hint.warn {
+  background: #ac3138;
+}
+#hint.path {
+  background: #653e93;
+}
+.sub {
+  min-height: 138px;
+  margin: 12px auto 0;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(19px, 2vw, 28px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+#line {
+  font-size: 18px;
+  max-width: 32em;
+  margin: 8px auto;
+  text-wrap: pretty;
+}
+.bar {
+  padding: 12px 20px 16px;
+}
+input {
+  width: 100%;
+  accent-color: #057861;
+  cursor: pointer;
+  height: 22px;
+  margin: 0;
+}
+button,
+select {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  min-height: 42px;
+  border-radius: 12px;
+}
+button:hover,
+select:hover {
+  background: #ecf4f1;
+}
+.controls {
+  gap: 4px;
+  font-size: 14px;
+}
+.controls button {
+  min-width: 40px;
+}
+#play {
+  width: 48px;
+  height: 48px;
+  background: #065948;
+  color: white;
+  border-radius: 50%;
+  font-size: 19px;
+}
+time {
+  margin: 0 auto 0 8px;
+}
+select {
+  background: #f2f5f1;
+  padding: 0 8px;
+}
+aside {
+  padding: 24px 16px;
+}
+aside h2 {
+  font-size: 21px;
+}
+aside p,
+footer,
+aside label {
+  color: #516962;
+  font-size: 14px;
+  margin-top: 10px;
+}
+nav {
+  margin: 20px 0;
+  border-block: 1px solid #e3eae4;
+  padding: 12px 0;
+}
+nav button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 10px;
+  gap: 12px;
+  font-weight: bold;
+}
+nav button.active {
+  background: #d9f3e9;
+  color: #005f4c;
+}
+nav i {
+  font: 700 13px Arial;
+  color: #12806d;
+}
+nav span {
+  margin-left: auto;
+  font-size: 12px;
+}
+#scene {
+  width: 100%;
+  margin-top: 6px;
+}
+footer {
+  margin: 22px auto;
+  text-align: center;
+}
+footer span {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  header {
+    padding: 14px 0;
+  }
+  canvas {
+    height: clamp(210px, 44svh, 400px);
+  }
+  aside {
+    padding: 18px;
+  }
+}
+@media (max-width: 540px) {
+  .logo {
+    font-size: 17px;
+    gap: 4px;
+  }
+  small {
+    font-size: 7px;
+  }
+  .logo svg {
+    width: 27px;
+    height: 32px;
+  }
+  header a {
+    font-size: 11px;
+  }
+  .screen {
+    padding: 13px 10px 6px;
+  }
+  .label,
+  #count {
+    font-size: 12px;
+  }
+  #hint {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+  .sub {
+    min-height: 124px;
+  }
+  #line {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .controls {
+    gap: 0;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    min-width: 32px;
+    padding: 0 4px;
+  }
+  #play {
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+  }
+  .bar {
+    padding: 6px 8px 10px;
+  }
+  time {
+    font-size: 11px;
+    margin: 0 auto;
+  }
+  select {
+    padding: 0 3px;
+  }
+  footer {
+    font-size: 12px;
+  }
+}
+@media (max-height: 700px) and (max-width: 540px) {
+  canvas {
+    height: 36svh;
+  }
+  header {
+    padding: 8px 0;
+  }
+  .screen {
+    padding-top: 8px;
+  }
+  .sub {
+    min-height: 112px;
+    margin-top: 6px;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  #line {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .controls {
+    display: grid;
+    grid-template-columns: 30px 40px 30px 1fr 48px 48px;
+    font-size: 11px;
+  }
+  #play {
+    width: 40px;
+    height: 40px;
+  }
+  .controls button {
+    padding: 0;
+  }
+  time {
+    font-size: 10px;
+    letter-spacing: -0.5px;
+  }
+  #rate {
+    width: 48px;
+    padding: 0;
+  }
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tools button {
+  background: #e4f3ea;
+  padding: 0 12px;
+}
