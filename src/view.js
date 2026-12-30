@@ -23,15 +23,13 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     h = canvas.clientHeight,
     dpr = Math.min(3, devicePixelRatio);
   if (!w || !h) return;
-  if (
-    canvas.width !== Math.round(w * dpr) ||
-    canvas.height !== Math.round(h * dpr)
-  ) {
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-  }
+  const width = Math.round(w * dpr),
+    height = Math.round(h * dpr);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
   const ctx = canvas.getContext("2d");
-  ctx.setTransform(dpr, 0, 0, dpr, w / 2, h / 2);
+  // The translation in setTransform is in backing pixels, even on HiDPI screens.
+  ctx.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
   ctx.clearRect(-w, -h, w * 2, h * 2);
   const scale = Math.min(w / 5.55, h / 5.55);
   const move = b.token && moveGeometry(b.token);

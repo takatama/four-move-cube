@@ -10,7 +10,8 @@
     "browser": "npm run build:local && node movie.test.js && node browser.js",
     "export": "npm run build:local && node export.js && node chapters.js",
     "build:cloud": "node check-web.js",
-    "build:local": "node soundtrack.js && node build.js && node check-web.js"
+    "build:local": "node soundtrack.js && node build.js && node check-web.js",
+    "test:mobile": "node mobile.test.js"
   },
   "keywords": [],
   "author": "高玉 広和",

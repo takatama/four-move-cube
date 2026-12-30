@@ -345,3 +345,60 @@ footer span {
   background: #e4f3ea;
   padding: 0 12px;
 }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 540px) {
+  header {
+    padding: 5px 0;
+  }
+  .logo {
+    font-size: 16px;
+  }
+  .logo svg {
+    height: 32px;
+  }
+  main {
+    grid-template-columns: 100%;
+  }
+  .screen {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    padding: 8px 14px;
+    column-gap: 12px;
+  }
+  canvas {
+    grid-row: 1/4;
+    height: calc(100svh - 148px);
+    min-height: 156px;
+  }
+  .label,
+  #hint,
+  .sub {
+    grid-column: 2;
+    font-size: 13px;
+  }
+  #hint {
+    grid-row: 3;
+    justify-self: center;
+  }
+  .sub {
+    grid-row: 2;
+    min-height: 0;
+    margin: auto;
+    padding: 6px 0;
+  }
+  #line {
+    font-size: 14px;
+    margin: 4px 0;
+    line-height: 1.45;
+  }
+  h1 {
+    font-size: 18px;
+  }
+  .bar {
+    padding: 2px 16px 6px;
+  }
+  #play {
+    height: 42px;
+    width: 42px;
+  }
+}
