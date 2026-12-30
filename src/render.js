@@ -22,8 +22,19 @@ window.framesAt = (start, end, fps) => {
   for (let j = start; j < end; j++) {
     const sec = j / fps;
     const s = scenes.find((s) => sec < s.end) || scenes.at(-1);
-    const { b, t, yaw, pitch, i } = frame(s, sec);
-    const key = [s.index, i, t, yaw, pitch, b.showPath, b.noArrow].join(",");
+    const { b, t, yaw, pitch, i, voice, effect, column, note } = frame(s, sec);
+    const key = [
+      s.index,
+      i,
+      t,
+      yaw,
+      pitch,
+      b.showPath,
+      b.noArrow,
+      voice,
+      b.pulse,
+      effect?.kind,
+    ].join(",");
     if (key === last) continue;
     last = key;
     draw(cube, b, yaw, pitch, t);
@@ -49,8 +60,21 @@ window.framesAt = (start, end, fps) => {
     ctx.beginPath();
     ctx.roundRect(46, 744, 628, 68, 34);
     ctx.fill();
-    label(cue(s, b), 790, 30, true, "white");
-    const lines = s.voice.match(/.{1,19}[、。！？]?/gu);
+    label(
+      effect?.label ||
+        (effect
+          ? "ペア完成 " + effect.count + " / 3"
+          : column
+            ? "コラム　左右の選び方"
+            : note?.exchange != null
+              ? "右の４手　・　上　・　右の４手"
+              : cue(s, b)),
+      790,
+      30,
+      true,
+      "white",
+    );
+    const lines = voice.match(/.{1,19}[、。！？]?/gu);
     lines.forEach((l, k) => label(l, 880 + k * 48, 32));
     label(
       s.id === "90"

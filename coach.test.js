@@ -1,3 +1,4 @@
+import { direct } from "./src/direction.js";
 import assert from "node:assert/strict";
 import { compile, textbook, lint } from "./src/lesson.js";
 import { scenes } from "./src/scenes.js";
@@ -32,6 +33,9 @@ let warnings = 0,
   wide = 0,
   risks = 0;
 function check(plan) {
+  const cues = direct(plan);
+  assert.equal(cues.length, plan.length);
+  assert(cues.at(-1).win);
   let hit = false;
   for (const [i, b] of plan.entries()) {
     const { before: c, after: e } = b;

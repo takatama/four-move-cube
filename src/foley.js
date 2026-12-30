@@ -1,53 +1,73 @@
-// A short scrape of plastic followed by two damped impacts as a layer seats.
-// All timestamps use the same media clock as the renderer, including seeks.
+// Dry friction leading into a magnetic detent. All times are on the media clock.
 export function mixTurns(pcm, rows) {
   const rate = 24000;
   let seed = 997;
-  function noise() {
-    seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
-    return seed / 2147483648;
-  }
+  const noise = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) | 0) / 2147483648;
   function add(time, sample) {
     const i = Math.round(time * rate) * 2;
     if (i < 0 || i + 2 > pcm.length) return;
-    const value = pcm.readInt16LE(i) + Math.round(32767 * sample);
-    pcm.writeInt16LE(Math.max(-32768, Math.min(32767, value)), i);
+    const v = pcm.readInt16LE(i) + Math.round(32767 * sample);
+    pcm.writeInt16LE(Math.max(-32768, Math.min(32767, v)), i);
   }
-  function click(end, power, depth) {
-    let filtered = 0;
-    for (let j = -3000; j < 3000; j++) {
-      const t = j / rate;
-      const n = noise();
-      filtered = 0.68 * filtered + 0.32 * n;
-      let v = 0.14 * filtered * Math.exp(-((t + 0.061) ** 2) / 0.0019);
-      for (const [d, g] of [
-        [-0.019, 0.48],
+  function snap(end, power, depth) {
+    let prev = 0,
+      low = 0;
+    for (let j = -2880; j < 1700; j++) {
+      const t = j / rate,
+        n = noise();
+      low += 0.32 * (n - low);
+      const high = n - prev;
+      prev = n;
+      let v = 0.072 * (n - low) * Math.exp(-(((t + 0.035) / 0.039) ** 2));
+      // The rotor contacts the stop, seats, then rebounds very slightly.
+      for (const [delay, g] of [
+        [-0.009, 0.46],
         [0, 1],
-        [0.014, 0.32],
+        [0.005, 0.37],
       ]) {
-        const s = t - d;
+        const s = t - delay;
         if (s < 0) continue;
-        const a = 2 * Math.PI * depth * s;
+        const a = 2 * Math.PI * s * depth;
         v +=
           g *
-          (0.36 * (n - filtered) * Math.exp(-s * 430) +
-            (0.38 * Math.sin(790 * a) +
-              0.23 * Math.sin(1387 * a) +
-              0.29 * Math.sin(385 * a)) *
-              Math.exp(-s * 119));
+          (0.53 * high * Math.exp(-s * 870) +
+            (0.38 * Math.sin(3220 * a) + 0.22 * Math.sin(5480 * a)) *
+              Math.exp(-s * 330) +
+            0.31 * Math.sin(1690 * a) * Math.exp(-s * 165) +
+            0.19 * Math.sin(1080 * a) * Math.exp(-s * 185));
       }
       add(end + t, power * v);
     }
   }
-  for (const row of rows) {
-    row.moves.forEach((b, i) => {
-      const end = row.start + row.lead + (i + 0.93) * row.tick;
-      const accent = b.hand ? [1, 0.76, 0.85, 1.15][b.j] : 1;
-      click(
-        end,
-        b.grip ? 0.17 : 0.34 * accent,
-        b.grip ? 0.62 : b.token.endsWith("2") ? 0.79 : 1 + 0.035 * (b.j || 0),
+  // Short glass-like shimmer; no tune, and a lighter response for one slot.
+  function shimmer(at, mini) {
+    const length = mini ? 0.29 : 0.65;
+    for (let j = 0; j < rate * length; j++) {
+      const t = j / rate,
+        a = t * 2 * Math.PI;
+      const env = (1 - Math.exp(-t * 200)) * Math.exp((-t * 6) / length);
+      add(
+        at + t,
+        (mini ? 0.048 : 0.074) *
+          env *
+          (Math.sin(1240 * a) +
+            0.53 * Math.sin(2510 * a) +
+            0.32 * Math.sin(3430 * a)),
+      );
+    }
+  }
+  for (const s of rows) {
+    s.notes.forEach((note, i) => {
+      const b = s.moves[i],
+        link = note.exchange === 4;
+      snap(
+        s.start + note.land,
+        b.grip ? 0.13 : 0.36 * (b.hand ? [1, 0.81, 0.87, 1.1][b.j] : 1),
+        link ? 0.76 : b.grip ? 0.72 : 1 + 0.023 * (b.j ?? 0),
       );
     });
+    for (const event of s.events)
+      shimmer(s.start + event.at + 0.08, event.kind === "slot");
   }
 }

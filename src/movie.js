@@ -1,5 +1,6 @@
 import clips from "./audio.json" with { type: "json" };
-import { frame, timeline, cue } from "./timeline.js";
+import { present } from "./stage.js";
+import { frame, timeline } from "./timeline.js";
 import { titles } from "./lesson.js";
 import { draw } from "./view.js";
 const rows = timeline(clips),
@@ -37,7 +38,8 @@ function render(time) {
     $("prev").disabled = !s.index;
     $("next").disabled = s === rows.at(-1);
   }
-  const { b, t, yaw, pitch, i } = frame(s, time);
+  const state = frame(s, time);
+  const { b, t, yaw, pitch, i } = state;
   // Do not repaint a paused cube at the screen refresh rate during narration.
   const signature = [
     s.index,
@@ -46,6 +48,9 @@ function render(time) {
     yaw,
     pitch,
     b.showPath,
+    b.pulse,
+    b.clean,
+    b.whiteCross,
     canvas.clientWidth,
     canvas.clientHeight,
     devicePixelRatio,
@@ -54,15 +59,7 @@ function render(time) {
     draw(canvas, b, yaw, pitch, t);
     lastFrame = signature;
   }
-  const hint = $("hint");
-  hint.className = b.showPath ? (b.preview.blocked ? "warn" : "path") : "";
-  hint.textContent = cue(s, b);
-  const fixed = b.lock && s.id !== "90";
-  $("count").textContent = fixed
-    ? b.cycle
-      ? "崩れても大丈夫"
-      : "持ち替えずに"
-    : s.at + (s.still ? 0 : i + 1) + " / 171 手";
+  present(s, state);
   $("seek").value = time;
   $("clock").textContent = fmt(time) + " / " + fmt(duration);
 }

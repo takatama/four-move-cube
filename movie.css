@@ -405,3 +405,242 @@ footer span {
 .screen canvas {
   filter: drop-shadow(0 12px 10px rgba(13, 40, 45, 0.15));
 }
+/* One fixed-height teaching strip, shared by counts, checks and milestones. */
+#hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #174d43;
+  background: transparent;
+  padding: 0;
+  min-height: 56px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  --rise: 0;
+}
+.sub {
+  min-height: 104px;
+  margin-top: 0;
+}
+#hint.warning {
+  color: #ae2637;
+}
+#hint i {
+  font-style: normal;
+}
+#hint .success,
+#hint.beats i,
+#hint .success i,
+#hint .example {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#hint .success {
+  gap: 6px;
+  transform: scale(calc(1 + 0.065 * var(--rise)));
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: #075948;
+  color: white;
+  box-shadow: 0 5px 16px #165a4826;
+}
+#hint .success i {
+  border: 1px solid #89aea7;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  color: #124a3f;
+}
+#hint.win i,
+#hint i.filled {
+  background: #ffdb72;
+  border-color: #ffdb72;
+}
+#hint.win .success:before,
+#hint.win .success:after {
+  content: "✦";
+  color: #ffda77;
+  font-size: 20px;
+}
+#hint.beats i {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: #d1e4df;
+  color: #2b5a53;
+  font: 700 18px Arial;
+}
+#hint.beats i.done {
+  background: #104940;
+  color: white;
+}
+#hint.beats i.now {
+  background: #ffba43;
+  color: #29240a;
+  transform: translateY(calc(-4px * var(--rise)))
+    scale(calc(1.05 + 0.24 * var(--rise)));
+}
+#hint.left i.now {
+  background: #185ba7;
+  color: white;
+}
+#hint.exchange {
+  gap: 2px;
+}
+#hint.exchange span {
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #dae9e3;
+  font-size: 13px;
+  color: #406359;
+}
+#hint.exchange .now {
+  background: #06493b;
+  color: white;
+}
+#hint.exchange small {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+#hint.exchange i {
+  width: 9px;
+  height: 4px;
+  border-radius: 3px;
+  background: #98b6b0;
+}
+#hint.exchange .lit {
+  background: #197568;
+}
+#hint.exchange .now .lit {
+  background: #ffcd51;
+}
+#hint.column {
+  font-size: 13px;
+}
+#hint.column b {
+  font-size: 12px;
+  text-align: left;
+}
+#hint .example {
+  padding: 5px;
+  gap: 4px;
+  border-radius: 9px;
+}
+#hint .seen {
+  background: #c0e9db;
+  box-shadow: inset 0 0 0 1px #43937b;
+}
+#hint .tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 9px);
+  gap: 1px;
+  background: #1c413e;
+  padding: 2px;
+  border-radius: 4px;
+}
+.tiles i {
+  background: #708984;
+  height: 9px;
+  border-radius: 1px;
+}
+.tiles .chosen {
+  background: white;
+}
+.pair .tiles .chosen {
+  background: #ff9353;
+}
+.yellow .tiles .chosen {
+  background: #ffe200;
+}
+#hint.checks {
+  font-size: 12px;
+  gap: 6px;
+}
+.checks em {
+  display: inline-grid;
+  gap: 2px;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.checks i {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.checks strong {
+  color: #096049;
+}
+@media (max-width: 540px) {
+  .sub {
+    min-height: 96px;
+  }
+  #hint {
+    min-height: 50px;
+    font-size: 14px;
+    gap: 5px;
+  }
+  #hint.column {
+    gap: 2px;
+    font-size: 12px;
+  }
+  #hint.checks {
+    gap: 4px;
+    font-size: 11px;
+  }
+  #hint.exchange span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  #hint .example {
+    padding: 3px;
+    gap: 3px;
+  }
+  #hint.column b {
+    font-size: 10px;
+  }
+  #hint.checks {
+    gap: 3px;
+  }
+  #hint.exchange span {
+    padding: 6px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 540px) {
+  #hint {
+    grid-row: 2;
+    align-self: center;
+  }
+  .sub {
+    grid-row: 3;
+    min-height: 78px;
+  }
+}
+#hint.checks.complete {
+  background: #00594f;
+  color: #fff;
+  border-radius: 24px;
+  padding: 4px 12px;
+  box-shadow: 0 0 calc(18px * var(--rise, 1)) #ffbd4a91;
+}
+#hint.checks.complete strong {
+  color: #ffe09c;
+}
+@media (max-width: 360px) {
+  #hint.checks strong {
+    width: auto;
+    white-space: nowrap;
+  }
+  #hint.checks.complete {
+    padding-inline: 4px;
+  }
+  #hint.checks i {
+    width: 12px;
+  }
+}

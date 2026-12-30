@@ -1,3 +1,4 @@
+import { attention, lit } from "./direction.js";
 import * as T from "three";
 import {
   mergeGeometries,
@@ -152,10 +153,16 @@ function studio() {
   }
   const guides = new T.Group();
   root.add(guides);
-  function markers(b) {
+  function markers(b, attentionMode) {
     for (const { i, s, tileMesh: m } of faces) {
       const c = b.before.key[i],
         id = b.before.piece(s.position);
+      if (attentionMode) {
+        m.clear();
+        m.userData.type = null;
+        m.material = colors[c + (lit(attentionMode, b, s) ? "" : "-")];
+        continue;
+      }
       const marked =
         b.spots?.some((x) => x.color === c && id === x.piece) ||
         (s.position.length === 1 && b.centers?.includes(c));
@@ -258,7 +265,10 @@ function studio() {
     camera.updateProjectionMatrix();
     root.rotation.set(pitch, -yaw, 0, "XYZ");
     const move = b.token && moveGeometry(b.token);
+    const mode = guide ? attention(b) : null;
     const key = [
+      mode?.mode,
+      mode?.id,
       b.before.key,
       b.token,
       b.focus,
@@ -269,7 +279,7 @@ function studio() {
       guide,
     ].join(";");
     if (last !== key) {
-      markers(guide ? b : { before: b.before, focus: [] });
+      markers(guide ? b : { before: b.before, focus: [] }, mode);
       last = key;
     }
     const k = key + JSON.stringify(b.showPath ? b.preview : null) + b.noArrow;
@@ -278,8 +288,11 @@ function studio() {
       routeKey = k;
     }
     guides.visible = !!guide && !t;
-    for (const { obj, point } of pieces.values()) {
-      obj.position.set(...point);
+    const focus = mode?.id && b.before.locate(mode.id);
+    for (const [position, { obj, point }] of pieces) {
+      const lift = position === focus ? b.pulse || 0 : 0;
+      obj.scale.setScalar(1 + 0.055 * lift);
+      obj.position.set(...point).multiplyScalar(1 + 0.108 * lift);
       obj.rotation.set(0, 0, 0);
       if (t && move?.includes(point)) {
         const axis = V().setComponent(move.axis, 1);

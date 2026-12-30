@@ -5,7 +5,7 @@ model='gemini-2.5-flash-preview-tts'
 voice='Aoede'
 manifest_path=Path('src/audio.json')
 previous=json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-script=json.loads(subprocess.check_output(['node','--input-type=module','-e','import {script} from "./src/script.js";console.log(JSON.stringify(script))']))
+script=json.loads(subprocess.check_output(['node','--input-type=module','-e','import {recordings} from "./src/script.js";console.log(JSON.stringify(recordings))']))
 def create(s):
     line=s['voice'].replace('４手','よんて').replace('角','かど').replace('辺','へん')
     if s["id"]=="24": line="上の段を回して、かどを、行き先の、まうえに合わせます。"

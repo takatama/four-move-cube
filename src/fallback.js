@@ -1,3 +1,4 @@
+import { attention, lit } from "./direction.js";
 import { drawPreview } from "./preview.js";
 import { stickerGeometry, moveGeometry, faceNormals } from "./engine/cube.js";
 import { rotatePoint as rot } from "./engine/geometry.js";
@@ -71,6 +72,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     }
     ctx.closePath();
   }
+  const mode = guide ? attention(b) : null;
   const selected = new Set(b.focus.map((p) => b.before.locate(p)));
   for (const { square, n, sticker: i } of list.sort((a, b) => a.z - b.z)) {
     path(square(0.504), scale * 0.012);
@@ -91,6 +93,13 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.strokeStyle = "#ffffff55";
     ctx.lineWidth = 1;
     ctx.stroke();
+    if (mode) {
+      if (!lit(mode, b, stickerGeometry[i])) {
+        ctx.fillStyle = "rgba(8,24,36,.35)";
+        ctx.fill();
+      }
+      continue;
+    }
     const pos = stickerGeometry[i].position;
     const color = b.before.key[i];
     const ring = b.spots?.some(

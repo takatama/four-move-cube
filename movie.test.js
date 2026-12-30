@@ -11,7 +11,10 @@ for (const s of scenes) {
   assert(s.end - s.start >= s.clip.duration + 0.3);
   for (const [i, b] of s.moves.entries()) {
     assert.equal(b.scene, s.id);
-    assert.equal(frame(s, s.start + s.lead + (i + 0.99) * s.tick).t, 1);
+    assert.equal(
+      frame(s, s.start + s.notes[i].start + 0.99 * s.notes[i].length).t,
+      1,
+    );
   }
 }
 const browser = await chromium.launch({

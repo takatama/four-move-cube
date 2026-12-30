@@ -1,0 +1,115 @@
+import { IS } from "./engine/cube.js";
+import { STEPS, SIDE_FACES, workSlots } from "./engine/conditions.js";
+
+const exchange = [...IS, "U", ...IS];
+const wins = [
+  "デイジー完成",
+  "白十字完成",
+  "３つのペア完成",
+  "黄色十字完成",
+  "４辺の色が一致",
+  "角の位置が決定",
+  "６面完成！",
+];
+
+export function sideChecks(cube) {
+  return SIDE_FACES.map((face) => {
+    const edge = cube.sticker("U" + face, face),
+      center = cube.center(face);
+    return { face, edge, center, matched: edge === center };
+  });
+}
+
+// Operate on verified individual moves, independent of the voice clip boundaries.
+export function direct(beats) {
+  const seen = new Set(),
+    slots = new Set();
+  const notes = beats.map(() => ({}));
+  for (const [i, b] of beats.entries()) {
+    const n = notes[i],
+      next = beats[i + 1];
+    if (
+      b.step === 4 &&
+      exchange.every(
+        (token, j) => beats[i + j]?.step === 4 && beats[i + j].token === token,
+      )
+    ) {
+      const setup = beats[i - 1];
+      if (
+        setup?.step === 4 &&
+        setup.token.startsWith("U") &&
+        notes[i - 1].exchange == null
+      ) {
+        const matches = sideChecks(setup.before).filter((x) => x.matched);
+        if (matches.length === 2)
+          notes[i - 1].follow = matches.map((x) => x.edge);
+      }
+      exchange.forEach((_, j) => (notes[i + j].exchange = j));
+    }
+    if (b.hand && b.j === 0 && !seen.has(b.hand)) {
+      seen.add(b.hand);
+      for (let j = 0; j < 4; j++) notes[i + j].count = true;
+    }
+    if (b.compare && !seen.has(b.compare)) {
+      seen.add(b.compare);
+      notes[i + 3].column = { kind: b.compare, hand: b.hand };
+    }
+    const after = workSlots(b.after);
+    if (b.step === 2 && (!b.hand || b.j === 3)) {
+      const before = workSlots(b.before);
+      for (const slot of after) {
+        if (
+          slot.solved &&
+          !slots.has(slot.id) &&
+          !before.some((a) => a.id === slot.id && a.solved)
+        ) {
+          slots.add(slot.id);
+          n.slot = { id: slot.id, count: after.filter((x) => x.solved).length };
+        }
+      }
+    }
+    if (next?.step !== b.step) {
+      const work = after.find((x) => !x.solved)?.id || after[0]?.id;
+      if (!STEPS[b.step].end(b.after, work))
+        throw Error("未達のステップ " + (b.step + 1));
+      n.win = wins[b.step];
+    }
+  }
+  return notes;
+}
+
+// A single clock schedules both the mechanical snap and the last animation frame.
+export function schedule(notes, lead, tick) {
+  let cursor = lead;
+  return notes.map((note, i) => {
+    const phase = note.exchange;
+    if (i && (phase === 4 || phase === 5)) cursor += 0.48;
+    const length = phase == null ? tick : phase === 4 ? 0.68 : 0.5;
+    const start = cursor;
+    cursor += length;
+    return { ...note, start, length, land: start + 0.93 * length };
+  });
+}
+
+// Identity is a color set, so it survives a turn and a regrip.
+export function attention(b) {
+  if (b.clean) return b.whiteCross ? { mode: "cross" } : { mode: "plain" };
+  if (b.step === 0) {
+    const id =
+      b.preview?.id || b.focus?.find((x) => x.length === 2 && x.includes("W"));
+    return id ? { mode: "single", id } : { mode: "plain" };
+  }
+  if (b.step === 4) return { mode: "sides" };
+  return null;
+}
+export function lit(f, b, s) {
+  if (f.mode === "single") return b.before.piece(s.position) === f.id;
+  if (f.mode === "cross")
+    return s.position.includes("D") && s.position.length <= 2;
+  if (f.mode === "sides")
+    return (
+      "FRBL".includes(s.face) &&
+      (s.position === s.face || s.position === "U" + s.face)
+    );
+  return true;
+}

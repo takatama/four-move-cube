@@ -1,10 +1,12 @@
 import { wording } from "./preview.js";
 import { textbook } from "./lesson.js";
-import { script } from "./script.js";
+import { direct, schedule, sideChecks } from "./direction.js";
+import { script, asides } from "./script.js";
 
 export function timeline(audio) {
   const beats = textbook();
   let elapsed = 0;
+  const direction = direct(beats);
   return script.map((s, index) => {
     const clip = audio[s.id];
     if (!clip || clip.text !== s.voice || !(clip.duration > 0))
@@ -42,42 +44,126 @@ export function timeline(audio) {
       ),
     );
     const start = elapsed;
-    elapsed += Math.max(slot + 0.48, lead + tick * moves.length + 0.42);
-    return { ...s, index, clip, still, moves, lead, tick, start, end: elapsed };
+    const notes = schedule(
+      direction.slice(s.at, s.at + moves.length),
+      lead,
+      tick,
+    );
+    const last = notes.at(-1);
+    const finish = last ? last.start + last.length : 0;
+    const rest = Math.max(slot + 0.45, finish + 0.42);
+    const extra =
+      last?.column?.kind || (last?.win && s.step === 2 ? "cross" : null);
+    const aside = extra ? audio[extra] : null;
+    if (extra && (!aside || aside.text !== asides[extra]))
+      throw Error("コラム音声 " + extra);
+    const events = [];
+    if (last?.slot)
+      events.push({
+        kind: "slot",
+        at: last.land,
+        duration: 1.36,
+        ...last.slot,
+      });
+    if (last?.win)
+      events.push({
+        kind: "win",
+        at: last.land + (last.slot ? 1.45 : extra === "cross" ? 1.35 : 0),
+        duration: s.step === 7 ? 2.45 : 1.9,
+        label: last.win,
+      });
+    const asideAt = rest;
+    elapsed += Math.max(
+      rest + (aside ? aside.duration + 0.55 : 0),
+      ...events.map((x) => x.at + x.duration),
+    );
+    return {
+      ...s,
+      index,
+      totalMoves: beats.length,
+      firstOfStep: script[index - 1]?.step !== s.step,
+      lastOfStep: script[index + 1]?.step !== s.step,
+      clip,
+      still,
+      moves,
+      lead,
+      tick,
+      start,
+      end: elapsed,
+      notes,
+      events,
+      aside,
+      asideAt,
+      extra,
+    };
   });
 }
-const ease = (x) => x * x * (3 - 2 * x);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 export function frame(s, time) {
   const elapsed = Math.max(0, time - s.start);
   const i = Math.max(
     0,
-    Math.min(s.moves.length - 1, Math.floor((elapsed - s.lead) / s.tick)),
+    s.notes.findLastIndex((n) => elapsed >= n.start),
   );
-  const b = s.still || s.moves[i];
-  const u = (elapsed - s.lead) / s.tick - i;
-  const t = s.still ? 0 : ease(Math.max(0, Math.min(1, (u - 0.21) / 0.72)));
-  // Keep a single view across individual turns. Only tilt for the lower
-  // corners and return to the opening pose during the final celebration.
-  const pan = ease(Math.min(1, elapsed / 1.5));
-  const underside =
-    s.id === "66"
-      ? pan
-      : s.id === "90"
-        ? 1 - pan
-        : s.step >= 6 && s.id !== "65"
-          ? 1
-          : 0;
+  const note = s.notes[i];
+  const base = s.still || s.moves[i];
+  const u = note ? (elapsed - note.start) / note.length : 0;
+  const t = note ? ease((u - 0.21) / 0.72) : 0;
   const showPath = !!(
-    b.preview &&
+    base.preview &&
     i === 0 &&
     (s.still || elapsed < s.lead - 0.28)
   );
+  const event = s.events.find(
+    (x) => elapsed >= x.at && elapsed < x.at + x.duration,
+  );
+  const aside = s.aside && elapsed >= s.asideAt;
+  const column = aside && note?.column;
+  const showBottom =
+    s.extra === "cross"
+      ? ease((elapsed - s.asideAt) / 1.05) * ease((s.end - time) / 0.95)
+      : 0;
+  const pitch =
+    s.step === 7
+      ? 0.47 -
+        0.88 *
+          (s.firstOfStep
+            ? ease(elapsed / 1.4)
+            : s.lastOfStep
+              ? ease((s.end - time) / 1.4)
+              : 1)
+      : 0.47 - 1.73 * showBottom;
+  const pulse =
+    s.step === 1 && !base.grip && !base.preview?.blocked
+      ? Math.sin(Math.PI * clamp(elapsed / Math.min(0.8, s.lead + 0.1)))
+      : 0;
+  const clean = !!(event || aside);
+  const b = {
+    ...base,
+    ...(clean && t === 1 ? { before: base.after, token: null } : {}),
+    showPath,
+    noArrow: showPath || clean,
+    pulse,
+    clean,
+    whiteCross: showBottom > 0.45,
+  };
+  const check =
+    s.step === 5 && note?.exchange == null && (s.still || t === 0 || t === 1)
+      ? sideChecks(t === 1 ? base.after : base.before)
+      : null;
   return {
-    b: { ...b, showPath, noArrow: showPath },
+    b,
     t,
     yaw: 0.5,
-    pitch: 0.47 - 0.88 * underside,
+    pitch,
     i,
+    note,
+    u,
+    check,
+    column,
+    voice: aside ? s.aside.text : s.voice,
+    effect: event && { ...event, age: (elapsed - event.at) / event.duration },
   };
 }
 export function cue(s, b) {
