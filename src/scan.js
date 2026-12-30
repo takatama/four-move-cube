@@ -1,4 +1,6 @@
-import {fromScan} from "./scan-bridge.js"
+import {colors as matte} from "./board.js"
+import {draw} from "./view.js"
+import {fromScan,scanDisplay} from "./scan-bridge.js"
     // =========================================================================
     // 1. ベクトル演算 & 定数・配色・3D面基底定義
     // =========================================================================
@@ -34,12 +36,12 @@ import {fromScan} from "./scan-bridge.js"
 
     const COLOR_CODES = ['W', 'Y', 'G', 'B', 'R', 'O'];
     const COLOR_META = {
-      W: { ja: '白', hex: '#f8fafc', text: '#0f172a' },
-      Y: { ja: '黄', hex: '#facc15', text: '#0f172a' },
-      G: { ja: '緑', hex: '#22c55e', text: '#052e16' },
-      B: { ja: '青', hex: '#3b82f6', text: '#eff6ff' },
-      R: { ja: '赤', hex: '#ef4444', text: '#fef2f2' },
-      O: { ja: '橙', hex: '#fb923c', text: '#431407' },
+      W: { ja: '白', hex: matte.W, text: '#0f172a' },
+      Y: { ja: '黄', hex: matte.Y, text: '#0f172a' },
+      G: { ja: '緑', hex: matte.G, text: '#052e16' },
+      B: { ja: '青', hex: matte.B, text: '#eff6ff' },
+      R: { ja: '赤', hex: matte.R, text: '#fef2f2' },
+      O: { ja: '橙', hex: matte.O, text: '#431407' },
       '?': { ja: '未', hex: '#1e293b', text: '#64748b' }
     };
 
@@ -307,7 +309,7 @@ import {fromScan} from "./scan-bridge.js"
       wbShift: [0, 0],
       lastDebugPayload: null,
 
-      twinRot: { yaw: -0.68, pitch: 0.46 },
+      twinRot: { yaw: 0.48, pitch: 0.46 },
 
       sim: {
         trueColors: new Array(54).fill('W'),
@@ -1925,76 +1927,15 @@ import {fromScan} from "./scan-bridge.js"
       }
     }
 
+    let lastTwin
     function render3DTwin() {
-      const canvas = document.getElementById('twinCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const yaw = state.twinRot.yaw;
-      const pitch = state.twinRot.pitch;
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
-
-      const rot3 = (p) => {
-        const x1 = p[0] * cy - p[2] * sy;
-        const z1 = p[0] * sy + p[2] * cy;
-        const y2 = p[1] * cp - z1 * sp;
-        const z2 = p[1] * sp + z1 * cp;
-        return [x1, y2, z2];
-      };
-
-      const camZ = 4.5;
-      const focal = Math.min(w, h) * 0.92;
-      const proj = (p) => {
-        const r = rot3(p);
-        const z = camZ - r[2];
-        return {
-          x: w * 0.5 + (r[0] / z) * focal,
-          y: h * 0.52 - (r[1] / z) * focal,
-          z
-        };
-      };
-
-      const quads = [];
-      for (const face of FACE_ORDER) {
-        const fb = FACE_BASIS[face];
-        const rn = rot3(fb.n);
-        if (rn[2] < -0.15) continue;
-
-        for (let r = -1; r <= 1; r++) {
-          for (let c = -1; c <= 1; c++) {
-            const slot = FACE_OFFSET[face] + (r + 1) * 3 + (c + 1);
-            const col = state.detectedColors[slot] || '?';
-            const hex = (COLOR_META[col] || COLOR_META['?']).hex;
-            const ctr = Vec3.add(
-              fb.n,
-              Vec3.add(Vec3.scale(fb.down, (r * 2) / 3), Vec3.scale(fb.right, (c * 2) / 3))
-            );
-            const hs = 0.295;
-            const pts = [
-              Vec3.add(ctr, Vec3.add(Vec3.scale(fb.down, -hs), Vec3.scale(fb.right, -hs))),
-              Vec3.add(ctr, Vec3.add(Vec3.scale(fb.down, -hs), Vec3.scale(fb.right, hs))),
-              Vec3.add(ctr, Vec3.add(Vec3.scale(fb.down, hs), Vec3.scale(fb.right, hs))),
-              Vec3.add(ctr, Vec3.add(Vec3.scale(fb.down, hs), Vec3.scale(fb.right, -hs)))
-            ].map(proj);
-            const cz = proj(ctr).z;
-            quads.push({ pts, cz, hex });
-          }
-        }
-      }
-
-      quads.sort((a, b) => b.cz - a.cz);
-      for (const q of quads) {
-        ctx.beginPath();
-        q.pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
-        ctx.closePath();
-        ctx.fillStyle = q.hex;
-        ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = '#0f172a';
-        ctx.stroke();
-      }
+      const canvas = document.getElementById('twinCanvas')
+      const {yaw,pitch}=state.twinRot
+      const signature=[state.detectedColors.join(""),yaw,pitch,canvas.clientWidth,canvas.clientHeight,devicePixelRatio].join("/")
+      if(signature===lastTwin||!canvas.clientWidth||state.detectedColors.includes("?"))return
+      const before=scanDisplay(state.detectedColors)
+      draw(canvas,{before,focus:[],noArrow:true},yaw,pitch)
+      lastTwin=signature
     }
 
     function renderLabPlot() {
@@ -2523,8 +2464,8 @@ import {fromScan} from "./scan-bridge.js"
         const dx = e.clientX - twinDrag.x;
         const dy = e.clientY - twinDrag.y;
         twinDrag = { x: e.clientX, y: e.clientY };
-        state.twinRot.yaw += dx * 0.012;
-        state.twinRot.pitch = Math.max(-1.2, Math.min(1.2, state.twinRot.pitch + dy * 0.012));
+        state.twinRot.yaw -= dx * 0.01;
+        state.twinRot.pitch = Math.max(-1.2, Math.min(1.2, state.twinRot.pitch + dy * 0.01));
       });
       const endTwinDrag = () => { twinDrag = null; };
       twinCanvas.addEventListener('pointerup', endTwinDrag);

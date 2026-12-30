@@ -8,7 +8,7 @@
   --rim: #34373e;
 }
 body[data-page] {
-  font-family: Inter, "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  font-family: Inter, "Noto Sans JP", system-ui, sans-serif;
   background: #111215;
   color: #f4f4f2;
   --green: var(--ice);
@@ -166,9 +166,7 @@ body[data-page="trailer"] {
   display: none;
 }
 [data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
-  font:
-    600 20px "Shippori Mincho",
-    serif;
+  font-size: 20px;
   color: var(--gold);
 }
 [data-page="scan"] #cameraStartOverlay > div:last-child {
@@ -296,8 +294,29 @@ body[data-page="trailer"] {
   color: #f87171;
   background: #361f22;
 }
-:is([data-page="learn"], [data-page="practice"]) :is(h1, h2, .brand) {
-  font-family: "Shippori Mincho", Georgia, "Yu Mincho", serif;
+body[data-page]
+  :is(
+    .sitebar,
+    .over,
+    .mono,
+    .label,
+    #count,
+    nav i,
+    nav b,
+    nav span,
+    time,
+    small,
+    button,
+    input,
+    select,
+    textarea
+  ) {
+  font-family: Inter, "Noto Sans JP", system-ui, sans-serif;
+}
+body[data-page] :is(.font-serif-jp, h1, h2, .brand),
+body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
+  font-family: "Shippori Mincho", "Yu Mincho", Georgia, serif;
+  letter-spacing: 0.025em;
   font-weight: 600;
 }
 [data-page="practice"] header,
@@ -457,4 +476,11 @@ body[data-page="trailer"] {
   [data-page="learn"] canvas {
     height: calc(100svh - 145px);
   }
+}
+
+#twinCanvas {
+  height: auto;
+  aspect-ratio: 12/11;
+  background: var(--matte);
+  touch-action: none;
 }

@@ -1,3 +1,4 @@
+import { fontLinks } from "./fonts.js";
 import { build } from "esbuild";
 import {
   readFileSync as read,
@@ -140,7 +141,12 @@ for (const [page, [file, entry]] of Object.entries(configs)) {
       .replace(/<link rel="stylesheet"[^>]*>/g, "")
       .replace(
         "<head>",
-        () => '<head><meta charset="utf-8"><style>' + extra + "</style>",
+        () =>
+          '<head><meta charset="utf-8">' +
+          fontLinks.join("\n") +
+          "<style>" +
+          extra +
+          "</style>",
       )
       .replace("</head>", () => "<style>" + css + "</style></head>")
       .replace(

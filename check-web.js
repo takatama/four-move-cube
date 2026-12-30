@@ -1,3 +1,4 @@
+import { fontLinks } from "./fonts.js";
 import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 const paths = [
@@ -16,10 +17,13 @@ assert.deepEqual(
 );
 for (const name of paths) {
   const html = readFileSync("web/" + name, "utf8");
+  const links = html.match(/<link\b[^>]*>/gi) ?? [];
+  assert.deepEqual(links, name.includes("/") ? fontLinks : [], name);
+  const rest = html.replace(/<link\b[^>]*>/gi, "");
   assert(Buffer.byteLength(html) < 25 * 1024 * 1024);
   assert(
-    !/<script[^>]* src=|<link rel="stylesheet"|<video[^>]* src=|\.mp4\b|@import\s|cdn\.tailwindcss|cdnjs\.cloudflare|fonts\.googleapis/i.test(
-      html,
+    !/<(?:script|video)\b[^>]*\ssrc\s*=|\.mp4\b|@import\s|cdn\.tailwindcss|cdnjs\.cloudflare|fonts\.(?:googleapis|gstatic)\.com/i.test(
+      rest,
     ),
     name,
   );
@@ -31,4 +35,4 @@ for (const name of paths) {
         html.includes("data-lang="),
     );
 }
-console.log("Nine self-contained pages ready");
+console.log("Nine pages ready · only shared Google Fonts links allowed");

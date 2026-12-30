@@ -55,15 +55,16 @@ function compass(ctx, b, t, r) {
           : 0;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold " + r * 0.29 + "px sans-serif";
-  for (const [i, x] of checks.entries()) {
-    const theta = (i * Math.PI) / 2;
+  ctx.font = "600 " + r * 0.25 + 'px Inter, "Noto Sans JP", sans-serif';
+  // Canvas angles start at the front (bottom). Positive rotation goes left.
+  for (const x of checks) {
+    const theta = ({ F: 0, L: 1, B: 2, R: -1 }[x.face] * Math.PI) / 2;
     const wanted = b.follow && ["L", "B"].includes(x.face);
     ctx.fillStyle = wanted ? "#d6b372" : "#f4f4f2";
     ctx.fillText(
       x.face === "F" ? "手前" : jp[x.face],
-      -Math.sin(theta) * r * 2.53,
-      Math.cos(theta) * r * 2.53,
+      -Math.sin(theta) * r * 2.63,
+      Math.cos(theta) * r * 2.63,
     );
     ctx.save();
     ctx.rotate(theta);
@@ -131,7 +132,7 @@ export function illustrate(canvas, state) {
   draw(canvas, b, yaw, pitch, t);
   if (!b.overhead && !effect) return;
   const ctx = canvas.getContext("2d"),
-    r = Math.min(canvas.width, canvas.height) / 5.9;
+    r = Math.min(canvas.width, canvas.height) / 6.05;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2);
   if (b.overhead) compass(ctx, b, t, r);

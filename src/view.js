@@ -1,10 +1,19 @@
 import { attention, lit } from "./direction.js";
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
-  mergeGeometries,
-  mergeVertices,
-} from "three/addons/utils/BufferGeometryUtils.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+  palette,
+  CUBIE_SPACING,
+  SURFACE,
+  lightStudio,
+  cameraDistance,
+  plasticMaterial,
+  stickerMaterial,
+  bodyGeometry,
+  stickerGeometry as tileGeometry,
+  createDirectionTriangleGeometry,
+  arrowMaterial,
+} from "./studio.js";
 import { stickerGeometry, moveGeometry } from "./engine/cube.js";
 import { rotatePoint } from "./engine/geometry.js";
 import { trace } from "./preview.js";
@@ -13,14 +22,6 @@ import { draw as fallback } from "./fallback.js";
 const V = (...args) => new T.Vector3(...args);
 const up = V(0, 1, 0),
   out = V(0, 0, 1);
-const palette = {
-  W: 0xfffaf0,
-  R: 0xed223c,
-  O: 0xff7411,
-  Y: 0xffdb06,
-  G: 0x00be76,
-  B: 0x1162ef,
-};
 const paint = (color, shininess = 40) =>
   new T.MeshPhongMaterial({ color, shininess, specular: 0x42444b });
 function mesh(parent, shape, material, p = V()) {
@@ -67,39 +68,27 @@ function studio() {
   });
   const scene = new T.Scene(),
     root = new T.Group(),
-    camera = new T.OrthographicCamera(-3, 3, 3, -3, 0.1, 40);
-  camera.position.z = 12;
-  scene.add(root, new T.HemisphereLight(0xfffcfa, 0xe3e8ff, 1.96));
-  for (const [point, intensity, tint] of [
-    [[-4, 7, 5], 1.65, 0xfff6e7],
-    [[4, 1, 3], 1.29, 0xe1efff],
-    [[2, 5, -4], 2, 0xffffff],
-  ]) {
-    const light = new T.DirectionalLight(tint, intensity);
-    light.position.set(...point);
-    scene.add(light);
-  }
-  const plastic = new T.MeshPhongMaterial({
-      color: 0x111823,
-      shininess: 12,
-      specular: 0x22262e,
-    }),
+    camera = new T.PerspectiveCamera(36, 1, 0.1, 100);
+  scene.add(root);
+  lightStudio(scene, renderer);
+  const plastic = plasticMaterial(),
     dark = paint(0x10152b),
     white = paint(0xffffff),
-    violet = paint(0xa78bfa),
+    violet = new T.MeshStandardMaterial({
+      color: 0xa78bfa,
+      emissive: 0x6d28d9,
+      emissiveIntensity: 0.35,
+      roughness: 0.3,
+    }),
     red = paint(0xf2173c);
   const colors = {};
   for (const [id, hex] of Object.entries(palette)) {
-    colors[id] = paint(hex, 48);
-    colors[id + "~"] = paint(new T.Color(hex).multiplyScalar(0.22), 8);
-    colors[id + "-"] = paint(new T.Color(hex).multiplyScalar(0.57));
+    colors[id] = stickerMaterial(hex);
+    colors[id + "~"] = stickerMaterial(hex, 0.28, 0.55);
+    colors[id + "-"] = stickerMaterial(hex, 0.52, 0.45);
   }
-  const body = mergeVertices(
-    new RoundedBoxGeometry(0.982, 0.982, 0.982, 2, 0.096),
-  );
-  const tile = mergeVertices(
-    new RoundedBoxGeometry(0.906, 0.906, 0.12, 2, 0.06),
-  );
+  const body = bodyGeometry(),
+    tile = tileGeometry();
   const pieces = new Map(),
     faces = [];
   for (const [i, s] of stickerGeometry.entries()) {
@@ -112,7 +101,7 @@ function studio() {
       obj,
       tile,
       white,
-      V(...s.normal).multiplyScalar(0.456),
+      V(...s.normal).multiplyScalar(SURFACE),
     );
     tileMesh.quaternion.setFromUnitVectors(out, V(...s.normal));
     faces.push({ i, s, tileMesh });
@@ -121,9 +110,9 @@ function studio() {
     const obj = pieces.get(position).obj;
     const mark = new T.Group();
     obj.add(mark);
-    mark.position.y = 0.54;
+    mark.position.y = SURFACE + 0.016;
     for (const [radius, material] of [
-      [0.265, dark],
+      [0.24, dark],
       [0.21, white],
     ])
       mesh(
@@ -141,23 +130,23 @@ function studio() {
   });
   const templates = {};
   const ring = (templates.ring = new T.Group());
-  mesh(ring, new T.TorusGeometry(0.205, 0.058, 10, 48), dark, V(0, 0, 0.075));
-  mesh(ring, new T.TorusGeometry(0.205, 0.032, 10, 48), white, V(0, 0, 0.115));
+  mesh(ring, new T.TorusGeometry(0.205, 0.038, 10, 48), dark, V(0, 0, 0.039));
+  mesh(ring, new T.TorusGeometry(0.205, 0.024, 10, 48), white, V(0, 0, 0.06));
   for (const dashed of [true, false]) {
     const frame = (templates[dashed ? "dash" : "focus"] = new T.Group());
     for (let j = 0; j < 4; j++) {
       const side = new T.Group();
       frame.add(side);
       side.rotation.z = (j * Math.PI) / 2;
-      link(side, V(-0.366, 0.366, 0.078), V(0.366, 0.366, 0.078), 0.038, dark);
+      link(side, V(-0.366, 0.366, 0.026), V(0.366, 0.366, 0.026), 0.025, dark);
       const n = dashed ? 4 : 1;
       for (let k = 0; k < n; k++) {
         const x = -0.366 + (k * 0.732) / n;
         link(
           side,
-          V(x, 0.366, 0.11),
-          V(x + (dashed ? 0.119 : 0.732), 0.366, 0.11),
-          0.021,
+          V(x, 0.366, 0.042),
+          V(x + (dashed ? 0.119 : 0.732), 0.366, 0.042),
+          0.016,
           white,
         );
       }
@@ -223,19 +212,28 @@ function studio() {
       }
     }
   }
-  const arrowLight = white.clone(),
-    arrowDark = dark.clone();
-  for (const m of [arrowLight, arrowDark]) m.transparent = true;
+  const delta = createDirectionTriangleGeometry(),
+    arrow = arrowMaterial(0xe2e8f0);
+  const arc = new T.MeshBasicMaterial({ transparent: true, depthWrite: false });
   function route(b, move) {
-    guides.traverse((o) => o.geometry?.dispose());
+    guides.traverse((o) => {
+      if (o.geometry && o.geometry !== delta) o.geometry.dispose();
+    });
     guides.clear();
     if (b.showPath) {
       const p = b.preview,
         samples = trace(p),
-        path = samples.map((f) => V(...f.center));
+        path = samples.map((f) => V(...f.center).multiplyScalar(CUBIE_SPACING));
       pipe(guides, path, 0.049, violet);
       for (const f of [samples[0], samples.at(-1)]) {
-        link(guides, V(...f.center), V(...f.tip), 0.165, violet, true);
+        link(
+          guides,
+          V(...f.center).multiplyScalar(CUBIE_SPACING),
+          V(...f.tip).multiplyScalar(CUBIE_SPACING),
+          0.165,
+          violet,
+          true,
+        );
       }
       const mid = path[24],
         dir = mid.clone().sub(path[21]).normalize();
@@ -248,7 +246,7 @@ function studio() {
         true,
       );
       if (p.blocked) {
-        const tip = V(...samples.at(-1).tip);
+        const tip = V(...samples.at(-1).tip).multiplyScalar(CUBIE_SPACING);
         const cross = new T.Group();
         guides.add(cross);
         cross.position.copy(tip).addScaledVector(up, 0.185);
@@ -272,16 +270,44 @@ function studio() {
           : b.token.includes("w")
             ? -0.5
             : -1;
+      const accent = b.grip
+        ? 0xd6b372
+        : ["右", "Right"].includes(b.hand)
+          ? 0x7dc3f0
+          : ["左", "Left"].includes(b.hand)
+            ? 0xeba86c
+            : 0xe2e8f0;
+      arrow.emissive.setHex(accent);
+      arc.color.setHex(accent);
       const point =
-        axis === 0 ? [x, 0, 1.78] : axis === 1 ? [0, y, 1.78] : [0, 1, 1.66];
+        axis === 0
+          ? [x * CUBIE_SPACING, 0, 1.76]
+          : axis === 1
+            ? [0, y * CUBIE_SPACING, 1.76]
+            : [0, 1.1, 1.68];
       const path = Array.from({ length: 25 }, (_, j) =>
-        V(...rotatePoint(point, axis, (j - 12) * 0.04 * Math.sign(turns))),
+        V(...rotatePoint(point, axis, (j - 12) * 0.036 * Math.sign(turns))),
       );
-      pipe(guides, path.slice(0, 20), 0.065, arrowDark);
-      link(guides, path[18], path[24], 0.166, arrowDark, true);
-      const inset = path.map((v) => v.clone().add(V(0, 0, 0.051)));
-      pipe(guides, inset.slice(0, 20), 0.039, arrowLight);
-      link(guides, inset[18], inset[24], 0.124, arrowLight, true);
+      pipe(guides, path, 0.015, arc);
+      for (const i of [4, 12, 20]) {
+        const forward = path[i + 1]
+          .clone()
+          .sub(path[i - 1])
+          .normalize();
+        const normal =
+          axis === 2 ? out : path[i].clone().setComponent(axis, 0).normalize();
+        const right = V().crossVectors(forward, normal).normalize();
+        const marker = mesh(
+          guides,
+          delta,
+          arrow,
+          path[i].clone().addScaledVector(normal, 0.018),
+        );
+        marker.quaternion.setFromRotationMatrix(
+          new T.Matrix4().makeBasis(right, forward, normal),
+        );
+        marker.scale.setScalar(0.83);
+      }
     }
   }
   let last, routeKey;
@@ -294,12 +320,8 @@ function studio() {
       height = Math.round(h * dpr);
     if (surface.width !== width || surface.height !== height)
       renderer.setSize(width, height, false);
-    const span = b.demo ? 5.15 : 5.9;
-    const scale = span / Math.min(w, h) / 2;
-    camera.right = w * scale;
-    camera.left = -camera.right;
-    camera.top = h * scale;
-    camera.bottom = -camera.top;
+    camera.aspect = w / h;
+    camera.position.z = cameraDistance(camera.aspect, b.demo);
     camera.updateProjectionMatrix();
     root.rotation.set(pitch, -yaw, 0, "XYZ");
     const move = b.token && moveGeometry(b.token);
@@ -311,6 +333,8 @@ function studio() {
       b.follow,
       b.before.key,
       b.token,
+      b.hand,
+      b.grip,
       b.focus,
       b.target,
       b.centers,
@@ -327,8 +351,10 @@ function studio() {
       route(b, move);
       routeKey = k;
     }
-    guides.visible = !!guide && t < 0.2;
-    arrowLight.opacity = arrowDark.opacity = Math.max(0, 1 - t / 0.2);
+    const fade = Math.min(1, t / 0.28);
+    guides.visible = !!guide && fade < 1;
+    arrow.opacity = 0.92 * (1 - fade * fade * (3 - 2 * fade));
+    arc.opacity = arrow.opacity * 0.45;
     if (move && !b.grip && t > 0 && t < 1)
       root.rotateOnAxis(
         V().setComponent(move.axis, 1),
@@ -338,7 +364,9 @@ function studio() {
     for (const [position, { obj, point }] of pieces) {
       const lift = position === focus ? b.pulse || 0 : 0;
       obj.scale.setScalar(1 + 0.055 * lift);
-      obj.position.set(...point).multiplyScalar(1 + 0.108 * lift);
+      obj.position
+        .set(...point)
+        .multiplyScalar(CUBIE_SPACING * (1 + 0.108 * lift));
       obj.rotation.set(0, 0, 0);
       if (t && move?.includes(point)) {
         const axis = V().setComponent(move.axis, 1);

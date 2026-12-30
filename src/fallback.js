@@ -1,3 +1,4 @@
+import { CUBIE_SPACING, SURFACE, cameraDistance } from "./studio.js";
 import { attention, lit } from "./direction.js";
 import { drawPreview } from "./preview.js";
 import { stickerGeometry, moveGeometry, faceNormals } from "./engine/cube.js";
@@ -32,24 +33,34 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   // The translation in setTransform is in backing pixels, even on HiDPI screens.
   ctx.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
   ctx.clearRect(-w, -h, w * 2, h * 2);
-  const scale = Math.min(w / 5.55, h / 5.55);
+  const distance = cameraDistance(w / h, b.demo),
+    focal = h / (2 * Math.tan(Math.PI / 10)),
+    scale = focal / distance;
   const move = b.token && moveGeometry(b.token);
   const spin = (p, on) =>
     on ? rot(p, move.axis, ((move.turns * Math.PI) / 2) * t) : p;
   const view = (p) => rot(rot(p, 1, yaw), 0, -pitch);
-  const project = (p) => [p[0] * scale, -p[1] * scale];
+  const project = ([x, y, z]) => [
+    (x * focal) / (distance - z),
+    (-y * focal) / (distance - z),
+  ];
   const list = [];
   for (const { point, normal, u, v, sticker } of tiles) {
     const on = move?.includes(point);
     const cv = (p) => view(spin(p, on));
     const n = cv(normal);
-    if (n[2] < 0.001) continue;
+    if (n[2] * distance < dot(point, normal) * CUBIE_SPACING + SURFACE)
+      continue;
     if (
       sticker < 0 &&
       (!move || !t || on === move.includes(add(point, normal, 1)))
     )
       continue;
-    const center = add(point, normal, 0.5);
+    const center = add(
+      point.map((x) => x * CUBIE_SPACING),
+      normal,
+      SURFACE,
+    );
     const square = (d) =>
       [
         [1, 1],
@@ -75,11 +86,11 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   const mode = guide ? attention(b) : null;
   const selected = new Set(b.focus.map((p) => b.before.locate(p)));
   for (const { square, n, sticker: i } of list.sort((a, b) => a.z - b.z)) {
-    path(square(0.504), scale * 0.012);
-    ctx.fillStyle = "#172626";
+    path(square(0.485), scale * 0.08);
+    ctx.fillStyle = "#141519";
     ctx.fill();
     if (i < 0) continue;
-    path(square(0.465), scale * 0.082);
+    path(square(0.42), scale * 0.13);
     ctx.fillStyle = colors[b.before.key[i]];
     ctx.fill();
     const shine = ctx.createLinearGradient(0, -2 * scale, 0, 2 * scale);
@@ -154,7 +165,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   }
   if (b.showPath && !t)
     return drawPreview(ctx, b.preview, (p) => project(view(p)), scale);
-  if (!move || t || !guide || b.noArrow) return;
+  if (!move || t >= 0.28 || !guide || b.noArrow) return;
   const { axis, turns } = move;
   const p =
     axis === 0
@@ -176,23 +187,35 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   const curve = Array.from({ length: 31 }, (_, i) =>
     project(view(rot(p, axis, (i - 15) * 0.033 * Math.sign(turns)))),
   );
-  const [x, y] = curve.at(-1),
-    [ax, ay] = curve.at(-3),
-    angle = Math.atan2(y - ay, x - ax);
+  ctx.save();
+  const fade = t / 0.28;
+  ctx.globalAlpha = 0.92 * (1 - fade * fade * (3 - 2 * fade));
   ctx.beginPath();
   curve.forEach((v) => ctx.lineTo(...v));
-  for (const s of [-1, 1]) {
-    ctx.moveTo(x, y);
-    ctx.lineTo(
-      x - scale * 0.23 * Math.cos(angle + s * 0.72),
-      y - scale * 0.23 * Math.sin(angle + s * 0.72),
-    );
+  ctx.lineWidth = scale * 0.03;
+  ctx.strokeStyle = "#ffffff80";
+  ctx.stroke();
+  ctx.fillStyle = b.grip
+    ? "#d6b372"
+    : ["右", "Right"].includes(b.hand)
+      ? "#7dc3f0"
+      : ["左", "Left"].includes(b.hand)
+        ? "#eba86c"
+        : "#e2e8f0";
+  for (const i of [6, 15, 24]) {
+    const [x, y] = curve[i],
+      [u, v] = curve[i + 1];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(v - y, u - x));
+    ctx.scale(0.8 * scale, 0.8 * scale);
+    ctx.beginPath();
+    ctx.moveTo(0.3, 0);
+    ctx.lineTo(-0.21, -0.23);
+    ctx.lineTo(-0.12, 0);
+    ctx.lineTo(-0.21, 0.23);
+    ctx.fill();
+    ctx.restore();
   }
-  ctx.lineJoin = ctx.lineCap = "round";
-  ctx.lineWidth = scale * 0.134;
-  ctx.strokeStyle = "#122c2a";
-  ctx.stroke();
-  ctx.lineWidth = scale * 0.068;
-  ctx.strokeStyle = "#fff";
-  ctx.stroke();
+  ctx.restore();
 }

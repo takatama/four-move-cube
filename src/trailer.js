@@ -1,3 +1,5 @@
+import {palette,CUBIE_SPACING,SURFACE,lightStudio,cameraDistance,bodyGeometry,stickerGeometry,plasticMaterial,stickerMaterial,createDirectionTriangleGeometry,arrowMaterial} from "./studio.js"
+import {turnEase} from "./motion.js"
 import * as THREE from "three"
 import {setup,steps,demoHands} from "./try-moves.js"
 import {muted,setMuted} from "./sound.js"
@@ -144,23 +146,13 @@ import {muted,setMuted} from "./sound.js"
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       viewport.appendChild(renderer.domElement);
 
-      const ambientLight = new THREE.AmbientLight(0xffffff, 1.62);
-      scene.add(ambientLight);
-
-      const mainDirLight = new THREE.DirectionalLight(0xfffaf0, 1.37);
-      mainDirLight.position.set(6, 10, 9);
-      scene.add(mainDirLight);
-
+      lightStudio(scene,renderer)
       const cubeRig = new THREE.Group();
       scene.add(cubeRig);
 
       const BASE_PITCH = 0.44;
-      const RIGHT_BASE_YAW = -0.62;
-      const LEFT_BASE_YAW = 0.62;
-
-      let currentBaseYaw = RIGHT_BASE_YAW;
-      let targetBaseYaw = RIGHT_BASE_YAW;
-
+      const CHOICE_YAW=0,RIGHT_BASE_YAW=-.48,LEFT_BASE_YAW=.48
+      let currentBaseYaw=CHOICE_YAW, targetBaseYaw=CHOICE_YAW
       let springOffsetPitch = 0;
       let springOffsetYaw = 0;
       let targetOffsetPitch = 0;
@@ -171,36 +163,8 @@ import {muted,setMuted} from "./sound.js"
       let dragStartY = 0;
 
       // 落ち着きつつ視認性の高いマット発色の6色
-      const FACE_COLORS = {
-        U: 0xf5c83b,
-        D: 0xf8f8f6,
-        F: 0x2563c8,
-        B: 0x1e9654,
-        R: 0xd93d3d,
-        L: 0xe87324
-      };
-
-      function createRoundedStickerGeometry(size, radius) {
-        const shape = new THREE.Shape();
-        const s = size / 2;
-        const r = radius;
-        shape.moveTo(-s + r, -s);
-        shape.lineTo(s - r, -s);
-        shape.quadraticCurveTo(s, -s, s, -s + r);
-        shape.lineTo(s, s - r);
-        shape.quadraticCurveTo(s, s, s - r, s);
-        shape.lineTo(-s + r, s);
-        shape.quadraticCurveTo(-s, s, -s, s - r);
-        shape.lineTo(-s, -s + r);
-        shape.quadraticCurveTo(-s, -s, -s + r, -s);
-        return new THREE.ShapeGeometry(shape);
-      }
-
-      const cubies = [];
-      const CUBIE_SPACING = 1.02;
-      const stickerGeo = createRoundedStickerGeometry(0.84, 0.13);
-      const coreGeo = new THREE.BoxGeometry(0.97, 0.97, 0.97);
-
+      const FACE_COLORS={U:palette.Y,D:palette.W,F:palette.B,B:palette.G,R:palette.R,L:palette.O}
+      const cubies=[],stickerGeo=stickerGeometry(),coreGeo=bodyGeometry(),coreMatBase=plasticMaterial()
       let targetWBRCubie = null;
       let targetWBOCubie = null;
       let haloWBR = null;
@@ -208,20 +172,17 @@ import {muted,setMuted} from "./sound.js"
       let activeFocusTarget = null;
 
       function buildSolvedCube() {
-        while (cubeRig.children.length > 0) {
-          cubeRig.remove(cubeRig.children[0]);
-        }
+        // Keep the shared body and tile geometry across retries.
+        cubeRig.traverse(child=>{
+          if(child.isLineSegments) child.geometry.dispose()
+          child.material?.dispose()
+        })
+        cubeRig.clear()
         cubies.length = 0;
         targetWBRCubie = null;
         targetWBOCubie = null;
         haloWBR = null;
         haloWBO = null;
-
-        const coreMatBase = new THREE.MeshStandardMaterial({
-          color: 0x141519,
-          roughness: 0.42,
-          metalness: 0.12
-        });
 
         for (let x = -1; x <= 1; x++) {
           for (let y = -1; y <= 1; y++) {
@@ -242,11 +203,7 @@ import {muted,setMuted} from "./sound.js"
               cubieGroup.userData.coreMat = coreMesh.material;
 
               const addSticker = (hexColor, pos, rot) => {
-                const mat = new THREE.MeshStandardMaterial({
-                  color: hexColor,
-                  roughness: 0.28,
-                  metalness: 0.04
-                });
+                const mat=stickerMaterial(hexColor)
                 mat.userData = { baseHex: hexColor };
                 const mesh = new THREE.Mesh(stickerGeo, mat);
                 mesh.position.copy(pos);
@@ -255,7 +212,7 @@ import {muted,setMuted} from "./sound.js"
                 cubieGroup.userData.stickerMats.push(mat);
               };
 
-              const offset = 0.492;
+              const offset = SURFACE;
               if (y === 1)  addSticker(FACE_COLORS.U, new THREE.Vector3(0, offset, 0),  new THREE.Euler(-Math.PI / 2, 0, 0));
               if (y === -1) addSticker(FACE_COLORS.D, new THREE.Vector3(0, -offset, 0), new THREE.Euler(Math.PI / 2, 0, 0));
               if (z === 1)  addSticker(FACE_COLORS.F, new THREE.Vector3(0, 0, offset),  new THREE.Euler(0, 0, 0));
@@ -306,23 +263,6 @@ import {muted,setMuted} from "./sound.js"
         "U'": { axis: 'y', layer:  1, angle:  Math.PI / 2 }
       };
 
-      function createDirectionTriangleGeometry() {
-        const shape = new THREE.Shape();
-        shape.moveTo(0, 0.30);
-        shape.lineTo(-0.23, -0.21);
-        shape.lineTo(0, -0.12);
-        shape.lineTo(0.23, -0.21);
-        shape.closePath();
-
-        return new THREE.ExtrudeGeometry(shape, {
-          depth: 0.036,
-          bevelEnabled: true,
-          bevelThickness: 0.008,
-          bevelSize: 0.008,
-          bevelSegments: 2
-        });
-      }
-
       const dirTriangleGeo = createDirectionTriangleGeometry();
       const FLOAT_DIST = 1.62;
 
@@ -348,15 +288,7 @@ import {muted,setMuted} from "./sound.js"
               new THREE.Vector3(-1, 0, 0)
             ];
 
-        const frontMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          emissive: accentHex,
-          emissiveIntensity: 0.65,
-          roughness: 0.22,
-          transparent: true,
-          opacity: 0.0
-        });
-
+        const frontMat=arrowMaterial(accentHex)
         const indicators = [];
 
         sideNormals.forEach(normalVec => {
@@ -464,10 +396,7 @@ import {muted,setMuted} from "./sound.js"
           const startTime = performance.now();
           function stepAnim(now) {
             const t = Math.min((now - startTime) / durationMs, 1);
-            const c1 = 1.05;
-            const c3 = c1 + 1;
-            const eased = t === 1 ? 1 : 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-
+            const eased=turnEase(t)
             pivot.rotation[def.axis] = def.angle * eased;
 
             let fade = 1.0;
@@ -529,7 +458,7 @@ import {muted,setMuted} from "./sound.js"
           c.userData.stickerMats.forEach(mat => {
             const baseColor = new THREE.Color(mat.userData.baseHex);
             if (focusTarget && !isTarget) {
-              baseColor.multiplyScalar(0.36);
+              baseColor.multiplyScalar(0.46);
               mat.color.copy(baseColor);
               mat.emissive.setHex(0x000000);
               mat.emissiveIntensity = 0;
@@ -571,7 +500,7 @@ import {muted,setMuted} from "./sound.js"
         if (Math.hypot(dx, dy) > 8 && peekHintBadge) {
           peekHintBadge.classList.add('opacity-0');
         }
-        const sensitivity = 0.011;
+        const sensitivity = 0.01;
         targetOffsetYaw = THREE.MathUtils.clamp(dx * sensitivity, -MAX_PEEK_RAD, MAX_PEEK_RAD);
         targetOffsetPitch = THREE.MathUtils.clamp(dy * sensitivity, -MAX_PEEK_RAD, MAX_PEEK_RAD);
       }
@@ -614,19 +543,17 @@ import {muted,setMuted} from "./sound.js"
         };
       }
 
-      function runIntroSpringPeekDemo() {
-        setTimeout(() => {
-          if (!isDraggingCube) {
-            smoothPullAndRelease(-0.50, 0.18, 950, 200);
-          }
-        }, 500);
+      function faceFront(){
+        targetBaseYaw=CHOICE_YAW
+        autoPullAnim=null
+        targetOffsetYaw=targetOffsetPitch=0
       }
 
       function handleResize() {
         const w = viewport.clientWidth || 360;
         const h = viewport.clientHeight || 400;
         camera.aspect = w / h;
-        camera.position.z = camera.aspect < 0.85 ? 12.6 : 11.4;
+        camera.position.z = cameraDistance(camera.aspect);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
         resizeConfettiCanvas();
@@ -1040,8 +967,8 @@ import {muted,setMuted} from "./sound.js"
         padInputEnabled = false;
         setHudFrameVisible(false);
         celebrationSpinYaw = 0;
-        targetBaseYaw = RIGHT_BASE_YAW;
-        currentBaseYaw = RIGHT_BASE_YAW;
+        faceFront();
+        currentBaseYaw = CHOICE_YAW;
         setupRightCornerBoard();
         setVisualFocusMode(null);
 
@@ -1054,12 +981,12 @@ import {muted,setMuted} from "./sound.js"
         promptText.textContent = '４手で、角がそろう。';
 
         showOnlyPanel('step1');
-        runIntroSpringPeekDemo();
+
       }
 
       function enterRightChoiceStep() {
         expectedChoiceSide = 'right';
-        targetBaseYaw = RIGHT_BASE_YAW;
+        faceFront();
         setVisualFocusMode('WBR');
 
         phaseTag.textContent = 'STEP 01';
@@ -1068,7 +995,7 @@ import {muted,setMuted} from "./sound.js"
         targetThirdColorDot.className = 'inline-block w-2 h-2 rounded-[2px] bg-red-500';
         targetPartBadge.classList.remove('hidden');
         targetPartBadge.classList.add('inline-flex');
-        promptText.textContent = '白は、手前のどちら側？';
+        promptText.textContent = '白は、どちら側？';
 
         choiceHintText.textContent = '';
         choiceHintText.className = 'text-xs text-stone-400 text-center tracking-wide min-h-[16px]';
@@ -1079,6 +1006,7 @@ import {muted,setMuted} from "./sound.js"
       }
 
       function enterRightHudStep() {
+        faceFront(); targetBaseYaw=RIGHT_BASE_YAW;
         setVisualFocusMode(null);
         if (haloWBR) haloWBR.material.opacity = 0.7;
 
@@ -1099,7 +1027,7 @@ import {muted,setMuted} from "./sound.js"
       function enterLeftChoiceStep() {
         expectedChoiceSide = 'left';
         setupLeftCornerBoard();
-        targetBaseYaw = LEFT_BASE_YAW;
+        faceFront();
         setVisualFocusMode('WBO');
 
         phaseTag.textContent = 'STEP 02';
@@ -1108,7 +1036,7 @@ import {muted,setMuted} from "./sound.js"
         targetThirdColorDot.className = 'inline-block w-2 h-2 rounded-[2px] bg-orange-500';
         targetPartBadge.classList.remove('hidden');
         targetPartBadge.classList.add('inline-flex');
-        promptText.textContent = '白は、手前のどちら側？';
+        promptText.textContent = '白は、どちら側？';
 
         choiceHintText.textContent = '';
         choiceHintText.className = 'text-xs text-stone-400 text-center tracking-wide min-h-[16px]';
@@ -1119,6 +1047,7 @@ import {muted,setMuted} from "./sound.js"
       }
 
       function enterLeftHudStep() {
+        faceFront(); targetBaseYaw=LEFT_BASE_YAW;
         setVisualFocusMode(null);
         if (haloWBO) haloWBO.material.opacity = 0.7;
 
@@ -1225,15 +1154,15 @@ import {muted,setMuted} from "./sound.js"
         } else {
           sound.playGentleHint();
           if (expectedChoiceSide === 'right') {
-            choiceHintText.textContent = '白が見える「右」を選びます';
+            choiceHintText.textContent = '手前の「右」に白があります';
             choiceHintText.className = 'text-xs text-[#7dc3f0] text-center tracking-wide min-h-[16px]';
             btnRight.classList.add('highlight-choice-right');
-            smoothPullAndRelease(-0.46, 0.12, 700, 160);
+            smoothPullAndRelease(-0.18, 0.06, 450, 160);
           } else {
-            choiceHintText.textContent = '白が見える「左」を選びます';
+            choiceHintText.textContent = '手前の「左」に白があります';
             choiceHintText.className = 'text-xs text-[#eba86c] text-center tracking-wide min-h-[16px]';
             btnLeft.classList.add('highlight-choice-left');
-            smoothPullAndRelease(0.46, 0.12, 700, 160);
+            smoothPullAndRelease(0.18, 0.06, 450, 160);
           }
         }
       }

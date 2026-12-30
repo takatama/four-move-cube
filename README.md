@@ -69,7 +69,7 @@ npm run verify
 npm run browser
 ```
 
-ビルド結果は web/ と dist/ に各９ファイルです。外部の画像やスクリプトは不要です。ブラウザ試験の実行ファイルは CHROMIUM で指定できます。
+ビルド結果は web/ と dist/ に各９ファイルです。全８画面で Google Fonts の Inter、Noto Sans JP、Shippori Mincho を読み込みます。ネットワークが利用できないときは端末のフォントで表示します。画像、スクリプト、アニメ音声は HTML に同梱しています。ブラウザ試験の実行ファイルは CHROMIUM で指定できます。
 
 - src/engine は既存の my-first-cube-solve の3cfafdaの解法とd4a1652の回転モデルをもとに改修。元の MIT ライセンスを同梱。
 - src/board.js は入力の色数、部品構成、鏡像、向きの和、置換の偶奇を検査します。

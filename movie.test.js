@@ -80,9 +80,16 @@ try {
   const example = scenes.find((s) => s.id === "76");
   await page.selectOption("#scene", String(example.index));
   await page.click("#study");
+  // The shared stylesheet can delay the inline script that builds the scene list.
+  await page.waitForURL("**/ja/practice/?scene=76", {
+    waitUntil: "domcontentloaded",
+  });
   assert.equal(await page.inputValue("#scene"), "76");
   assert.equal(await page.inputValue("#seek"), "132");
   await page.click("a.over");
+  await page.waitForURL("**/ja/learn/?scene=76", {
+    waitUntil: "domcontentloaded",
+  });
   await page.waitForFunction(
     (i) => document.getElementById("scene").value === String(i),
     example.index,

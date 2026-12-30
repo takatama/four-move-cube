@@ -15,12 +15,12 @@ export const names = {
   O: "オレンジ",
 };
 export const colors = {
-  W: "#fffef6",
-  B: "#3086ef",
-  Y: "#ffda38",
-  R: "#ed4646",
-  G: "#23b882",
-  O: "#ff9337",
+  W: "#f4f4f0",
+  B: "#2563c8",
+  Y: "#f5c83b",
+  R: "#d93d3d",
+  G: "#1e9654",
+  O: "#e87324",
 };
 export const faces = ["F", "R", "B", "L", "U", "D"];
 export const jp = { F: "正面", R: "右", B: "奥", L: "左", U: "上", D: "下" };

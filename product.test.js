@@ -51,12 +51,39 @@ try {
   await goto("/");
   await page.waitForURL("http://localhost/en/");
   await snap("start");
+  await click("btnStartTrial");
+  assert.equal(
+    await page.textContent("#promptText"),
+    "Which side is white on?",
+  );
+  await click("btnChooseLeft");
+  assert.equal(
+    await page.textContent("#choiceHintText"),
+    "White is on the right.",
+  );
   await goto("/en/learn/?scene=26&part=column");
   await snap("learn");
   assert.equal(
     await page.locator("[data-lang=ja]").evaluate((el) => el.href),
     "http://localhost/ja/learn/?scene=26&part=column",
   );
+  // Compare the actual rendered labels with the screen axes in the overhead lesson.
+  const compass = await page.evaluate(() => {
+    const ctx = document.querySelector("canvas").getContext("2d");
+    const original = ctx.fillText,
+      labels = {};
+    ctx.fillText = function (text, x, y, ...args) {
+      labels[text] = [Math.round(x), Math.round(y)];
+      return original.call(this, text, x, y, ...args);
+    };
+    const seek = document.querySelector("#seek");
+    seek.value = "332";
+    seek.dispatchEvent(new Event("input"));
+    ctx.fillText = original;
+    return labels;
+  });
+  assert(compass.Left[0] < 0 && compass.Right[0] > 0);
+  assert(compass.Front[1] > 0 && compass.Back[1] < 0);
   await goto("/en/practice/");
   await snap("practice");
   await click("new");
@@ -87,6 +114,13 @@ try {
     await page.locator("#simAccuracyBadge").textContent(),
   );
   assert.match(await page.textContent("#simAccuracyBadge"), /54\/54/);
+  await page.waitForFunction(() => {
+    const c = document.querySelector("#twinCanvas");
+    return (
+      c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data[3] >
+      0
+    );
+  });
   const href = await page.getAttribute("#begin", "href");
   assert(href);
   const key = href.split("cube=")[1];
@@ -102,8 +136,22 @@ try {
   await goto("/ja/");
   await click("btnStartTrial");
   for (const side of ["Right", "Left", "Right"]) {
-    if (side !== "Right" || (await page.isVisible("#panelChoice")))
+    if (side !== "Right" || (await page.isVisible("#panelChoice"))) {
+      await page.waitForSelector("#panelChoice");
+      assert.equal(await page.textContent("#promptText"), "白は、どちら側？");
+      const isRight = side === "Right";
+      const label = isRight ? "右" : "左";
+      assert.equal(
+        (await page.textContent("#btnChoose" + side)).trim(),
+        label + "側",
+      );
+      await click(isRight ? "btnChooseLeft" : "btnChooseRight");
+      assert.equal(
+        await page.textContent("#choiceHintText"),
+        "手前の「" + label + "」に白があります",
+      );
       await click("btnChoose" + side);
+    }
     for (const lane of ["Top", side, "Top", side]) {
       await page.waitForSelector("#lane" + lane + ".pointer-events-auto", {
         timeout: 30000,
