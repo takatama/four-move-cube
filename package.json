@@ -3,15 +3,16 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test.js && node coach.test.js && node timeline.test.js",
-    "dev": "node soundtrack.js && vite",
+    "test": "node test.js && node coach.test.js && node timeline.test.js && node scan.test.js",
+    "dev": "npm run build:local && vite web",
     "build": "npm run build:cloud",
     "verify": "node yellow.js && node verify.mjs",
     "browser": "npm run build:local && node movie.test.js && node browser.js",
     "export": "npm run build:local && node export.js && node chapters.js",
     "build:cloud": "node check-web.js",
     "build:local": "node soundtrack.js && node build.js && node check-web.js",
-    "test:mobile": "node mobile.test.js"
+    "test:mobile": "node mobile.test.js",
+    "test:product": "node product.test.js"
   },
   "keywords": [],
   "author": "高玉 広和",
@@ -20,7 +21,9 @@
   "devDependencies": {
     "esbuild": "^0.27.4",
     "playwright-core": "^1.66.1",
+    "postcss": "^8.5.35",
     "prettier": "^3.10.3",
+    "tailwindcss": "^3.4.17",
     "vite": "^8.4.6"
   },
   "dependencies": {

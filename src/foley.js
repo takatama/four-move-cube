@@ -1,15 +1,36 @@
 // Dry friction leading into a magnetic detent. All times are on the media clock.
 export function mixTurns(pcm, rows) {
   const rate = 24000;
-  let seed = 997;
-  const noise = () =>
-    (seed = (Math.imul(seed, 1664525) + 1013904223) | 0) / 2147483648;
   function add(time, sample) {
     const i = Math.round(time * rate) * 2;
     if (i < 0 || i + 2 > pcm.length) return;
     const v = pcm.readInt16LE(i) + Math.round(32767 * sample);
     pcm.writeInt16LE(Math.max(-32768, Math.min(32767, v)), i);
   }
+  const { snap, shimmer } = synth(add);
+  for (const s of rows) {
+    s.notes.forEach((note, i) => {
+      const b = s.moves[i],
+        link = note.exchange === 4;
+      snap(
+        s.start + note.land,
+        b.grip ? 0.13 : 0.36 * (b.hand ? [1, 0.81, 0.87, 1.1][b.j] : 1),
+        link ? 0.76 : b.grip ? 0.72 : 1 + 0.023 * (b.j ?? 0),
+      );
+    });
+    if (s.demos)
+      for (let j = 0; j < 4; j++)
+        snap(s.start + s.asideAt + 1.45 + (j + 0.9) * s.demoTick, 0.32, 1);
+    for (const event of s.events)
+      shimmer(s.start + event.at + 0.08, event.kind === "slot");
+  }
+}
+
+export function synth(add) {
+  const rate = 24000;
+  let seed = 997;
+  const noise = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) | 0) / 2147483648;
   function snap(end, power, depth) {
     let prev = 0,
       low = 0;
@@ -57,20 +78,5 @@ export function mixTurns(pcm, rows) {
       );
     }
   }
-  for (const s of rows) {
-    s.notes.forEach((note, i) => {
-      const b = s.moves[i],
-        link = note.exchange === 4;
-      snap(
-        s.start + note.land,
-        b.grip ? 0.13 : 0.36 * (b.hand ? [1, 0.81, 0.87, 1.1][b.j] : 1),
-        link ? 0.76 : b.grip ? 0.72 : 1 + 0.023 * (b.j ?? 0),
-      );
-    });
-    if (s.demos)
-      for (let j = 0; j < 4; j++)
-        snap(s.start + s.asideAt + 1.45 + (j + 0.9) * s.demoTick, 0.32, 1);
-    for (const event of s.events)
-      shimmer(s.start + event.at + 0.08, event.kind === "slot");
-  }
+  return { snap, shimmer };
 }

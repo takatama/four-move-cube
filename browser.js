@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { standard, grids, faces, colors } from "./src/board.js";
 const server = createServer((req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.end(readFileSync("dist/practice.html"));
+  res.end(readFileSync("dist/ja/practice/index.html"));
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({

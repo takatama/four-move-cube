@@ -79,14 +79,18 @@ function studio() {
     light.position.set(...point);
     scene.add(light);
   }
-  const plastic = paint(0x111823, 24),
+  const plastic = new T.MeshPhongMaterial({
+      color: 0x111823,
+      shininess: 12,
+      specular: 0x22262e,
+    }),
     dark = paint(0x10152b),
     white = paint(0xffffff),
-    violet = paint(0x7928ed),
+    violet = paint(0xa78bfa),
     red = paint(0xf2173c);
   const colors = {};
   for (const [id, hex] of Object.entries(palette)) {
-    colors[id] = paint(hex, 36);
+    colors[id] = paint(hex, 48);
     colors[id + "~"] = paint(new T.Color(hex).multiplyScalar(0.22), 8);
     colors[id + "-"] = paint(new T.Color(hex).multiplyScalar(0.57));
   }
@@ -219,6 +223,9 @@ function studio() {
       }
     }
   }
+  const arrowLight = white.clone(),
+    arrowDark = dark.clone();
+  for (const m of [arrowLight, arrowDark]) m.transparent = true;
   function route(b, move) {
     guides.traverse((o) => o.geometry?.dispose());
     guides.clear();
@@ -270,11 +277,11 @@ function studio() {
       const path = Array.from({ length: 25 }, (_, j) =>
         V(...rotatePoint(point, axis, (j - 12) * 0.04 * Math.sign(turns))),
       );
-      pipe(guides, path.slice(0, 20), 0.065, dark);
-      link(guides, path[18], path[24], 0.166, dark, true);
+      pipe(guides, path.slice(0, 20), 0.065, arrowDark);
+      link(guides, path[18], path[24], 0.166, arrowDark, true);
       const inset = path.map((v) => v.clone().add(V(0, 0, 0.051)));
-      pipe(guides, inset.slice(0, 20), 0.039, white);
-      link(guides, inset[18], inset[24], 0.124, white, true);
+      pipe(guides, inset.slice(0, 20), 0.039, arrowLight);
+      link(guides, inset[18], inset[24], 0.124, arrowLight, true);
     }
   }
   let last, routeKey;
@@ -320,7 +327,13 @@ function studio() {
       route(b, move);
       routeKey = k;
     }
-    guides.visible = !!guide && !t;
+    guides.visible = !!guide && t < 0.2;
+    arrowLight.opacity = arrowDark.opacity = Math.max(0, 1 - t / 0.2);
+    if (move && !b.grip && t > 0 && t < 1)
+      root.rotateOnAxis(
+        V().setComponent(move.axis, 1),
+        Math.sin(Math.PI * t) * 0.024 * Math.sign(move.turns),
+      );
     const focus = mode?.id && b.before.locate(mode.id);
     for (const [position, { obj, point }] of pieces) {
       const lift = position === focus ? b.pulse || 0 : 0;

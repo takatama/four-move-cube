@@ -1,9 +1,10 @@
+import { muted, setMuted } from "./sound.js";
 import clips from "./audio.json" with { type: "json" };
 import { present } from "./stage.js";
 import { frame, timeline } from "./timeline.js";
-import { titles } from "./lesson.js";
+import { titles, scene, subtitle } from "./i18n/local.js";
 import { illustrate } from "./presentation.js";
-const rows = timeline(clips),
+const rows = timeline(clips).map(scene),
   duration = rows.at(-1).end;
 const $ = (id) => document.getElementById(id);
 const media = document.querySelector("audio"),
@@ -64,7 +65,7 @@ function render(time) {
     illustrate(canvas, state);
     lastFrame = signature;
   }
-  present(s, state);
+  present(s, subtitle(s, state));
   $("seek").value = time;
   $("clock").textContent = fmt(time) + " / " + fmt(duration);
 }
@@ -84,7 +85,10 @@ $("seek").oninput = (e) => seek(+e.target.value);
 $("scene").onchange = (e) => jump(+e.target.value);
 $("prev").onclick = () => jump(current.index - 1);
 $("next").onclick = () => jump(current.index + 1);
+media.muted = muted();
+$("sound").textContent = muted() ? "音声オフ" : "音声オン";
 $("sound").onclick = () => {
+  setMuted(!media.muted);
   $("sound").textContent = (media.muted = !media.muted)
     ? "音声オフ"
     : "音声オン";

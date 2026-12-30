@@ -1,1 +1,2 @@
 web/*.html linguist-generated -whitespace
+web/**/*.html linguist-generated -whitespace

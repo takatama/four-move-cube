@@ -1,5 +1,6 @@
 import { draw } from "./view.js";
-import { colors, jp } from "./board.js";
+import { colors } from "./board.js";
+import { jp } from "./i18n/local.js";
 import { sideChecks } from "./direction.js";
 import { workSlots } from "./engine/conditions.js";
 const clamp = (x) => Math.min(1, Math.max(0, x));
@@ -58,7 +59,7 @@ function compass(ctx, b, t, r) {
   for (const [i, x] of checks.entries()) {
     const theta = (i * Math.PI) / 2;
     const wanted = b.follow && ["L", "B"].includes(x.face);
-    ctx.fillStyle = wanted ? "#00614f" : "#25483f";
+    ctx.fillStyle = wanted ? "#d6b372" : "#f4f4f2";
     ctx.fillText(
       x.face === "F" ? "手前" : jp[x.face],
       -Math.sin(theta) * r * 2.53,

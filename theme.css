@@ -1,0 +1,460 @@
+:root {
+  color-scheme: dark;
+  --ice: #7dc3f0;
+  --amber: #eba86c;
+  --gold: #d6b372;
+  --muted: #a8a29e;
+  --matte: radial-gradient(circle at 50% 42%, #1d2026 0%, #121317 72%);
+  --rim: #34373e;
+}
+body[data-page] {
+  font-family: Inter, "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  background: #111215;
+  color: #f4f4f2;
+  --green: var(--ice);
+  --ink: #f4f4f2;
+  margin: 0;
+}
+.sitebar {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 3vw, 28px);
+  max-width: 1120px;
+  width: 94%;
+  margin: auto auto 0;
+  font:
+    500 clamp(11px, 2.8vw, 13px) Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #ffffff15;
+}
+.sitebar a {
+  padding: 10px 0;
+  color: #c3c3c3;
+  text-decoration: none;
+}
+.sitebar a:hover,
+.sitebar [aria-current] {
+  color: var(--gold);
+}
+.sitebar span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #6c6e71;
+}
+.sitebar a[aria-current="page"] {
+  box-shadow: 0 1px var(--gold);
+}
+body[data-page="trailer"] {
+  overflow: auto;
+  touch-action: pan-y;
+}
+[data-page="trailer"] .sitebar {
+  max-width: 410px;
+}
+.app-shell {
+  height: calc(100dvh - 42px);
+  min-height: 525px;
+  touch-action: none;
+}
+.app-shell header {
+  padding-top: 6px;
+}
+#panelComplete {
+  gap: 3px;
+}
+#panelComplete p {
+  display: none;
+}
+#panelComplete > div {
+  gap: 3px;
+}
+#panelComplete button,
+#panelComplete a {
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 10px;
+}
+.startScan,
+#begin,
+.scanLink {
+  color: #171514;
+  background: var(--gold);
+  font-weight: 700;
+  display: block;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.startLearn {
+  color: var(--ice);
+  background: #7dc3f010;
+}
+#panelComplete #btnOpenKitSheet {
+  color: #d6b372;
+  background: transparent;
+}
+#panelComplete #btnReplay {
+  font-size: 11px;
+}
+#panelComplete #btnOpenKitSheet svg {
+  display: none;
+}
+#promptText {
+  font-size: clamp(19px, 5.8vw, 26px);
+  letter-spacing: 0.02em;
+}
+#advanced {
+  border-top: 1px solid var(--rim);
+  padding: 14px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#advanced summary {
+  cursor: pointer;
+}
+#handoff p {
+  padding: 12px;
+  font-size: 13px;
+  color: #ceccc6;
+}
+#results[hidden],
+#begin[hidden] {
+  display: none;
+}
+[data-page="scan"] main {
+  display: block;
+  max-width: 640px;
+}
+[data-page="scan"] section {
+  min-width: 0;
+}
+[data-page="scan"] #results,
+#handoff {
+  margin-top: 14px;
+}
+[data-page="scan"] [class*="bg-slate-9"] {
+  background-color: #1d2026;
+}
+[data-page="scan"] [class*="border-slate-8"] {
+  border-color: var(--rim);
+}
+[data-page="scan"] .bg-sky-500 {
+  background: var(--ice);
+}
+[data-page="scan"] .aspect-square {
+  max-width: min(60dvh, 100%);
+  background: var(--matte);
+}
+[data-page="scan"] #btnManualCapture,
+[data-page="scan"] #btnOverlayStartCam {
+  background: var(--gold);
+  color: #111215;
+}
+[data-page="scan"] #cameraStartOverlay {
+  background: var(--matte);
+  padding: 14px;
+  gap: 8px;
+}
+[data-page="scan"] #cameraStartOverlay > div:first-child {
+  display: none;
+}
+[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
+  font:
+    600 20px "Shippori Mincho",
+    serif;
+  color: var(--gold);
+}
+[data-page="scan"] #cameraStartOverlay > div:last-child {
+  gap: 6px;
+}
+[data-page="scan"] .hidden {
+  display: none !important;
+}
+[data-page="scan"] #cameraStartOverlay:not(.hidden) ~ div {
+  display: none;
+}
+[data-page="scan"] .aspect-square {
+  margin-inline: auto;
+}
+[data-page="scan"] #sourceLabel {
+  overflow-wrap: anywhere;
+}
+[data-page="scan"] #netContainer {
+  justify-content: safe center;
+}
+[data-page="learn"] header {
+  display: none;
+}
+:is([data-page="learn"], [data-page="practice"]) {
+  --green: var(--ice);
+  accent-color: var(--gold);
+}
+[data-page="learn"] main {
+  margin-top: 14px;
+}
+[data-page="learn"] :is(#player, aside, .bar),
+[data-page="practice"] :is(.desk, .panel, dialog) {
+  background: #1b1d22;
+  border: 1px solid #30333a;
+  box-shadow: 0 14px 44px #0002;
+}
+[data-page="learn"] .screen,
+[data-page="practice"] .stage {
+  background: var(--matte);
+}
+[data-page="learn"] :is(#hint, #line, .label),
+[data-page="practice"] :is(h2, h3, #why) {
+  color: #f4f4f2;
+}
+[data-page="learn"] :is(#count, footer, aside label, aside p, time, nav span),
+[data-page="practice"] :is(p, footer, #counter, #save, .brand span, .bottom) {
+  color: #c1bcb6;
+}
+[data-page="learn"] :is(nav i, #chapter, header a),
+[data-page="practice"] :is(#tag, .over, .panel .over),
+.sitebar a[aria-current] {
+  color: var(--gold);
+}
+[data-page="learn"] :is(nav button.active, .tools button, select, button:hover),
+[data-page="practice"]
+  :is(
+    nav button.active,
+    button:hover:not(:disabled),
+    .selected,
+    #land,
+    #prompt button,
+    #group,
+    .top button,
+    .bottom button,
+    #orientation,
+    #book,
+    select,
+    dialog .outline
+  ) {
+  color: #e9edf4;
+  background: #2b303a;
+  border-color: #424957;
+}
+[data-page="learn"] :is(#play, #hint .success, #hint.checks.complete),
+[data-page="practice"]
+  :is(.primary, .controls .primary, dialog .primary, nav .done b) {
+  color: #161719;
+  background: var(--gold);
+}
+[data-page="learn"] #hint .success i,
+[data-page="learn"] #hint.win .success:before,
+[data-page="learn"] #hint.win .success:after,
+[data-page="learn"] #hint.checks.complete strong {
+  color: #15181c;
+}
+[data-page="learn"] #hint :is(.filled, .success i),
+[data-page="learn"] #hint.beats i {
+  background: #383b40;
+  color: white;
+  border-color: #524a38;
+}
+[data-page="learn"] #hint .success i.filled {
+  background: #18191c;
+}
+[data-page="learn"] #hint.duet b:first-child,
+[data-page="learn"] #hint.left i.now,
+[data-page="practice"][data-side="left"] #tag {
+  background: var(--amber);
+  color: #17181a;
+}
+[data-page="learn"] #hint.duet b:last-child,
+[data-page="learn"] #hint.right i.now,
+[data-page="learn"] #hint.exchange .now,
+[data-page="practice"][data-side="right"] #tag {
+  background: var(--ice);
+  color: #17181a;
+}
+[data-page="learn"] #hint.exchange span {
+  background: #30343a;
+  color: #c1c5ca;
+}
+[data-page="learn"] #hint.exchange .lit {
+  background: #15181b;
+}
+[data-page="learn"] #hint.checks strong,
+[data-page="learn"] #hint.map {
+  color: var(--gold);
+}
+[data-page="learn"] #hint.destination small {
+  background: #3d3322;
+  color: #f3cf8e;
+}
+[data-page="learn"] #hint.warning,
+[data-page="practice"] :is(.error, #route.blocked, #land.warn) {
+  color: #f87171;
+  background: #361f22;
+}
+:is([data-page="learn"], [data-page="practice"]) :is(h1, h2, .brand) {
+  font-family: "Shippori Mincho", Georgia, "Yu Mincho", serif;
+  font-weight: 600;
+}
+[data-page="practice"] header,
+[data-page="practice"] .brand svg {
+  background: transparent;
+  border-color: var(--rim);
+}
+[data-page="practice"] header .wrap {
+  height: 58px;
+}
+[data-page="practice"]
+  :is(nav button, .outline, .tools button, hr, .controls button, footer) {
+  border-color: var(--rim);
+}
+[data-page="practice"]
+  :is(
+    #strip:not(:empty),
+    #reader,
+    .panes > div,
+    .tabs button,
+    dialog input:not([type="range"])
+  ) {
+  background: #2c3038;
+  color: #eee;
+}
+[data-page="practice"] #tag {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+[data-page="practice"] #route.preview {
+  background: #29213d;
+  color: #cab4ff;
+}
+[data-page="practice"]
+  :is(#prompt .question, .tools, #route, #book, #back, #mode) {
+  color: #dcdee4;
+}
+[data-page="practice"] #route {
+  background: #24262c;
+}
+[data-page="practice"] #seek {
+  background: linear-gradient(
+    to right,
+    var(--gold) var(--pct),
+    #373942 var(--pct)
+  );
+}
+[data-page="practice"] .scanLink {
+  margin: 10px 0;
+}
+[data-page="practice"] .actions {
+  gap: 2px;
+}
+[data-page="practice"] .tools {
+  flex-wrap: wrap;
+}
+[data-page="practice"] nav button {
+  color: #d1d4db;
+}
+[data-page="practice"] nav button.active {
+  color: var(--gold);
+}
+[data-page="practice"] .bottom {
+  background: transparent;
+}
+[data-page="practice"] #voice {
+  background: #1a1c21;
+}
+[data-page="practice"] .stage:before {
+  background: #0009;
+}
+[data-page="practice"] .brand span {
+  display: none;
+}
+@media (max-width: 700px) {
+  [data-page="practice"] .brand {
+    font-size: 0;
+  }
+  [data-page="practice"] .actions button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  [data-page="practice"] .actions svg {
+    display: none;
+  }
+  [data-page="practice"] header .wrap {
+    height: 44px;
+  }
+  [data-page="practice"] h1 {
+    font-size: 18px;
+  }
+  [data-page="practice"] .intro {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  [data-page="practice"] .tools button {
+    padding: 5px;
+  }
+  [data-page="practice"] .wrap {
+    max-width: 96vw;
+  }
+  [data-page="practice"] .controls button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  [data-page="practice"] .controls {
+    gap: 5px;
+  }
+  [data-page="practice"] #mode {
+    font-size: 12px;
+  }
+  [data-page="practice"] #book {
+    padding: 5px;
+  }
+  [data-page="learn"] main {
+    margin-top: 6px;
+  }
+  [data-page="learn"] .label,
+  [data-page="learn"] #count {
+    font:
+      500 11px/1.35 Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: 0;
+  }
+  [data-page="learn"] #hint.exchange span {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  [data-page="learn"] #hint.checks {
+    flex-wrap: wrap;
+  }
+  [data-page="learn"] #hint.duet b {
+    font-size: 12px;
+  }
+  html[lang="en"] #line {
+    font-size: 14px;
+    line-height: 1.42;
+  }
+}
+@media (max-height: 560px) and (max-width: 540px) {
+  [data-page="learn"] canvas {
+    height: 32svh;
+  }
+  [data-page="learn"] .sub {
+    min-height: 76px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sitebar {
+    height: 33px;
+  }
+  [data-page="learn"] main {
+    margin-top: 4px;
+  }
+  [data-page="learn"] canvas {
+    height: calc(100svh - 145px);
+  }
+}

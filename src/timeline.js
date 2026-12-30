@@ -1,3 +1,4 @@
+import { turnEase } from "./motion.js";
 import { wording } from "./preview.js";
 import { textbook } from "./lesson.js";
 import { direct, schedule, sideChecks } from "./direction.js";
@@ -156,7 +157,9 @@ export function frame(s, time) {
   const note = s.notes[i];
   const base = s.still || s.moves[i];
   const u = note ? (elapsed - note.start) / note.length : 0;
-  const t = note ? ease((u - 0.21) / 0.72) : 0;
+  const t = note
+    ? turnEase((u - 0.21) / 0.72, base.grip, base.token.endsWith("2"))
+    : 0;
   const showPath = !!(
     base.preview &&
     i === 0 &&
@@ -176,7 +179,7 @@ export function frame(s, time) {
         landed: ease((demoTime - 3.9) / 0.77),
         pair: s.demos.map((set) => set[demoIndex]),
         index: demoIndex,
-        t: ease((demoTime - demoIndex - 0.12) / 0.78),
+        t: turnEase((demoTime - demoIndex - 0.12) / 0.78),
         age: elapsed - s.asideAt,
       }
     : null;

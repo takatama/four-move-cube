@@ -1,4 +1,5 @@
-import { colors, jp, names } from "./board.js";
+import { colors } from "./board.js";
+import { jp, names } from "./i18n/local.js";
 const columns = { insert: "手前の白", pair: "下の角", yellow: "中段の黄色" };
 const $ = (id) => document.getElementById(id);
 let previous;

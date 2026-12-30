@@ -2,3 +2,6 @@ node_modules/
 dist/
 lesson.mp3
 lesson.srt
+lesson.fx.mp3
+lesson.en.mp3
+audio-en/

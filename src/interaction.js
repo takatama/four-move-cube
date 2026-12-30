@@ -1,6 +1,9 @@
-import { script as scenes } from "./script.js";
+import { turnEase } from "./motion.js";
+import { script } from "./script.js";
+import { scene, names } from "./i18n/local.js";
+const scenes = script.map(scene);
 import { draw } from "./view.js";
-import { names } from "./board.js";
+
 import { slotAt } from "./engine/conditions.js";
 const $ = (id) => document.getElementById(id);
 const btn = (title, fn) => {
@@ -89,7 +92,7 @@ function replayPair(items, reference) {
       items.forEach(([, b, y, p], i) => {
         const step = reference[reference.indexOf(b) + offset];
         const t = Math.min(1, (time - offset) * 1.17);
-        draw(canvases[i], step, y, p, t * t * (3 - 2 * t));
+        draw(canvases[i], step, y, p, turnEase(t));
       });
       if (time < 4) requestAnimationFrame(frame);
       else {

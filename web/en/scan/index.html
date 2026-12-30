@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head><meta charset="utf-8"><style>*, ::before, ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+*,
+::before,
+::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+::before,
+::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html,
+:host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+b,
+strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+code,
+kbd,
+samp,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+sub,
+sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+button,
+select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+button,
+input:where([type='button']),
+input:where([type='reset']),
+input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+::-webkit-inner-spin-button,
+::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+blockquote,
+dl,
+dd,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+hr,
+figure,
+p,
+pre {
+  margin: 0;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+img,
+svg,
+video,
+canvas,
+audio,
+iframe,
+embed,
+object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}.container {
+  width: 100%;
+}@media (min-width: 640px) {
+
+  .container {
+    max-width: 640px;
+  }
+}@media (min-width: 768px) {
+
+  .container {
+    max-width: 768px;
+  }
+}@media (min-width: 1024px) {
+
+  .container {
+    max-width: 1024px;
+  }
+}@media (min-width: 1280px) {
+
+  .container {
+    max-width: 1280px;
+  }
+}@media (min-width: 1536px) {
+
+  .container {
+    max-width: 1536px;
+  }
+}.pointer-events-none {
+  pointer-events: none;
+}.fixed {
+  position: fixed;
+}.absolute {
+  position: absolute;
+}.relative {
+  position: relative;
+}.inset-0 {
+  inset: 0px;
+}.bottom-3 {
+  bottom: 0.75rem;
+}.bottom-4 {
+  bottom: 1rem;
+}.left-3 {
+  left: 0.75rem;
+}.left-4 {
+  left: 1rem;
+}.right-3 {
+  right: 0.75rem;
+}.right-4 {
+  right: 1rem;
+}.top-14 {
+  top: 3.5rem;
+}.top-3 {
+  top: 0.75rem;
+}.z-10 {
+  z-index: 10;
+}.z-20 {
+  z-index: 20;
+}.z-50 {
+  z-index: 50;
+}.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}.mb-1 {
+  margin-bottom: 0.25rem;
+}.mt-1 {
+  margin-top: 0.25rem;
+}.block {
+  display: block;
+}.flex {
+  display: flex;
+}.inline-flex {
+  display: inline-flex;
+}.grid {
+  display: grid;
+}.hidden {
+  display: none;
+}.aspect-\[12\/11\] {
+  aspect-ratio: 12/11;
+}.aspect-square {
+  aspect-ratio: 1 / 1;
+}.h-1\.5 {
+  height: 0.375rem;
+}.h-12 {
+  height: 3rem;
+}.h-2 {
+  height: 0.5rem;
+}.h-6 {
+  height: 1.5rem;
+}.h-\[74px\] {
+  height: 74px;
+}.h-full {
+  height: 100%;
+}.min-h-screen {
+  min-height: 100vh;
+}.w-10 {
+  width: 2.5rem;
+}.w-12 {
+  width: 3rem;
+}.w-2 {
+  width: 0.5rem;
+}.w-6 {
+  width: 1.5rem;
+}.w-\[74px\] {
+  width: 74px;
+}.w-\[calc\(100\%-2rem\)\] {
+  width: calc(100% - 2rem);
+}.w-full {
+  width: 100%;
+}.min-w-\[180px\] {
+  min-width: 180px;
+}.max-w-7xl {
+  max-width: 80rem;
+}.max-w-\[530px\] {
+  max-width: 530px;
+}.max-w-sm {
+  max-width: 24rem;
+}.max-w-xs {
+  max-width: 20rem;
+}.flex-1 {
+  flex: 1 1 0%;
+}.shrink-0 {
+  flex-shrink: 0;
+}.scale-105 {
+  --tw-scale-x: 1.05;
+  --tw-scale-y: 1.05;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.transform {
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}@keyframes pulse {
+
+  50% {
+    opacity: .5;
+  }
+}.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}.cursor-grab {
+  cursor: grab;
+}.cursor-pointer {
+  cursor: pointer;
+}.select-none {
+  user-select: none;
+}.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}.grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}.flex-col {
+  flex-direction: column;
+}.flex-wrap {
+  flex-wrap: wrap;
+}.items-center {
+  align-items: center;
+}.justify-center {
+  justify-content: center;
+}.justify-between {
+  justify-content: space-between;
+}.gap-1 {
+  gap: 0.25rem;
+}.gap-1\.5 {
+  gap: 0.375rem;
+}.gap-2 {
+  gap: 0.5rem;
+}.gap-2\.5 {
+  gap: 0.625rem;
+}.gap-3 {
+  gap: 0.75rem;
+}.gap-3\.5 {
+  gap: 0.875rem;
+}.gap-4 {
+  gap: 1rem;
+}.gap-5 {
+  gap: 1.25rem;
+}.overflow-hidden {
+  overflow: hidden;
+}.overflow-x-auto {
+  overflow-x: auto;
+}.rounded {
+  border-radius: 0.25rem;
+}.rounded-2xl {
+  border-radius: 1rem;
+}.rounded-\[4px\] {
+  border-radius: 4px;
+}.rounded-full {
+  border-radius: 9999px;
+}.rounded-lg {
+  border-radius: 0.5rem;
+}.rounded-xl {
+  border-radius: 0.75rem;
+}.border {
+  border-width: 1px;
+}.border-t {
+  border-top-width: 1px;
+}.border-amber-400\/40 {
+  border-color: rgb(251 191 36 / 0.4);
+}.border-amber-400\/60 {
+  border-color: rgb(251 191 36 / 0.6);
+}.border-amber-500\/40 {
+  border-color: rgb(245 158 11 / 0.4);
+}.border-emerald-400\/40 {
+  border-color: rgb(52 211 153 / 0.4);
+}.border-emerald-400\/50 {
+  border-color: rgb(52 211 153 / 0.5);
+}.border-emerald-500\/30 {
+  border-color: rgb(16 185 129 / 0.3);
+}.border-emerald-500\/40 {
+  border-color: rgb(16 185 129 / 0.4);
+}.border-emerald-500\/60 {
+  border-color: rgb(16 185 129 / 0.6);
+}.border-indigo-400\/40 {
+  border-color: rgb(129 140 248 / 0.4);
+}.border-rose-500\/40 {
+  border-color: rgb(244 63 94 / 0.4);
+}.border-rose-500\/60 {
+  border-color: rgb(244 63 94 / 0.6);
+}.border-sky-400\/40 {
+  border-color: rgb(56 189 248 / 0.4);
+}.border-sky-400\/50 {
+  border-color: rgb(56 189 248 / 0.5);
+}.border-sky-500\/40 {
+  border-color: rgb(14 165 233 / 0.4);
+}.border-sky-500\/50 {
+  border-color: rgb(14 165 233 / 0.5);
+}.border-slate-700 {
+  --tw-border-opacity: 1;
+  border-color: rgb(51 65 85 / var(--tw-border-opacity, 1));
+}.border-slate-800 {
+  --tw-border-opacity: 1;
+  border-color: rgb(30 41 59 / var(--tw-border-opacity, 1));
+}.border-slate-800\/80 {
+  border-color: rgb(30 41 59 / 0.8);
+}.bg-amber-500\/15 {
+  background-color: rgb(245 158 11 / 0.15);
+}.bg-amber-500\/20 {
+  background-color: rgb(245 158 11 / 0.2);
+}.bg-amber-950\/90 {
+  background-color: rgb(69 26 3 / 0.9);
+}.bg-emerald-400 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(52 211 153 / var(--tw-bg-opacity, 1));
+}.bg-emerald-500\/15 {
+  background-color: rgb(16 185 129 / 0.15);
+}.bg-emerald-500\/20 {
+  background-color: rgb(16 185 129 / 0.2);
+}.bg-emerald-950\/85 {
+  background-color: rgb(2 44 34 / 0.85);
+}.bg-emerald-950\/95 {
+  background-color: rgb(2 44 34 / 0.95);
+}.bg-indigo-500\/20 {
+  background-color: rgb(99 102 241 / 0.2);
+}.bg-rose-500\/20 {
+  background-color: rgb(244 63 94 / 0.2);
+}.bg-rose-950\/95 {
+  background-color: rgb(76 5 25 / 0.95);
+}.bg-sky-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(14 165 233 / var(--tw-bg-opacity, 1));
+}.bg-sky-500\/15 {
+  background-color: rgb(14 165 233 / 0.15);
+}.bg-sky-500\/20 {
+  background-color: rgb(14 165 233 / 0.2);
+}.bg-slate-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(100 116 139 / var(--tw-bg-opacity, 1));
+}.bg-slate-800 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}.bg-slate-900 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1));
+}.bg-slate-900\/60 {
+  background-color: rgb(15 23 42 / 0.6);
+}.bg-slate-900\/90 {
+  background-color: rgb(15 23 42 / 0.9);
+}.bg-slate-900\/95 {
+  background-color: rgb(15 23 42 / 0.95);
+}.bg-slate-950 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(2 6 23 / var(--tw-bg-opacity, 1));
+}.bg-slate-950\/80 {
+  background-color: rgb(2 6 23 / 0.8);
+}.bg-gradient-to-r {
+  background-image: linear-gradient(to right, var(--tw-gradient-stops));
+}.from-sky-400 {
+  --tw-gradient-from: #38bdf8 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(56 189 248 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}.to-emerald-400 {
+  --tw-gradient-to: #34d399 var(--tw-gradient-to-position);
+}.p-1 {
+  padding: 0.25rem;
+}.p-2\.5 {
+  padding: 0.625rem;
+}.p-3 {
+  padding: 0.75rem;
+}.p-3\.5 {
+  padding: 0.875rem;
+}.p-6 {
+  padding: 1.5rem;
+}.px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.px-3\.5 {
+  padding-left: 0.875rem;
+  padding-right: 0.875rem;
+}.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.py-0\.5 {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.pt-1 {
+  padding-top: 0.25rem;
+}.text-center {
+  text-align: center;
+}.text-right {
+  text-align: right;
+}.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}.text-\[10px\] {
+  font-size: 10px;
+}.text-\[11px\] {
+  font-size: 11px;
+}.text-\[9px\] {
+  font-size: 9px;
+}.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}.text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}.font-bold {
+  font-weight: 700;
+}.font-medium {
+  font-weight: 500;
+}.font-semibold {
+  font-weight: 600;
+}.leading-none {
+  line-height: 1;
+}.leading-relaxed {
+  line-height: 1.625;
+}.text-amber-200 {
+  --tw-text-opacity: 1;
+  color: rgb(253 230 138 / var(--tw-text-opacity, 1));
+}.text-amber-300 {
+  --tw-text-opacity: 1;
+  color: rgb(252 211 77 / var(--tw-text-opacity, 1));
+}.text-emerald-100 {
+  --tw-text-opacity: 1;
+  color: rgb(209 250 229 / var(--tw-text-opacity, 1));
+}.text-emerald-200 {
+  --tw-text-opacity: 1;
+  color: rgb(167 243 208 / var(--tw-text-opacity, 1));
+}.text-emerald-300 {
+  --tw-text-opacity: 1;
+  color: rgb(110 231 183 / var(--tw-text-opacity, 1));
+}.text-indigo-200 {
+  --tw-text-opacity: 1;
+  color: rgb(199 210 254 / var(--tw-text-opacity, 1));
+}.text-rose-100 {
+  --tw-text-opacity: 1;
+  color: rgb(255 228 230 / var(--tw-text-opacity, 1));
+}.text-rose-300 {
+  --tw-text-opacity: 1;
+  color: rgb(253 164 175 / var(--tw-text-opacity, 1));
+}.text-sky-200 {
+  --tw-text-opacity: 1;
+  color: rgb(186 230 253 / var(--tw-text-opacity, 1));
+}.text-sky-300 {
+  --tw-text-opacity: 1;
+  color: rgb(125 211 252 / var(--tw-text-opacity, 1));
+}.text-slate-100 {
+  --tw-text-opacity: 1;
+  color: rgb(241 245 249 / var(--tw-text-opacity, 1));
+}.text-slate-200 {
+  --tw-text-opacity: 1;
+  color: rgb(226 232 240 / var(--tw-text-opacity, 1));
+}.text-slate-300 {
+  --tw-text-opacity: 1;
+  color: rgb(203 213 225 / var(--tw-text-opacity, 1));
+}.text-slate-400 {
+  --tw-text-opacity: 1;
+  color: rgb(148 163 184 / var(--tw-text-opacity, 1));
+}.text-slate-600 {
+  --tw-text-opacity: 1;
+  color: rgb(71 85 105 / var(--tw-text-opacity, 1));
+}.text-slate-950 {
+  --tw-text-opacity: 1;
+  color: rgb(2 6 23 / var(--tw-text-opacity, 1));
+}.text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.opacity-75 {
+  opacity: 0.75;
+}.shadow {
+  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.shadow-2xl {
+  --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.shadow-lg {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.shadow-xl {
+  --tw-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.shadow-sky-500\/20 {
+  --tw-shadow-color: rgb(14 165 233 / 0.2);
+  --tw-shadow: var(--tw-shadow-colored);
+}.ring-2 {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.ring-sky-400 {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(56 189 248 / var(--tw-ring-opacity, 1));
+}.filter {
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}.backdrop-blur-md {
+  --tw-backdrop-blur: blur(12px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}.backdrop-blur-sm {
+  --tw-backdrop-blur: blur(4px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}.transition {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.duration-300 {
+  transition-duration: 300ms;
+}.duration-75 {
+  transition-duration: 75ms;
+}.selection\:bg-sky-500\/30 *::selection {
+  background-color: rgb(14 165 233 / 0.3);
+}.selection\:bg-sky-500\/30::selection {
+  background-color: rgb(14 165 233 / 0.3);
+}.hover\:bg-amber-500\/25:hover {
+  background-color: rgb(245 158 11 / 0.25);
+}.hover\:bg-amber-500\/30:hover {
+  background-color: rgb(245 158 11 / 0.3);
+}.hover\:bg-sky-400:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(56 189 248 / var(--tw-bg-opacity, 1));
+}.hover\:bg-sky-500\/30:hover {
+  background-color: rgb(14 165 233 / 0.3);
+}.hover\:bg-slate-700:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(51 65 85 / var(--tw-bg-opacity, 1));
+}.hover\:bg-slate-800:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1));
+}.hover\:text-white:hover {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.hover\:opacity-100:hover {
+  opacity: 1;
+}.focus\:border-sky-500:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(14 165 233 / var(--tw-border-opacity, 1));
+}.focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}.active\:scale-\[0\.99\]:active {
+  --tw-scale-x: 0.99;
+  --tw-scale-y: 0.99;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.active\:cursor-grabbing:active {
+  cursor: grabbing;
+}@media (min-width: 640px) {
+
+  .sm\:flex-initial {
+    flex: 0 1 auto;
+  }
+
+  .sm\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm\:grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sm\:px-6 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}@media (min-width: 1024px) {
+
+  .lg\:col-span-5 {
+    grid-column: span 5 / span 5;
+  }
+
+  .lg\:col-span-7 {
+    grid-column: span 7 / span 7;
+  }
+
+  .lg\:grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan three faces — Four Moves at a Time</title>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      overscroll-behavior: none;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    canvas {
+      touch-action: none;
+    }
+  </style>
+<style>:root {
+  color-scheme: dark;
+  --ice: #7dc3f0;
+  --amber: #eba86c;
+  --gold: #d6b372;
+  --muted: #a8a29e;
+  --matte: radial-gradient(circle at 50% 42%, #1d2026 0%, #121317 72%);
+  --rim: #34373e;
+}
+body[data-page] {
+  font-family: Inter, "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  background: #111215;
+  color: #f4f4f2;
+  --green: var(--ice);
+  --ink: #f4f4f2;
+  margin: 0;
+}
+.sitebar {
+  height: 42px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 3vw, 28px);
+  max-width: 1120px;
+  width: 94%;
+  margin: auto auto 0;
+  font:
+    500 clamp(11px, 2.8vw, 13px) Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid #ffffff15;
+}
+.sitebar a {
+  padding: 10px 0;
+  color: #c3c3c3;
+  text-decoration: none;
+}
+.sitebar a:hover,
+.sitebar [aria-current] {
+  color: var(--gold);
+}
+.sitebar span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #6c6e71;
+}
+.sitebar a[aria-current="page"] {
+  box-shadow: 0 1px var(--gold);
+}
+body[data-page="trailer"] {
+  overflow: auto;
+  touch-action: pan-y;
+}
+[data-page="trailer"] .sitebar {
+  max-width: 410px;
+}
+.app-shell {
+  height: calc(100dvh - 42px);
+  min-height: 525px;
+  touch-action: none;
+}
+.app-shell header {
+  padding-top: 6px;
+}
+#panelComplete {
+  gap: 3px;
+}
+#panelComplete p {
+  display: none;
+}
+#panelComplete > div {
+  gap: 3px;
+}
+#panelComplete button,
+#panelComplete a {
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 10px;
+}
+.startScan,
+#begin,
+.scanLink {
+  color: #171514;
+  background: var(--gold);
+  font-weight: 700;
+  display: block;
+  text-align: center;
+  padding: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.startLearn {
+  color: var(--ice);
+  background: #7dc3f010;
+}
+#panelComplete #btnOpenKitSheet {
+  color: #d6b372;
+  background: transparent;
+}
+#panelComplete #btnReplay {
+  font-size: 11px;
+}
+#panelComplete #btnOpenKitSheet svg {
+  display: none;
+}
+#promptText {
+  font-size: clamp(19px, 5.8vw, 26px);
+  letter-spacing: 0.02em;
+}
+#advanced {
+  border-top: 1px solid var(--rim);
+  padding: 14px 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#advanced summary {
+  cursor: pointer;
+}
+#handoff p {
+  padding: 12px;
+  font-size: 13px;
+  color: #ceccc6;
+}
+#results[hidden],
+#begin[hidden] {
+  display: none;
+}
+[data-page="scan"] main {
+  display: block;
+  max-width: 640px;
+}
+[data-page="scan"] section {
+  min-width: 0;
+}
+[data-page="scan"] #results,
+#handoff {
+  margin-top: 14px;
+}
+[data-page="scan"] [class*="bg-slate-9"] {
+  background-color: #1d2026;
+}
+[data-page="scan"] [class*="border-slate-8"] {
+  border-color: var(--rim);
+}
+[data-page="scan"] .bg-sky-500 {
+  background: var(--ice);
+}
+[data-page="scan"] .aspect-square {
+  max-width: min(60dvh, 100%);
+  background: var(--matte);
+}
+[data-page="scan"] #btnManualCapture,
+[data-page="scan"] #btnOverlayStartCam {
+  background: var(--gold);
+  color: #111215;
+}
+[data-page="scan"] #cameraStartOverlay {
+  background: var(--matte);
+  padding: 14px;
+  gap: 8px;
+}
+[data-page="scan"] #cameraStartOverlay > div:first-child {
+  display: none;
+}
+[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
+  font:
+    600 20px "Shippori Mincho",
+    serif;
+  color: var(--gold);
+}
+[data-page="scan"] #cameraStartOverlay > div:last-child {
+  gap: 6px;
+}
+[data-page="scan"] .hidden {
+  display: none !important;
+}
+[data-page="scan"] #cameraStartOverlay:not(.hidden) ~ div {
+  display: none;
+}
+[data-page="scan"] .aspect-square {
+  margin-inline: auto;
+}
+[data-page="scan"] #sourceLabel {
+  overflow-wrap: anywhere;
+}
+[data-page="scan"] #netContainer {
+  justify-content: safe center;
+}
+[data-page="learn"] header {
+  display: none;
+}
+:is([data-page="learn"], [data-page="practice"]) {
+  --green: var(--ice);
+  accent-color: var(--gold);
+}
+[data-page="learn"] main {
+  margin-top: 14px;
+}
+[data-page="learn"] :is(#player, aside, .bar),
+[data-page="practice"] :is(.desk, .panel, dialog) {
+  background: #1b1d22;
+  border: 1px solid #30333a;
+  box-shadow: 0 14px 44px #0002;
+}
+[data-page="learn"] .screen,
+[data-page="practice"] .stage {
+  background: var(--matte);
+}
+[data-page="learn"] :is(#hint, #line, .label),
+[data-page="practice"] :is(h2, h3, #why) {
+  color: #f4f4f2;
+}
+[data-page="learn"] :is(#count, footer, aside label, aside p, time, nav span),
+[data-page="practice"] :is(p, footer, #counter, #save, .brand span, .bottom) {
+  color: #c1bcb6;
+}
+[data-page="learn"] :is(nav i, #chapter, header a),
+[data-page="practice"] :is(#tag, .over, .panel .over),
+.sitebar a[aria-current] {
+  color: var(--gold);
+}
+[data-page="learn"] :is(nav button.active, .tools button, select, button:hover),
+[data-page="practice"]
+  :is(
+    nav button.active,
+    button:hover:not(:disabled),
+    .selected,
+    #land,
+    #prompt button,
+    #group,
+    .top button,
+    .bottom button,
+    #orientation,
+    #book,
+    select,
+    dialog .outline
+  ) {
+  color: #e9edf4;
+  background: #2b303a;
+  border-color: #424957;
+}
+[data-page="learn"] :is(#play, #hint .success, #hint.checks.complete),
+[data-page="practice"]
+  :is(.primary, .controls .primary, dialog .primary, nav .done b) {
+  color: #161719;
+  background: var(--gold);
+}
+[data-page="learn"] #hint .success i,
+[data-page="learn"] #hint.win .success:before,
+[data-page="learn"] #hint.win .success:after,
+[data-page="learn"] #hint.checks.complete strong {
+  color: #15181c;
+}
+[data-page="learn"] #hint :is(.filled, .success i),
+[data-page="learn"] #hint.beats i {
+  background: #383b40;
+  color: white;
+  border-color: #524a38;
+}
+[data-page="learn"] #hint .success i.filled {
+  background: #18191c;
+}
+[data-page="learn"] #hint.duet b:first-child,
+[data-page="learn"] #hint.left i.now,
+[data-page="practice"][data-side="left"] #tag {
+  background: var(--amber);
+  color: #17181a;
+}
+[data-page="learn"] #hint.duet b:last-child,
+[data-page="learn"] #hint.right i.now,
+[data-page="learn"] #hint.exchange .now,
+[data-page="practice"][data-side="right"] #tag {
+  background: var(--ice);
+  color: #17181a;
+}
+[data-page="learn"] #hint.exchange span {
+  background: #30343a;
+  color: #c1c5ca;
+}
+[data-page="learn"] #hint.exchange .lit {
+  background: #15181b;
+}
+[data-page="learn"] #hint.checks strong,
+[data-page="learn"] #hint.map {
+  color: var(--gold);
+}
+[data-page="learn"] #hint.destination small {
+  background: #3d3322;
+  color: #f3cf8e;
+}
+[data-page="learn"] #hint.warning,
+[data-page="practice"] :is(.error, #route.blocked, #land.warn) {
+  color: #f87171;
+  background: #361f22;
+}
+:is([data-page="learn"], [data-page="practice"]) :is(h1, h2, .brand) {
+  font-family: "Shippori Mincho", Georgia, "Yu Mincho", serif;
+  font-weight: 600;
+}
+[data-page="practice"] header,
+[data-page="practice"] .brand svg {
+  background: transparent;
+  border-color: var(--rim);
+}
+[data-page="practice"] header .wrap {
+  height: 58px;
+}
+[data-page="practice"]
+  :is(nav button, .outline, .tools button, hr, .controls button, footer) {
+  border-color: var(--rim);
+}
+[data-page="practice"]
+  :is(
+    #strip:not(:empty),
+    #reader,
+    .panes > div,
+    .tabs button,
+    dialog input:not([type="range"])
+  ) {
+  background: #2c3038;
+  color: #eee;
+}
+[data-page="practice"] #tag {
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 7px;
+}
+[data-page="practice"] #route.preview {
+  background: #29213d;
+  color: #cab4ff;
+}
+[data-page="practice"]
+  :is(#prompt .question, .tools, #route, #book, #back, #mode) {
+  color: #dcdee4;
+}
+[data-page="practice"] #route {
+  background: #24262c;
+}
+[data-page="practice"] #seek {
+  background: linear-gradient(
+    to right,
+    var(--gold) var(--pct),
+    #373942 var(--pct)
+  );
+}
+[data-page="practice"] .scanLink {
+  margin: 10px 0;
+}
+[data-page="practice"] .actions {
+  gap: 2px;
+}
+[data-page="practice"] .tools {
+  flex-wrap: wrap;
+}
+[data-page="practice"] nav button {
+  color: #d1d4db;
+}
+[data-page="practice"] nav button.active {
+  color: var(--gold);
+}
+[data-page="practice"] .bottom {
+  background: transparent;
+}
+[data-page="practice"] #voice {
+  background: #1a1c21;
+}
+[data-page="practice"] .stage:before {
+  background: #0009;
+}
+[data-page="practice"] .brand span {
+  display: none;
+}
+@media (max-width: 700px) {
+  [data-page="practice"] .brand {
+    font-size: 0;
+  }
+  [data-page="practice"] .actions button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  [data-page="practice"] .actions svg {
+    display: none;
+  }
+  [data-page="practice"] header .wrap {
+    height: 44px;
+  }
+  [data-page="practice"] h1 {
+    font-size: 18px;
+  }
+  [data-page="practice"] .intro {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  [data-page="practice"] .tools button {
+    padding: 5px;
+  }
+  [data-page="practice"] .wrap {
+    max-width: 96vw;
+  }
+  [data-page="practice"] .controls button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  [data-page="practice"] .controls {
+    gap: 5px;
+  }
+  [data-page="practice"] #mode {
+    font-size: 12px;
+  }
+  [data-page="practice"] #book {
+    padding: 5px;
+  }
+  [data-page="learn"] main {
+    margin-top: 6px;
+  }
+  [data-page="learn"] .label,
+  [data-page="learn"] #count {
+    font:
+      500 11px/1.35 Inter,
+      system-ui,
+      sans-serif;
+    letter-spacing: 0;
+  }
+  [data-page="learn"] #hint.exchange span {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  [data-page="learn"] #hint.checks {
+    flex-wrap: wrap;
+  }
+  [data-page="learn"] #hint.duet b {
+    font-size: 12px;
+  }
+  html[lang="en"] #line {
+    font-size: 14px;
+    line-height: 1.42;
+  }
+}
+@media (max-height: 560px) and (max-width: 540px) {
+  [data-page="learn"] canvas {
+    height: 32svh;
+  }
+  [data-page="learn"] .sub {
+    min-height: 76px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .sitebar {
+    height: 33px;
+  }
+  [data-page="learn"] main {
+    margin-top: 4px;
+  }
+  [data-page="learn"] canvas {
+    height: calc(100svh - 145px);
+  }
+}
+</style></head>
+<body data-page="scan" class="min-h-screen flex flex-col selection:bg-sky-500/30"><div class="sitebar"><a href="../">Try it</a><a href="../learn/">Learn</a><a href="../practice/">Practice</a><a aria-current="page" href="../scan/">Scan</a><span><a data-lang="ja" lang="ja" href="../../ja/scan/">JA</a> / <a data-lang="en" lang="en" aria-current="true" href="../../en/scan/">EN</a></span></div>
+
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+
+    <section class="lg:col-span-7 flex flex-col gap-3.5">
+
+
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="badgeStep1" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">1 · First three</span>
+          <span class="text-slate-600 text-xs">➔</span>
+          <span id="badgeStep2" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">2 · Other three</span>
+        </div>
+        <div id="stepInstructionText" class="text-xs text-slate-300 font-medium">
+          Fit any corner to the Y inside the hexagon.
+        </div>
+      </div>
+
+
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl aspect-square w-full max-w-[530px] mx-auto">
+        <video id="cameraVideo" playsinline muted autoplay class="hidden"></video>
+        <canvas id="scanCanvas" width="540" height="540" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+
+        <div id="cameraStartOverlay" class="absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-6 text-center z-20">
+          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-2xl">📷</div>
+          <div>
+            <div class="text-sm font-bold text-white">Two views, three faces each</div>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs">Start at any corner. Use the rear camera or select two photos, one at a time.</p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
+            <button id="btnOverlayStartCam" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-lg transition">
+              Start camera
+            </button>
+            <button id="btnOverlayLoadPhoto" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition">
+              Choose photo
+            </button>
+          </div>
+        </div>
+
+
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none gap-2 z-10">
+          <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="sourceLabel" class="text-[11px] font-medium text-slate-200">Camera off</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div id="liveOrientBadge" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[11px] font-semibold text-slate-300 mono">
+              Faces: --
+            </div>
+            <div id="simAccuracyBadge" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-sky-500/40 text-[11px] font-semibold text-sky-300 mono">
+              Match: --/54
+            </div>
+          </div>
+        </div>
+
+
+        <div id="duplicateWarnOverlay" class="hidden absolute top-14 left-4 right-4 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/60 text-amber-200 text-xs font-medium text-center pointer-events-none z-10">
+          <span id="duplicateWarnText">A center from the first view is visible. Show the other three faces.</span>
+        </div>
+
+
+        <div class="absolute bottom-3 left-3 right-3 pointer-events-none flex flex-col gap-1.5 z-10">
+          <div class="px-3 py-2 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span id="stabilityLabel" class="text-slate-300 font-medium">Hold still to capture</span>
+                <span id="deltaELabel" class="mono text-slate-400">ΔE: --</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="stabilityBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+              </div>
+            </div>
+            <span id="autoLockPill" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0">
+              Waiting
+            </span>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnManualCapture" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-bold text-xs shadow-lg shadow-sky-500/20 transition">
+            Capture three faces (1/2)
+          </button>
+          <button id="btnRetakeStep2" type="button" class="hidden px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-xs transition">
+            Retake second view
+          </button>
+          <button id="btnResetScan" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition">
+            Reset
+          </button>
+        </div>
+
+        <button id="btnToggleAuto" type="button" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition">
+          <span id="autoDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="autoBtnText">Auto: ON</span>
+        </button>
+      </div>
+
+
+      <div id="photoControlPanel" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button id="btnPickPhoto" type="button" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-semibold transition">
+            Choose another photo
+          </button>
+          <button id="btnResetPhotoTransform" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
+            Reset position
+          </button>
+          <span class="text-[11px] text-slate-400">Drag to position, adjust the zoom, then capture.</span>
+        </div>
+        <div class="flex items-center gap-2 min-w-[180px] flex-1 sm:flex-initial">
+          <span class="text-[11px] text-slate-400 shrink-0">Zoom</span>
+          <input id="sliderPhotoZoom" type="range" min="55" max="250" value="115" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+          <span id="lblPhotoZoom" class="text-[11px] mono text-slate-300 w-10 text-right">115%</span>
+        </div>
+      </div>
+
+
+      <div id="simControlPanel" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-200">3D test cube</span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btnSimPose1" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">1 · Front corner</button>
+            <button id="btnSimPose2" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">2 · Opposite corner</button>
+            <button id="btnSimTwist" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs">Rotate 120°</button>
+            <button id="btnSimScramble" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Shuffle</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">Lighting</span>
+            <select id="selectSimLighting" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl px-2.5 py-1">
+              <option value="d65">Daylight (6500K)</option>
+              <option value="warm">Warm light (2700K)</option>
+              <option value="shadow">Strong side shadow</option>
+              <option value="glare">Glare and warm shadows</option>
+            </select>
+          </div>
+          <button id="btnSimToggleLogo" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">
+            White logo: ON
+          </button>
+        </div>
+      </div>
+
+<details id="advanced"><summary>Settings & tests</summary><div class="flex gap-2 flex-wrap py-3">
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+          <button id="btnModeCamera" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950">Camera</button>
+          <button id="btnModePhoto" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white">Photo</button>
+          <button id="btnModeSim" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white">3D simulator</button>
+        </div>
+        <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+
+        <select id="selectScheme" class="bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+          <option value="western">Western (white opposite yellow)</option>
+          <option value="japanese">Japanese (white opposite blue)</option>
+        </select>
+
+        <button id="btnExport" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
+          Copy colors
+        </button>
+
+        <button id="btnDebugDump" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200 transition">
+          Debug data
+        </button>
+            <button id="btnOverlayStartSim" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs transition">
+              Try the simulator
+            </button>
+</div>      <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span>Guide size</span>
+            <span id="lblScale" class="mono text-slate-300">90%</span>
+          </div>
+          <input id="sliderScale" type="range" min="55" max="130" value="90" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span>Viewing angle</span>
+            <span id="lblElev" class="mono text-slate-300">26°</span>
+          </div>
+          <input id="sliderElev" type="range" min="15" max="42" value="26" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span>Perspective</span>
+            <span id="lblPersp" class="mono text-slate-300">Normal</span>
+          </div>
+          <input id="sliderPersp" type="range" min="30" max="70" value="44" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
+        </div>
+      </div>
+
+
+      <div id="debugDrawer" class="hidden rounded-2xl bg-slate-950 border border-amber-500/40 p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-300 mono">Scan data (JSON)</span>
+          <button id="btnCloseDebug" type="button" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-900">Close</button>
+        </div>
+        <textarea id="debugTextarea" readonly rows="7" class="w-full rounded-xl bg-slate-900 border border-slate-800 p-2.5 text-[10px] mono text-slate-200 focus:outline-none"></textarea>
+      </div>
+</details>    </section>
+
+
+    <section class="lg:col-span-5 flex flex-col gap-3.5">
+<div id="handoff" hidden><a id="begin"></a><p id="scanNote"></p></div><div id="results" hidden class="flex flex-col gap-4">
+
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-white">Piece and parity check</span>
+            <span id="validityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">Waiting (0/54)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnToggleCubieSolver" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 border border-sky-400/50 text-sky-200 transition">
+              Correction: ON
+            </button>
+          </div>
+        </div>
+        <p id="cubieSolverSummary" class="text-[11px] text-slate-400 leading-relaxed">
+          After both views, the solver checks all 20 pieces, their orientations and permutation parity.
+        </p>
+      </div>
+
+
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-xs font-bold text-white">Unfolded cube</h2>
+            <p class="text-[10px] text-slate-400">
+              Pick a color and tap a square to correct it. ✦ <span class="text-sky-300 font-bold">✦</span> Auto-corrected
+            </p>
+          </div>
+          <div id="manualPalette" class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800"></div>
+        </div>
+
+        <div id="netContainer" class="w-full overflow-x-auto py-1 flex justify-center"></div>
+      </div>
+
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">3D preview</span>
+            <span class="text-[10px] text-slate-400">Drag to rotate</span>
+          </div>
+          <canvas id="twinCanvas" width="240" height="220" class="w-full aspect-[12/11] rounded-xl bg-slate-950 cursor-grab active:cursor-grabbing"></canvas>
+        </div>
+
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">CIELAB color plot</span>
+            <span id="wbShiftLabel" class="text-[10px] mono text-slate-400">WB: --</span>
+          </div>
+          <canvas id="labCanvas" width="240" height="220" class="w-full aspect-[12/11] rounded-xl bg-slate-950"></canvas>
+        </div>
+      </div>
+</div>    </section>
+  </main>
+
+<!--
+MIT License
+
+Copyright (c) 2026 Hirokazu Takatama
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+--><script>try{localStorage.setItem('four.lang',document.documentElement.lang)}catch{};document.querySelectorAll('[data-lang]').forEach(a=>{a.search=location.search;a.hash=location.hash});(()=>{var se={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]},ue=Object.freeze(Object.keys(se)),at={U:"W",R:"R",F:"G",D:"Y",L:"O",B:"B"},he=[...ue,"UF","UR","UB","UL","DF","DR","DB","DL","FR","RB","BL","LF","UFR","URB","UBL","ULF","DFR","DRB","DBL","DLF"],ge=Object.freeze(he.filter(e=>e.length===2)),xe=Object.freeze(he.filter(e=>e.length===3)),me=e=>[...e].sort().join(""),Ae=new Map,ie=he.flatMap(e=>{let t=[0,0,0];for(let n of e)se[n].forEach((s,i)=>{t[i]+=s});return[...e].map(n=>({position:e,face:n,point:t,normal:se[n]}))}),Ne=(e,t)=>`${e.join(",")}:${t.join(",")}`,je=(e,t)=>`${me(e)}:${t}`,ct=new Map(ie.map(({point:e,normal:t},n)=>[Ne(e,t),n]));ie.forEach(({position:e,face:t},n)=>Ae.set(je(e,t),n));function Oe([e,t,n],s){return s===0?[e,n,-t]:s===1?[-n,t,e]:[t,-e,n]}var lt=/^(Uw|Dw|[URFDLBxyz])(2|')?$/;function pe(e){let t=lt.exec(e);if(!t)throw new RangeError(`\u672A\u5BFE\u5FDC\u306E\u56DE\u8EE2\u8A18\u53F7: ${e}`);return t}function it(e){let t=typeof e=="string"?e.trim().split(/\s+/).filter(Boolean):[...e];return t.forEach(pe),t}function dt(e){let[,t]=pe(e);return{kind:t.length===2?"wideTurn":"xyz".includes(t)?"regrip":"faceTurn",token:e}}var Nt=Object.freeze(Object.fromEntries(Object.entries(se).map(([e,t])=>[e,Object.freeze(t)]))),We=Object.freeze(ie.map(e=>Object.freeze({...e,point:Object.freeze(e.point)})));function ft(e){let[,t,n]=pe(e),{kind:s}=dt(e),i=s==="regrip"?se[{x:"R",y:"U",z:"F"}[t]]:se[t[0]],a=i.findIndex(Boolean),d=i[a],r=(n==="2"?2:n==="'"?-1:1)*d;return{axis:a,turns:r,includes:c=>s==="regrip"||(s==="faceTurn"?c[a]===d:c[a]!==-d)}}function mt(e){let{axis:t,turns:n,includes:s}=ft(e);return ie.map(({point:i,normal:a})=>{if(s(i))for(let d=0;d<(n+4)%4;d++)i=Oe(i,t),a=Oe(a,t);return ct.get(Ne(i,a))})}var ut=Object.fromEntries(["U","R","F","D","L","B","x","y","z","Uw","Dw"].flatMap(e=>["","'","2"].map(t=>[e+t,mt(e+t)]))),ht=ie.map(({face:e})=>at[e]).join(""),re=class e{#e;static fromKey(t){if(typeof t!="string"||!/^([WYROGB]){54}$/.test(t))throw Error("\u8272\u3092\u3059\u3079\u3066\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044");let n=new e;return n.#e=t,n}constructor(){this.#e=ht}get key(){return this.#e}turn(t){pe(t);let n=new e,s=[];return ut[t].forEach((i,a)=>{s[i]=this.#e[a]}),n.#e=s.join(""),n}apply(t){return it(t).reduce((n,s)=>n.turn(s),this)}sticker(t,n){let s=Ae.get(je(t,n));if(s===void 0)throw new RangeError(`\u4E0D\u660E\u306A\u30B9\u30C6\u30C3\u30AB\u30FC\u4F4D\u7F6E: ${t}/${n}`);return this.#e[s]}center(t){return this.sticker(t,t)}piece(t){return me([...t].map(n=>this.sticker(t,n)))}home(t){return me([...t].map(n=>this.center(n)))}locate(t){return(t.length===2?ge:xe).find(n=>this.piece(n)===me(t))}isPlaced(t){return this.piece(t)===this.home(t)}isSolved(t){return[...t].every(n=>this.sticker(t,n)===this.center(n))}snapshot(){let t={};for(let n of ue){t[n]={};for(let s of he)s.includes(n)&&(t[n][s]=this.sticker(s,n))}return t}},jt=Object.freeze(["U","R","U'","R'"]),Wt=Object.freeze(["U'","L'","U","L"]);var gt=new re().turn("x2"),pt={W:"\u767D",B:"\u9752",Y:"\u9EC4",R:"\u8D64",G:"\u7DD1",O:"\u30AA\u30EC\u30F3\u30B8"};var bt=["F","R","B","L","U","D"],yt={F:"\u6B63\u9762",R:"\u53F3",B:"\u5965",L:"\u5DE6",U:"\u4E0A",D:"\u4E0B"},be={};for(let e of ue)be[e]=[],We.forEach(({point:[t,n,s],face:i},a)=>{if(i!==e)return;let[d,r]={U:[t,s],D:[t,-s],F:[t,-n],B:[-t,-n],L:[s,-n],R:[-s,-n]}[e];be[e][4+r*3+d]=a});function Ue(e){let t=gt;if(bt.some(s=>e.center(s)!==t.center(s)))throw Error("\u9EC4\u8272\u3092\u4E0A\u3001\u9752\u3092\u6B63\u9762\u306B\u3057\u3066\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002");for(let[s,i]of Object.entries(pt))if(e.key.split(s).length!==10)throw Error(i+"\u306E\u30DE\u30B9\u304C\uFF19\u679A\u306B\u306A\u308B\u3088\u3046\u898B\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002");let n=0;for(let s of[ge,xe]){let i=0,a=[],d=r=>r.startsWith("D")&&r.length===3?r[0]+r[2]+r[1]:r;for(let r of s){let l=t.locate(e.piece(r)),c=()=>{throw Error([...r].map(C=>yt[C]).join("\u30FB")+"\u306E"+(r.length===2?"\u8FBA":"\u89D2")+"\u3068\u3001\u5404\u9762\u306E\u4E0A\u4E0B\u3092\u898B\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002")};(!l||a.includes(l))&&c(),n+=a.filter(C=>s.indexOf(C)>s.indexOf(l)).length,a.push(l);let L=[...d(l)].map(C=>t.center(C)).join(""),g=[...d(r)].map(C=>e.sticker(r,C)).join(""),h=(L+L).indexOf(g);h<0&&c(),i+=h}if(i%s[0].length)throw Error(s===ge?"\u8FBA\u306E\u5411\u304D\u304C\u5408\u3044\u307E\u305B\u3093\u3002\uFF12\u8272\u306E\u4F4D\u7F6E\u3092\u898B\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002":"\u89D2\u306E\u306D\u3058\u308C\u304C\u5408\u3044\u307E\u305B\u3093\u3002\uFF13\u8272\u306E\u4F4D\u7F6E\u3092\u898B\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002")}if(n%2)throw Error("\u90E8\u54C1\u306E\u4E26\u3073\u304C\u5408\u3044\u307E\u305B\u3093\u3002\u7279\u306B\u5965\u3068\u4E0B\u9762\u306E\u5411\u304D\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002");return e}var Ct=[..."URFDLB"].flatMap(e=>be[e]);function $e(e,t="western"){if(t!=="western")throw Error("\u3053\u306E\u30EC\u30C3\u30B9\u30F3\u306F\u4E16\u754C\u6A19\u6E96\u914D\u8272\u5C02\u7528\u3067\u3059\u3002");let n=Array.isArray(e)?e.join(""):e;if(typeof n!="string"||!/^[WYROGB]{54}$/.test(n)||e.length!==54)throw Error("\u5168\uFF16\u9762\u3092\u64AE\u5F71\u3057\u3066\u304F\u3060\u3055\u3044\u3002");let s=[];return Ct.forEach((i,a)=>s[i]=n[a]),Ue(re.fromKey(s.join("")).turn("x2"))}var y={add:(e,t)=>[e[0]+t[0],e[1]+t[1],e[2]+t[2]],sub:(e,t)=>[e[0]-t[0],e[1]-t[1],e[2]-t[2]],scale:(e,t)=>[e[0]*t,e[1]*t,e[2]*t],dot:(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2],cross:(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]],len:e=>Math.hypot(e[0],e[1],e[2]),norm:e=>{let t=Math.hypot(e[0],e[1],e[2])||1;return[e[0]/t,e[1]/t,e[2]/t]},eq:(e,t)=>e[0]===t[0]&&e[1]===t[1]&&e[2]===t[2]},G=["U","R","F","D","L","B"],H={U:0,R:9,F:18,D:27,L:36,B:45},j={U:{n:[0,1,0],down:[0,0,1],right:[1,0,0]},R:{n:[1,0,0],down:[0,-1,0],right:[0,0,-1]},F:{n:[0,0,1],down:[0,-1,0],right:[1,0,0]},D:{n:[0,-1,0],down:[0,0,-1],right:[1,0,0]},L:{n:[-1,0,0],down:[0,-1,0],right:[0,0,1]},B:{n:[0,0,-1],down:[0,-1,0],right:[-1,0,0]}},X=["W","Y","G","B","R","O"],W={W:{ja:"White",hex:"#f8fafc",text:"#0f172a"},Y:{ja:"Yellow",hex:"#facc15",text:"#0f172a"},G:{ja:"Green",hex:"#22c55e",text:"#052e16"},B:{ja:"Blue",hex:"#3b82f6",text:"#eff6ff"},R:{ja:"Red",hex:"#ef4444",text:"#fef2f2"},O:{ja:"Orange",hex:"#fb923c",text:"#431407"},"?":{ja:"Unknown",hex:"#1e293b",text:"#64748b"}},ce={western:{U:"W",D:"Y",F:"G",B:"B",R:"R",L:"O"},japanese:{U:"W",D:"B",F:"G",B:"Y",R:"R",L:"O"}},qe={W:[238,241,245],Y:[228,234,26],G:[22,174,62],B:[26,88,214],R:[198,28,28],O:[246,108,18]},wt={W:.84,Y:.76,O:.28,G:.25,R:.14,B:.1},Ye={step1:{fT:"U",fL:"F",fR:"R"},step2:{fT:"D",fL:"L",fR:"B"}},Q=[];for(let e of G)for(let t of G){if(e===t)continue;let n=y.cross(j[e].n,j[t].n);if(!(y.len(n)<.5))for(let s of G)y.eq(n,j[s].n)&&Q.push({fT:s,fL:e,fR:t})}function Lt(e){return[{fT:e.fT,fL:e.fL,fR:e.fR},{fT:e.fL,fL:e.fR,fR:e.fT},{fT:e.fR,fL:e.fT,fR:e.fL}]}function xt(e){let t=new Set([e.fT,e.fL,e.fR]);return Q.filter(n=>!t.has(n.fT)&&!t.has(n.fL)&&!t.has(n.fR))}function Et(e,t){let n=0;return(t.fT===e.fT||t.fT===e.fL||t.fT===e.fR)&&n++,(t.fL===e.fT||t.fL===e.fL||t.fL===e.fR)&&n++,(t.fR===e.fT||t.fR===e.fL||t.fR===e.fR)&&n++,n}function V(e){let t=Math.max(0,Math.min(1,e/255));return t<=.04045?t/12.92:Math.pow((t+.055)/1.055,2.4)}function Ee(e){let t=Math.max(0,Math.min(1,e)),n=t<=.0031308?t*12.92:1.055*Math.pow(t,1/2.4)-.055;return Math.round(Math.max(0,Math.min(255,n*255)))}function Be(e){let t=V(e[0]),n=V(e[1]),s=V(e[2]),i=(t*.4124564+n*.3575761+s*.1804375)/.95047,a=(t*.2126729+n*.7151522+s*.072175)/1,d=(t*.0193339+n*.119192+s*.9503041)/1.08883,r=g=>g>.008856?Math.cbrt(g):7.787*g+16/116,l=r(i),c=r(a),L=r(d);return[116*c-16,500*(l-c),200*(c-L)]}var Z={};for(let e of X)Z[e]=Be(qe[e]);function $(e,t,n=.42){let s=(e[0]-t[0])*n,i=e[1]-t[1],a=e[2]-t[2];return Math.hypot(s,i,a)}function z(e,t,n=[0,0]){let s=e[0],i=e[1]-n[0],a=e[2]-n[1],d=Math.hypot(i,a);if(t==="W"){let m=s<60?.78:.45,f=(Z.W[0]-s)*m,b=d*1.48;return Math.hypot(f,b)}let[r,l,c]=Z[t],L=Math.hypot(l,c),g=$([s,i,a],[r,l,c],.36),h=d>9?Math.min(1.75,Math.max(1,L*.72/d)):1,C=$([s,i*h,a*h],[r,l,c],.32),u=.45*g+.55*C;return t==="Y"&&a>40&&s>65&&(u*=.82),u}function Ie(e,t=[0,0]){let n=e[0],s=e[1]-t[0],i=e[2]-t[1],a=Math.hypot(s,i);if(n>62&&a<16)return{color:"W",dist:a};let d="W",r=1/0;for(let l of X){let c=z(e,l,t);c<r&&(r=c,d=l)}return{color:d,dist:r}}var De=[["U","R","F"],["U","F","L"],["U","L","B"],["U","B","R"],["D","F","R"],["D","L","F"],["D","B","L"],["D","R","B"]],Te=[["U","R"],["U","F"],["U","L"],["U","B"],["D","R"],["D","F"],["D","L"],["D","B"],["F","R"],["F","L"],["B","L"],["B","R"]];function we(e,t){let n=j[e],s=y.sub(t,n.n),i=Math.max(-1,Math.min(1,Math.round(y.dot(s,n.down)*1.5))),a=Math.max(-1,Math.min(1,Math.round(y.dot(s,n.right)*1.5)));return H[e]+(i+1)*3+(a+1)}var ve=De.map(e=>e.map(t=>{let n=y.add(j[e[0]].n,y.add(j[e[1]].n,j[e[2]].n));return we(t,n)})),Se=Te.map(e=>e.map(t=>{let n=y.add(j[e[0]].n,j[e[1]].n);return we(t,n)}));function Xe(e,t,n,s=2/3){return e==="T"?[n*s,1,t*s]:e==="L"?[n*s,-t*s,1]:[1,-t*s,-n*s]}function Me(e,t,n,s){let i=Xe(t,n,s,.6666666666666666),a=t==="T"?e.fT:t==="L"?e.fL:e.fR,d=j[e.fT].n,r=j[e.fL].n,l=j[e.fR].n,c=y.add(y.scale(l,i[0]),y.add(y.scale(d,i[1]),y.scale(r,i[2])));return we(a,c)}var o={mode:"camera",cameraActive:!1,cameraStream:null,schemeName:"western",autoCapture:!0,useCubieSolver:!0,guideScale:.9,cameraElevDeg:26,cameraDist:4.4,photo:{img:null,zoom:1.15,offsetX:0,offsetY:0},step:1,step1Capture:null,step2Capture:null,step2Armed:!1,rawFrameHistory:[],stabilityScore:0,lastDeltaE:0,cooldownUntil:0,duplicateCenterWarning:!1,gateMessage:"",lastGateDiagnostics:null,liveLogoDetected:!1,selectedBrushColor:"W",detectedColors:new Array(54).fill("?"),manualEdits:{},stage1Colors:null,stage2Colors:null,repairedSlots:[],slotNormLabs:null,calibratedAnchorsLab:null,wbShift:[0,0],lastDebugPayload:null,twinRot:{yaw:-.68,pitch:.46},sim:{trueColors:new Array(54).fill("W"),poseStep:1,twistIdx:0,lighting:"d65",whiteLogo:!0,userYaw:0,userPitch:0}},Y=null;async function Ge(e){try{if(navigator.clipboard&&navigator.clipboard.writeText)return await navigator.clipboard.writeText(e),!0}catch{}try{let t=document.createElement("textarea");t.value=e,t.style.position="fixed",t.style.left="-9999px",t.style.top="0",document.body.appendChild(t),t.focus(),t.select();let n=document.execCommand("copy");return t.remove(),n}catch{return!1}}function U(e,t="info"){let n=document.getElementById("toastContainer"),s=document.createElement("div"),i=t==="error"?"bg-rose-950/95 border-rose-500/60 text-rose-100":t==="success"?"bg-emerald-950/95 border-emerald-500/60 text-emerald-100":"bg-slate-900/95 border-sky-500/50 text-slate-100";s.className=`px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${i}`,s.textContent=e,n.appendChild(s),setTimeout(()=>{s.style.opacity="0",s.style.transform="translateY(6px)",setTimeout(()=>s.remove(),260)},2800)}function Ke(e,t=0,n=0){let s=o.cameraElevDeg*Math.PI/180+n,i=Math.PI/4+t,a=o.cameraDist,d=[a*Math.cos(s)*Math.cos(i),a*Math.sin(s),a*Math.cos(s)*Math.sin(i)],r=y.norm(y.scale(d,-1)),l=[0,1,0],c=y.norm(y.cross(r,l)),L=y.cross(c,r),g=e*.255*o.guideScale*(a/1.45);return function(C){let u=y.sub(C,d),m=Math.max(.25,y.dot(u,r)),f=y.dot(u,c),b=y.dot(u,L);return{x:e*.5+f/m*g,y:e*.51-b/m*g,depth:m}}}function vt(e){let t=Ke(e),n=[],s=.615;for(let i of["T","L","R"]){let a,d;i==="T"?(a=[1,0,0],d=[0,0,1]):i==="L"?(a=[1,0,0],d=[0,-1,0]):(a=[0,0,-1],d=[0,-1,0]);for(let r=-1;r<=1;r++)for(let l=-1;l<=1;l++){let c=r===0&&l===0,L=Xe(i,r,l,c?0:s),g=t(L),h=[];if(c)for(let C=-2;C<=2;C++)for(let u=-2;u<=2;u++){if(u*u+C*C>5)continue;let m=y.add(L,y.add(y.scale(a,u*.082),y.scale(d,C*.082)));h.push(t(m))}else for(let C=-1;C<=1;C++)for(let u=-1;u<=1;u++){let m=y.add(L,y.add(y.scale(a,u*.11),y.scale(d,C*.11)));h.push(t(m))}n.push({gFace:i,i:r,j:l,isCenter:c,center2D:g,samplePts2D:h})}}return{project:t,patches:n}}function St(e,t,n){let s=e.data,i=[];for(let a of n){let d=[];for(let g of a.samplePts2D){let h=Math.max(0,Math.min(t-1,Math.round(g.x))),u=(Math.max(0,Math.min(t-1,Math.round(g.y)))*t+h)*4,m=s[u],f=s[u+1],b=s[u+2],x=.2126*m+.7152*f+.0722*b,T=Math.max(m,f,b)-Math.min(m,f,b);d.push({r:m,g:f,b,lum:x,rgbSpan:T})}let r,l=!1;if(a.isCenter){let g=d.filter(C=>C.lum>132&&C.rgbSpan<45),h=d.filter(C=>C.rgbSpan>=50||C.lum<110);if(g.length>=Math.ceil(d.length*.28)&&h.length>=Math.ceil(d.length*.14)){l=h.length>=3;let C=0,u=0,m=0;for(let b of g)C+=b.r,u+=b.g,m+=b.b;let f=g.length;r=[C/f,u/f,m/f]}else{d.sort((T,R)=>T.lum-R.lum);let C=Math.floor(d.length*.24),u=Math.ceil(d.length*.88),m=0,f=0,b=0,x=0;for(let T=C;T<u;T++)m+=d[T].r,f+=d[T].g,b+=d[T].b,x++;r=[m/x,f/x,b/x]}}else{d.sort((m,f)=>m.lum-f.lum);let g=0,h=0,C=0,u=0;for(let m=2;m<d.length-2;m++)g+=d[m].r,h+=d[m].g,C+=d[m].b,u++;r=[g/u,h/u,C/u]}let c=[Math.round(r[0]),Math.round(r[1]),Math.round(r[2])],L=Be(c);i.push({gFace:a.gFace,i:a.i,j:a.j,isCenter:a.isCenter,logoDetected:l,rawRgb:c,rawLab:L})}return i}function ne(e){let t=e.filter(i=>i.rawLab[0]>60&&Math.hypot(i.rawLab[1],i.rawLab[2])<24).sort((i,a)=>Math.hypot(i.rawLab[1],i.rawLab[2])-Math.hypot(a.rawLab[1],a.rawLab[2])),n=0,s=0;if(t.length>=2){let i=Math.min(6,t.length);for(let a=0;a<i;a++)n+=t[a].rawLab[1],s+=t[a].rawLab[2];n/=i,s/=i}return[n,s]}function Ve(e){let t=ne(e);return e.map(n=>Ie(n.rawLab,t).color)}function Fe(e,t=[0,0]){let n=ce[o.schemeName],s=e.find(l=>l.gFace==="T"&&l.isCenter),i=e.find(l=>l.gFace==="L"&&l.isCenter),a=e.find(l=>l.gFace==="R"&&l.isCenter),d=Q[0],r=1/0;for(let l of Q){let c=z(s.rawLab,n[l.fT],t)+z(i.rawLab,n[l.fL],t)+z(a.rawLab,n[l.fR],t);c<r&&(r=c,d=l)}return d}function Ze(e){let t=ce[o.schemeName],n=e.find(x=>x.gFace==="T"&&x.isCenter),s=e.find(x=>x.gFace==="L"&&x.isCenter),i=e.find(x=>x.gFace==="R"&&x.isCenter),a=$(n.rawLab,s.rawLab,.52),d=$(n.rawLab,i.rawLab,.52),r=$(s.rawLab,i.rawLab,.52),l=Math.min(a,d,r),c=l>14,L=0,g=0,h=0;for(let x of e)L+=x.rawLab[0],g+=x.rawLab[1],h+=x.rawLab[2];L/=27,g/=27,h/=27;let C=[L,g,h],u=0;for(let x of e)u+=$(x.rawLab,C,.48);u/=27;let m=u>13.5,f=ne(e),b=Fe(e,f);if(o.step===2&&o.step1Capture){let x=o.step1Capture.raw27,T=x.find(k=>k.gFace==="T"&&k.isCenter),R=x.find(k=>k.gFace==="L"&&k.isCenter),A=x.find(k=>k.gFace==="R"&&k.isCenter),p=[T,R,A],E=[n,s,i],w=0;for(let k=0;k<27;k++)w+=$(e[k].rawLab,x[k].rawLab,.45);w/=27;let I=E.map(k=>{let N=1/0;for(let K of p){let oe=$(k.rawLab,K.rawLab,.55);oe<N&&(N=oe)}return N}),v=Math.min(...I),M=(I[0]+I[1]+I[2])/3,S=ne([...x,...e]),B=Q.map(k=>z(T.rawLab,t[k.fT],S)+z(R.rawLab,t[k.fL],S)+z(A.rawLab,t[k.fR],S)),F=Q.map(k=>z(n.rawLab,t[k.fT],S)+z(s.rawLab,t[k.fL],S)+z(i.rawLab,t[k.fR],S)),D=1/0,P=b,_=1/0;for(let k=0;k<24;k++){let N=Q[k],K=B[k];for(let oe=0;oe<24;oe++){let le=Q[oe],nt=Et(N,le),fe=K+F[oe];if(nt===0){let q={};q[t[N.fT]]=T.rawLab,q[t[N.fL]]=R.rawLab,q[t[N.fR]]=A.rawLab,q[t[le.fT]]=n.rawLab,q[t[le.fL]]=s.rawLab,q[t[le.fR]]=i.rawLab;let st=Math.hypot(q.W[1]-S[0],q.W[2]-S[1]),rt=Math.hypot(q.Y[1]-S[0],q.Y[2]-S[1]),Pe=st>rt+8?45:0;fe+Pe<D&&(D=fe+Pe,P=le)}else fe<_&&(_=fe)}}let ee=D<=_+8;return!o.step2Armed&&(w>15||M>20||ee&&v>18)&&(o.step2Armed=!0),o.lastGateDiagnostics={step:2,step2Armed:o.step2Armed,minCenterMutualDist:Number(l.toFixed(1)),patchSpread:Number(u.toFixed(1)),meanDiff27:Number(w.toFixed(1)),smallestDirectCenterDist:Number(v.toFixed(1)),avgDirectCenterDist:Number(M.toFixed(1)),bestDisjointCost:Number(D.toFixed(1)),bestOverlapCost:Number(_.toFixed(1)),estStep2Orient:P},o.step2Armed?v<13||!ee?{ready:!1,isDuplicate:!0,estOri:b,reason:"A face from the first view is visible. Show the opposite corner."}:!c||!m?{ready:!1,isDuplicate:!1,estOri:P,reason:"Fit the other three faces inside the guide."}:{ready:!0,isDuplicate:!1,estOri:P,reason:"Other three faces detected. Hold still."}:{ready:!1,isDuplicate:!0,estOri:b,reason:"Turn the whole cube over."}}return o.lastGateDiagnostics={step:o.step,minCenterMutualDist:Number(l.toFixed(1)),patchSpread:Number(u.toFixed(1)),estOrient:b},!c||!m?{ready:!1,isDuplicate:!1,estOri:b,reason:"Fit all three faces inside the guide."}:{ready:!0,isDuplicate:!1,estOri:b,reason:"Three faces detected. Hold still."}}function Rt(e,t){let n=[],s=.01;for(let c of e){let L=V(c.rawRgb[0]),g=V(c.rawRgb[1]),h=V(c.rawRgb[2]);s=Math.max(s,L,g,h);let C=Math.max(.015,.2126*L+.7152*g+.0722*h),u=Ie(c.rawLab,t).color,m=wt[u]||.25;n.push(C/m)}n.sort((c,L)=>c-L);let i=n[Math.min(n.length-1,Math.floor(n.length*.72))],a=.86/Math.max(.22,i),d=.98/s,r=Math.max(.85,Math.min(1.65,a,Math.max(1,d)));return{normPatches:e.map(c=>{let L=Ee(V(c.rawRgb[0])*r),g=Ee(V(c.rawRgb[1])*r),h=Ee(V(c.rawRgb[2])*r);return{...c,normRgb:[L,g,h],normLab:Be([L,g,h])}}),gain:r}}function _e(e,t){let a=Array.from({length:56},()=>[]);function d(c,L,g,h){a[c].push({to:L,rev:a[L].length,cap:g,cost:h}),a[L].push({to:c,rev:a[c].length-1,cap:0,cost:-h})}for(let c=0;c<48;c++){d(0,1+c,1,0);let L=e[c];for(let g=0;g<6;g++)d(1+c,49+g,1,t[L][g])}for(let c=0;c<6;c++)d(49+c,55,8,0);let r=0;for(;r<48;){let c=new Float64Array(56).fill(1/0),L=new Uint8Array(56),g=new Int32Array(56).fill(-1),h=new Int32Array(56).fill(-1);c[0]=0;let C=[0];L[0]=1;for(let m=0;m<C.length;m++){let f=C[m];L[f]=0;for(let b=0;b<a[f].length;b++){let x=a[f][b];x.cap>0&&c[f]+x.cost<c[x.to]-1e-9&&(c[x.to]=c[f]+x.cost,g[x.to]=f,h[x.to]=b,L[x.to]||(C.push(x.to),L[x.to]=1))}}if(c[55]===1/0)break;let u=55;for(;u!==0;){let m=g[u],f=h[u],b=a[m][f];b.cap-=1,a[u][b.rev].cap+=1,u=m}r+=1}let l={};for(let c=0;c<48;c++){let L=e[c],g=0;for(let h of a[1+c])if(h.to>=49&&h.to<=54&&h.cap===0){g=h.to-49;break}l[L]=X[g]}return l}function ye(e){let t=0,n=e;for(;n;)n&=n-1,t++;return t}function Bt(e,t){let n={W:0,Y:1,G:2,B:3,R:4,O:5},s=De.map(E=>E.map(w=>t[w])),i=Array.from({length:8},(E,w)=>Array.from({length:8},(I,v)=>{let[M,S,B]=ve[w],[F,D,P]=s[v].map(_=>n[_]);return[e[M][F]+e[S][D]+e[B][P],e[S][F]+e[B][D]+e[M][P],e[B][F]+e[M][D]+e[S][P]]})),a=256*6,d=new Float64Array(a).fill(1/0),r=new Int32Array(8*a).fill(-1),l=new Int32Array(8*a).fill(-1);d[0]=0;for(let E=0;E<8;E++){let w=new Float64Array(a).fill(1/0),I=E*a;for(let v=0;v<256;v++)if(ye(v)===E)for(let M=0;M<3;M++)for(let S=0;S<2;S++){let B=v*6+M*2+S,F=d[B];if(F!==1/0)for(let D=0;D<8;D++){if(v&1<<D)continue;let P=v|1<<D,_=ye(v>>>D+1)&1,ee=S^_;for(let O=0;O<3;O++){let k=(M+O)%3,N=P*6+k*2+ee,K=F+i[E][D][O];K<w[N]&&(w[N]=K,r[I+N]=B,l[I+N]=D*3+O)}}}d=w}let c=Te.map(E=>E.map(w=>t[w])),L=Array.from({length:12},(E,w)=>Array.from({length:12},(I,v)=>{let[M,S]=Se[w],[B,F]=c[v].map(D=>n[D]);return[e[M][B]+e[S][F],e[S][B]+e[M][F]]})),g=4096*4,h=new Float64Array(g).fill(1/0),C=new Int32Array(12*g).fill(-1),u=new Int32Array(12*g).fill(-1);h[0]=0;for(let E=0;E<12;E++){let w=new Float64Array(g).fill(1/0),I=E*g;for(let v=0;v<4096;v++)if(ye(v)===E)for(let M=0;M<2;M++)for(let S=0;S<2;S++){let B=v*4+M*2+S,F=h[B];if(F!==1/0)for(let D=0;D<12;D++){if(v&1<<D)continue;let P=v|1<<D,_=ye(v>>>D+1)&1,ee=S^_;for(let O=0;O<2;O++){let k=M^O,N=P*4+k*2+ee,K=F+L[E][D][O];K<w[N]&&(w[N]=K,C[I+N]=B,u[I+N]=D*2+O)}}}h=w}let m=255,f=4095,b=d[m*6+0+0]+h[f*4+0+0],x=d[m*6+0+1]+h[f*4+0+1],T=b<=x?0:1,R=new Array(54).fill("?");for(let E of G)R[H[E]+4]=t[E];let A=m*6+0+T;for(let E=7;E>=0;E--){let w=l[E*a+A],I=Math.floor(w/3),v=w%3,[M,S,B]=ve[E],[F,D,P]=s[I];v===0?(R[M]=F,R[S]=D,R[B]=P):v===1?(R[S]=F,R[B]=D,R[M]=P):(R[B]=F,R[M]=D,R[S]=P),A=r[E*a+A]}let p=f*4+0+T;for(let E=11;E>=0;E--){let w=u[E*g+p],I=Math.floor(w/2),v=w%2,[M,S]=Se[E],[B,F]=c[I];v===0?(R[M]=B,R[S]=F):(R[S]=B,R[M]=F),p=C[E*g+p]}return R}function Qe(){if(!o.step1Capture||!o.step2Capture)return;let e=ce[o.schemeName],t=o.step1Capture.raw27,n=o.step2Capture.raw27,s={T:t.find(p=>p.gFace==="T"&&p.isCenter),L:t.find(p=>p.gFace==="L"&&p.isCenter),R:t.find(p=>p.gFace==="R"&&p.isCenter)},i={T:n.find(p=>p.gFace==="T"&&p.isCenter),L:n.find(p=>p.gFace==="L"&&p.isCenter),R:n.find(p=>p.gFace==="R"&&p.isCenter)},[a,d]=ne([...t,...n]);o.wbShift=[a,d];let r=(p,E)=>{let w={};w[e[p.fT]]=s.T.rawLab,w[e[p.fL]]=s.L.rawLab,w[e[p.fR]]=s.R.rawLab,w[e[E.fT]]=i.T.rawLab,w[e[E.fL]]=i.L.rawLab,w[e[E.fR]]=i.R.rawLab;let I=0;for(let S of X)I+=z(w[S],S,o.wbShift);let v=Math.hypot(w.W[1]-a,w.W[2]-d),M=Math.hypot(w.Y[1]-a,w.Y[2]-d);return v>M&&(I+=60),w.G[1]-a>8&&(I+=45),w.B[2]-d>8&&(I+=45),I},l=null,c=1/0;for(let p of Q)for(let E of xt(p)){let w=r(p,E);w<c&&(c=w,l={o1:p,o2:E})}let{o1:L,o2:g}=l,h=[],C=new Array(54);for(let[p,E,w]of[["1",t,L],["2",n,g]])for(let I of["T","L","R"]){let v=E.filter(B=>B.gFace===I),{normPatches:M,gain:S}=Rt(v,o.wbShift);h.push(`${p}_${I}:\xD7${S.toFixed(2)}`);for(let B of M){let F=Me(w,B.gFace,B.i,B.j);C[F]=B}}o.slotNormLabs=C.map(p=>p.normLab);let u={};for(let p of G){let E=e[p],w=C[H[p]+4].normLab,I=Math.hypot(w[1]-a,w[2]-d),v=[Z[E][0],Z[E][1]+a,Z[E][2]+d];if(E==="W")u[E]=I<24&&w[0]>58?w.slice():v;else if(I>24&&$([w[0],w[1]-a,w[2]-d],Z[E],.3)<42)u[E]=w.slice();else{let S=C.filter(B=>{let F=[B.normLab[0],B.normLab[1]-a,B.normLab[2]-d];return Math.hypot(F[1],F[2])>28&&$(F,Z[E],.32)<34}).map(B=>B.normLab);if(S.length>=2){let B=0,F=0,D=0;for(let P of S)B+=P[0],F+=P[1],D+=P[2];u[E]=[B/S.length,F/S.length,D/S.length]}else u[E]=[w[0]*.35+v[0]*.65,w[1]*.3+v[1]*.7,w[2]*.3+v[2]*.7]}}let m=new Set(G.map(p=>H[p]+4)),f=[];for(let p=0;p<54;p++)m.has(p)||f.push(p);let b=Array.from({length:54},()=>new Float64Array(6)),x={};for(let p=0;p<2;p++){for(let E=0;E<54;E++){let w=C[E].normLab;for(let I=0;I<6;I++){let v=X[I];b[E][I]=$(w,u[v],v==="W"||v==="Y"?.5:.38)}}x=_e(f,b);for(let E=0;E<6;E++){let w=X[E],I=f.filter(v=>x[v]===w).sort((v,M)=>b[v][E]-b[M][E]).slice(0,6);if(I.length>=3){let v=u[w][0]*1.5,M=u[w][1]*1.5,S=u[w][2]*1.5,B=1.5;for(let F of I){let D=C[F].normLab;v+=D[0],M+=D[1],S+=D[2],B+=1}u[w]=[v/B,M/B,S/B]}}}for(let p=0;p<54;p++){let E=C[p].normLab;for(let w=0;w<6;w++){let I=X[w];b[p][w]=$(E,u[I],I==="W"||I==="Y"?.5:.38)}}x=_e(f,b),o.calibratedAnchorsLab=u,o.manualEdits={};let T=new Array(54);for(let p of G)T[H[p]+4]=e[p];for(let p of f)T[p]=x[p];let R=Bt(b,e),A=[];for(let p=0;p<54;p++)T[p]!==R[p]&&A.push({slot:p,from:T[p],to:R[p]});o.stage1Colors=T,o.stage2Colors=R,o.repairedSlots=A,o.detectedColors=(o.useCubieSolver?R:T).slice(),o.lastDebugPayload={timestamp:new Date().toISOString(),mode:o.mode,scheme:o.schemeName,autoCapture:o.autoCapture,guideParams:{scale:o.guideScale,elevDeg:o.cameraElevDeg,cameraDist:o.cameraDist},gateDiagnosticsAtCapture:o.lastGateDiagnostics,resolvedOrient:{step1:L,step2:g},wbShift:[Number(a.toFixed(2)),Number(d.toFixed(2))],gainsLog:h,step1CentersRgb:["T","L","R"].map(p=>({g:p,rgb:s[p].rawRgb,logo:s[p].logoDetected})),step2CentersRgb:["T","L","R"].map(p=>({g:p,rgb:i[p].rawRgb,logo:i[p].logoDetected})),step1Raw27Rgb:t.map(p=>p.rawRgb),step2Raw27Rgb:n.map(p=>p.rawRgb),stage1Colors:T.join(""),stage2Colors:R.join(""),repairedCount:A.length,repairedSlots:A}}function Je(){if(!Y){U("Waiting for a frame.","error");return}let e=Ze(Y);if(!e.ready)return U(e.reason,"error");let t=Y.map(n=>({...n,rawRgb:n.rawRgb.slice(),rawLab:n.rawLab.slice()}));if(o.step===1||o.step===3){o.step1Capture={raw27:t},o.step2Capture=null,o.step2Armed=!1,o.manualEdits={},o.stage1Colors=null,o.stage2Colors=null,o.repairedSlots=[],o.slotNormLabs=null,o.calibratedAnchorsLab=null,o.detectedColors=new Array(54).fill("?");let n=ne(t),s=Ve(t),i=Fe(t,n);t.forEach((a,d)=>{let r=Me(i,a.gFace,a.i,a.j);o.detectedColors[r]=s[d]}),o.step=2,o.stabilityScore=0,o.rawFrameHistory=[],o.cooldownUntil=performance.now()+850,de(),te(),J(),U("First view saved. Show the opposite corner.","info")}else o.step===2&&(o.step2Capture={raw27:t},Qe(),o.step=3,o.stabilityScore=0,o.rawFrameHistory=[],o.cooldownUntil=performance.now()+1e3,de(),te(),J(),document.getElementById("handoff").scrollIntoView({block:"start",behavior:"smooth"}),U(o.repairedSlots.length>0?`Six faces captured. Corrected ${o.repairedSlots.length} squares.`:"Six faces captured. Check the colors below.","success"))}function It(){if(!o.step1Capture)return;o.step2Capture=null,o.step=2,o.step2Armed=!0,o.manualEdits={},o.stage1Colors=null,o.stage2Colors=null,o.repairedSlots=[],o.stabilityScore=0,o.rawFrameHistory=[],o.cooldownUntil=performance.now()+700,o.detectedColors=new Array(54).fill("?");let e=ne(o.step1Capture.raw27),t=Ve(o.step1Capture.raw27),n=Fe(o.step1Capture.raw27,e);o.step1Capture.raw27.forEach((s,i)=>{let a=Me(n,s.gFace,s.i,s.j);o.detectedColors[a]=t[i]}),de(),te(),J(),U("First view saved. Ready for the second.","info")}function ze(){o.step=1,o.step1Capture=null,o.step2Capture=null,o.step2Armed=!1,o.stabilityScore=0,o.rawFrameHistory=[],o.detectedColors=new Array(54).fill("?"),o.manualEdits={},o.stage1Colors=null,o.stage2Colors=null,o.repairedSlots=[],o.slotNormLabs=null,o.calibratedAnchorsLab=null,o.lastDebugPayload=null,o.cooldownUntil=performance.now()+500,de(),te(),J()}function ke(){let e=ce[o.schemeName],t=new Array(54);for(let n of G)for(let s=0;s<9;s++)t[H[n]+s]=e[n];o.sim.trueColors=t}function Dt(e,t){let n=e.slice(),s=H[t],i=[6,3,0,7,4,1,8,5,2];for(let d=0;d<9;d++)n[s+d]=e[s+i[d]];let a=j[t];for(let d of G){if(d===t)continue;let r=j[d];if(!(Math.abs(y.dot(r.n,a.n))>.5))for(let l=-1;l<=1;l++)for(let c=-1;c<=1;c++){let L=y.add(r.n,y.add(y.scale(r.down,l*2/3),y.scale(r.right,c*2/3)));if(y.dot(L,a.n)<.5)continue;let g=y.cross(r.n,a.n),h=y.add(y.cross(L,a.n),y.scale(a.n,y.dot(L,a.n))),C=d;for(let f of G)if(y.eq(j[f].n,g)){C=f;break}let u=H[d]+(l+1)*3+(c+1),m=we(C,h);n[m]=e[u]}}return n}function Re(){ke();let e=o.sim.trueColors;for(let t=0;t<22;t++){let n=G[Math.floor(Math.random()*6)],s=1+Math.floor(Math.random()*3);for(let i=0;i<s;i++)e=Dt(e,n)}o.sim.trueColors=e}function Tt(e,t){e.fillStyle="#090f1d",e.fillRect(0,0,t,t);let n=o.sim.poseStep===1?Ye.step1:Ye.step2,s=Lt(n)[o.sim.twistIdx%3],i=j[s.fT].n,a=j[s.fL].n,d=j[s.fR].n,r=C=>[y.dot(C,d),y.dot(C,i),y.dot(C,a)],l=Ke(t,o.sim.userYaw,o.sim.userPitch),c=o.sim.lighting,L=[1,1,1];c==="warm"&&(L=[1.14,.91,.68]),c==="glare"&&(L=[1.12,.9,.7]);let g={T:1.02,L:c==="shadow"?.68:c==="glare"?.72:.88,R:c==="shadow"?.44:c==="glare"?.5:.76},h=[];for(let C of G){let u=j[C],m=r(u.n),f=null;if(m[1]>.8?f="T":m[2]>.8?f="L":m[0]>.8&&(f="R"),!!f)for(let b=-1;b<=1;b++)for(let x=-1;x<=1;x++){let T=H[C]+(b+1)*3+(x+1),R=o.sim.trueColors[T],A=qe[R],p=y.add(u.n,y.add(y.scale(u.down,b*2/3),y.scale(u.right,x*2/3))),E=1/3,w=.295,I=O=>[y.add(p,y.add(y.scale(u.down,-O),y.scale(u.right,-O))),y.add(p,y.add(y.scale(u.down,-O),y.scale(u.right,O))),y.add(p,y.add(y.scale(u.down,O),y.scale(u.right,O))),y.add(p,y.add(y.scale(u.down,O),y.scale(u.right,-O)))].map(N=>l(r(N))),v=I(E),M=I(w),S=l(r(p)),B=g[f]||.8,F=A[0]*L[0]*B,D=A[1]*L[1]*B,P=A[2]*L[2]*B;c==="glare"&&!(b===0&&x===0)&&(f==="T"&&b===0&&x===1||f==="L"&&b===-1&&x===0)&&(F=F*.45+155,D=D*.45+145,P=P*.45+120);let _=`rgb(${Math.min(255,Math.round(F))}, ${Math.min(255,Math.round(D))}, ${Math.min(255,Math.round(P))})`,ee=o.sim.whiteLogo&&b===0&&x===0&&R==="W";h.push({depth:S.depth,tile2D:v,sticker2D:M,center2D:S,fillRgb:_,isWhiteLogoCenter:ee})}}h.sort((C,u)=>u.depth-C.depth);for(let C of h)e.beginPath(),C.tile2D.forEach((u,m)=>m===0?e.moveTo(u.x,u.y):e.lineTo(u.x,u.y)),e.closePath(),e.fillStyle="#0f172a",e.fill(),e.beginPath(),C.sticker2D.forEach((u,m)=>m===0?e.moveTo(u.x,u.y):e.lineTo(u.x,u.y)),e.closePath(),e.fillStyle=C.fillRgb,e.fill(),C.isWhiteLogoCenter&&C.center2D&&(e.save(),e.fillStyle="#f97316",e.font="bold 12px Inter, sans-serif",e.textAlign="center",e.textBaseline="middle",e.fillText("QiYi",C.center2D.x,C.center2D.y),e.restore())}function He(e,t,n,s,i=!1){let{project:a,patches:d}=n,r=a([1,1,1]),l=a([-1,1,-1]),c=a([-1,1,1]),L=a([1,1,-1]),g=a([-1,-1,1]),h=a([1,-1,1]),C=a([1,-1,-1]),u=[l,L,C,h,g,c];e.save(),e.beginPath(),u.forEach((m,f)=>f===0?e.moveTo(m.x,m.y):e.lineTo(m.x,m.y)),e.closePath(),e.lineWidth=2.6,e.strokeStyle=o.duplicateCenterWarning?"rgba(251, 191, 36, 0.92)":i?"rgba(52, 211, 153, 0.95)":"rgba(56, 189, 248, 0.9)",e.stroke(),e.lineWidth=1,e.strokeStyle="rgba(148, 163, 184, 0.35)";for(let m of[-1/3,1/3]){let f=a([m,1,-1]),b=a([m,1,1]);e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke(),f=a([-1,1,m]),b=a([1,1,m]),e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke(),f=a([m,-1,1]),b=a([m,1,1]),e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke(),f=a([-1,m,1]),b=a([1,m,1]),e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke(),f=a([1,-1,m]),b=a([1,1,m]),e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke(),f=a([1,m,-1]),b=a([1,m,1]),e.beginPath(),e.moveTo(f.x,f.y),e.lineTo(b.x,b.y),e.stroke()}e.lineWidth=2.5,e.strokeStyle=i?"rgba(52, 211, 153, 0.95)":"rgba(56, 189, 248, 0.95)";for(let m of[c,L,h])e.beginPath(),e.moveTo(r.x,r.y),e.lineTo(m.x,m.y),e.stroke();s&&d.forEach((m,f)=>{let b=s[f],[x,T,R]=b.rawRgb,A=m.isCenter?7.5:4.5;e.beginPath(),e.arc(m.center2D.x,m.center2D.y,A,0,Math.PI*2),e.fillStyle=`rgb(${x}, ${T}, ${R})`,e.fill(),e.lineWidth=m.isCenter?2:1.2,e.strokeStyle=m.isCenter?i?"#34d399":"#38bdf8":"#0f172a",e.stroke(),m.isCenter&&b.logoDetected&&(e.font="bold 10px Inter, sans-serif",e.fillStyle="#fde047",e.textAlign="center",e.fillText("Logo filtered",m.center2D.x,m.center2D.y-12))}),e.beginPath(),e.arc(r.x,r.y,4.5,0,Math.PI*2),e.fillStyle=i?"#34d399":"#38bdf8",e.fill(),e.restore()}function et(){let e=document.getElementById("manualPalette");e.innerHTML="";for(let t of X){let n=document.createElement("button");n.type="button",n.dataset.col=t,n.title=`Paint ${W[t].ja} (${t})`,n.className=`w-6 h-6 rounded-lg text-[10px] font-bold transition flex items-center justify-center ${o.selectedBrushColor===t?"ring-2 ring-sky-400 scale-105":"opacity-75 hover:opacity-100"}`,n.style.backgroundColor=W[t].hex,n.style.color=W[t].text,n.textContent=W[t].ja,n.addEventListener("click",()=>{o.selectedBrushColor=t,et()}),e.appendChild(n)}}function te(){let e=document.getElementById("netContainer"),t=new Set(o.useCubieSolver?o.repairedSlots.map(i=>i.slot):[]),n=[[null,"U",null,null],["L","F","R","B"],[null,"D",null,null]],s=document.createElement("div");s.className="grid grid-cols-4 gap-2 select-none";for(let i of n)for(let a of i){let d=document.createElement("div");if(!a){d.className="w-[74px] h-[74px]",s.appendChild(d);continue}d.className="w-[74px] h-[74px] grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-950 border border-slate-800";let r=H[a];for(let l=0;l<9;l++){let c=r+l,L=o.detectedColors[c]||"?",g=W[L]||W["?"],h=l===4,u=!(o.manualEdits[c]!==void 0)&&t.has(c),m=u?"ring-2 ring-sky-400":"",f=document.createElement("button");if(f.type="button",f.className=`rounded-[4px] flex items-center justify-center text-[9px] leading-none font-bold transition relative ${m}`,f.style.backgroundColor=g.hex,f.style.color=g.text,h)f.textContent=a,f.title=`${a} center`;else if(u){f.textContent="\u2726";let b=o.repairedSlots.find(x=>x.slot===c);f.title=b?`Corrected: ${b.from} \u2192 ${b.to}`:"Corrected"}else L==="?"&&(f.textContent="\xB7");h||f.addEventListener("click",()=>{o.manualEdits[c]=o.selectedBrushColor,o.detectedColors[c]=o.selectedBrushColor,o.lastDebugPayload&&(o.lastDebugPayload.editedColors=o.detectedColors.join("")),te(),J()}),d.appendChild(f)}s.appendChild(d)}e.innerHTML="",e.appendChild(s)}function Mt(e){if(e.includes("?")){let r=e.filter(l=>l!=="?").length;return{scanned:r,ok:!1,msg:`Scanning (${r}/54)`}}let t={W:0,Y:0,G:0,B:0,R:0,O:0};for(let r of e)t[r]=(t[r]||0)+1;for(let r of X)if(t[r]!==9)return{scanned:54,ok:!1,msg:`Check counts (${W[r].ja}: ${t[r]})`};let n=ce[o.schemeName],s=new Set(De.map(r=>r.map(l=>n[l]).slice().sort().join(""))),i=new Set;for(let r of ve){let l=r.map(c=>e[c]).sort().join("");if(!s.has(l)||i.has(l))return{scanned:54,ok:!1,msg:"Invalid corner colors"};i.add(l)}let a=new Set(Te.map(r=>r.map(l=>n[l]).slice().sort().join(""))),d=new Set;for(let r of Se){let l=r.map(c=>e[c]).sort().join("");if(!a.has(l)||d.has(l))return{scanned:54,ok:!1,msg:"Invalid edge colors"};d.add(l)}return{scanned:54,ok:!0,msg:"20 pieces consistent"}}function J(){let e=o.step===3,t=document.getElementById("begin"),n=document.getElementById("scanNote");if(document.getElementById("results").hidden=!e,document.getElementById("handoff").hidden=!e,t.hidden=!0,t.removeAttribute("href"),e)try{let l=$e(o.detectedColors,o.schemeName);t.textContent="Start solving my cube",t.href="../practice/?cube="+l.key,t.hidden=!1,n.textContent="Compare the net with your cube. Hold yellow up and blue toward you."}catch{n.textContent=o.schemeName!=="western"?"Lessons require the Western color scheme.":"Correct the colors below or scan again."}let s=document.getElementById("validityBadge"),i=document.getElementById("cubieSolverSummary"),a=document.getElementById("btnToggleCubieSolver"),d=document.getElementById("simAccuracyBadge");a.textContent=`Correction: ${o.useCubieSolver?"ON":"OFF"}`,a.className=o.useCubieSolver?"px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 border border-sky-400/50 text-sky-200 transition":"px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-400 transition";let r=Mt(o.detectedColors);if(r.scanned<54?(s.className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700",s.textContent=r.msg):r.ok?(s.className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",s.textContent=`\u2713 ${r.msg}`):(s.className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40",s.textContent=`\u26A0 ${r.msg}`),o.stage2Colors&&(o.useCubieSolver?i.textContent=o.repairedSlots.length>0?`The piece and parity check corrected ${o.repairedSlots.length} squares, marked in blue.`:"All 20 pieces passed the parity check without correction.":i.textContent="Correction off. Showing nine squares of each color."),o.mode==="sim")if(d.classList.remove("hidden"),o.detectedColors.includes("?"))d.textContent="Match: --/54";else{let l=0;for(let c=0;c<54;c++)o.detectedColors[c]===o.sim.trueColors[c]&&l++;d.textContent=`Match: ${l}/54 (${Math.round(l/54*100)}%)`}else d.classList.add("hidden")}function de(){let e=document.getElementById("badgeStep1"),t=document.getElementById("badgeStep2"),n=document.getElementById("stepInstructionText"),s=document.getElementById("btnManualCapture"),i=document.getElementById("btnRetakeStep2");o.step===1?(e.className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950",t.className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700",s.textContent="Capture three faces (1/2)",i.classList.add("hidden"),n.textContent="Fit any corner to the Y inside the hexagon."):o.step===2?(e.className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",t.className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950",s.textContent="Capture other faces (2/2)",i.classList.add("hidden"),n.textContent="Turn the whole cube over. Hold the opposite corner still."):(e.className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",t.className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",s.textContent="Start another scan",i.classList.remove("hidden"),n.textContent="Six faces captured. Check the net or retake the second view.")}function Ft(){let e=document.getElementById("twinCanvas"),t=e.getContext("2d"),n=e.width,s=e.height;t.clearRect(0,0,n,s);let i=o.twinRot.yaw,a=o.twinRot.pitch,d=Math.cos(i),r=Math.sin(i),l=Math.cos(a),c=Math.sin(a),L=m=>{let f=m[0]*d-m[2]*r,b=m[0]*r+m[2]*d,x=m[1]*l-b*c,T=m[1]*c+b*l;return[f,x,T]},g=4.5,h=Math.min(n,s)*.92,C=m=>{let f=L(m),b=g-f[2];return{x:n*.5+f[0]/b*h,y:s*.52-f[1]/b*h,z:b}},u=[];for(let m of G){let f=j[m];if(!(L(f.n)[2]<-.15))for(let x=-1;x<=1;x++)for(let T=-1;T<=1;T++){let R=H[m]+(x+1)*3+(T+1),A=o.detectedColors[R]||"?",p=(W[A]||W["?"]).hex,E=y.add(f.n,y.add(y.scale(f.down,x*2/3),y.scale(f.right,T*2/3))),w=.295,I=[y.add(E,y.add(y.scale(f.down,-w),y.scale(f.right,-w))),y.add(E,y.add(y.scale(f.down,-w),y.scale(f.right,w))),y.add(E,y.add(y.scale(f.down,w),y.scale(f.right,w))),y.add(E,y.add(y.scale(f.down,w),y.scale(f.right,-w)))].map(C),v=C(E).z;u.push({pts:I,cz:v,hex:p})}}u.sort((m,f)=>f.cz-m.cz);for(let m of u)t.beginPath(),m.pts.forEach((f,b)=>b===0?t.moveTo(f.x,f.y):t.lineTo(f.x,f.y)),t.closePath(),t.fillStyle=m.hex,t.fill(),t.lineWidth=1.2,t.strokeStyle="#0f172a",t.stroke()}function kt(){let e=document.getElementById("labCanvas"),t=e.getContext("2d"),n=e.width,s=e.height;t.clearRect(0,0,n,s);let i=n*.5,a=s*.52,d=Math.min(n,s)/210;if(t.strokeStyle="#1e293b",t.lineWidth=1,t.beginPath(),t.moveTo(10,a),t.lineTo(n-10,a),t.moveTo(i,10),t.lineTo(i,s-10),t.stroke(),t.fillStyle="#64748b",t.font="9px JetBrains Mono, monospace",t.fillText("+a* Red",n-44,a-4),t.fillText("-a* Green",8,a-4),t.fillText("+b* Yellow",i+4,16),t.fillText("-b* Blue",i+4,s-8),document.getElementById("wbShiftLabel").textContent=`WB: ${o.wbShift[0].toFixed(1)}, ${o.wbShift[1].toFixed(1)}`,o.slotNormLabs)o.slotNormLabs.forEach((l,c)=>{let L=o.detectedColors[c]||"?",g=i+l[1]*d,h=a-l[2]*d;t.beginPath(),t.arc(g,h,3.2,0,Math.PI*2),t.fillStyle=(W[L]||W["?"]).hex,t.fill(),t.strokeStyle="#020617",t.lineWidth=.8,t.stroke()});else if(Y){let l=ne(Y);Y.forEach(c=>{let L=Ie(c.rawLab,l).color,g=i+c.rawLab[1]*d,h=a-c.rawLab[2]*d;t.beginPath(),t.arc(g,h,3,0,Math.PI*2),t.fillStyle=W[L].hex,t.fill()})}let r=o.calibratedAnchorsLab||Z;for(let l of X){let c=r[l],L=i+c[1]*d,g=a-c[2]*d;t.beginPath(),t.arc(L,g,5.5,0,Math.PI*2),t.strokeStyle=W[l].hex,t.lineWidth=2,t.stroke()}}async function Pt(){try{o.cameraStream&&o.cameraStream.getTracks().forEach(n=>n.stop());let e=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1080},height:{ideal:1080}},audio:!1}),t=document.getElementById("cameraVideo");t.srcObject=e,o.cameraStream=e,await t.play(),o.cameraActive=!0,o.mode="camera",document.getElementById("cameraStartOverlay").classList.add("hidden"),document.getElementById("sourceLabel").textContent="Live camera",tt(),Le()}catch{Ce(),document.getElementById("cameraStartOverlay").classList.remove("hidden"),U("Camera unavailable. Try a photo or the simulator.","error")}}function Ce(){o.cameraStream&&(o.cameraStream.getTracks().forEach(e=>e.stop()),o.cameraStream=null),o.cameraActive=!1}function ae(e){Y=null,o.mode=e,o.rawFrameHistory=[],o.stabilityScore=0,e==="camera"?(document.getElementById("photoControlPanel").classList.add("hidden"),document.getElementById("simControlPanel").classList.add("hidden"),Pt()):e==="photo"?(Ce(),document.getElementById("cameraStartOverlay").classList.add("hidden"),document.getElementById("photoControlPanel").classList.remove("hidden"),document.getElementById("simControlPanel").classList.add("hidden"),document.getElementById("sourceLabel").textContent=o.photo.img?"Photo \xB7 Align and capture":"Choose a photo"):e==="sim"&&(Ce(),document.getElementById("cameraStartOverlay").classList.add("hidden"),document.getElementById("photoControlPanel").classList.add("hidden"),document.getElementById("simControlPanel").classList.remove("hidden"),document.getElementById("sourceLabel").textContent="3D simulator"),tt(),Le(),J()}function tt(){let e=[["btnModeCamera","camera"],["btnModePhoto","photo"],["btnModeSim","sim"]];for(let[t,n]of e){let s=document.getElementById(t);s.className=o.mode===n?"px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950":"px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white"}}function Le(){let e=document.getElementById("btnToggleAuto"),t=document.getElementById("autoDot"),n=document.getElementById("autoBtnText"),s=document.getElementById("autoLockPill");o.autoCapture&&o.mode!=="photo"?(e.className="px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition",t.className="w-2 h-2 rounded-full bg-emerald-400",n.textContent="Auto: ON",s.textContent="Waiting",s.className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0"):(e.className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-400 flex items-center gap-1.5 transition",t.className="w-2 h-2 rounded-full bg-slate-500",n.textContent=o.mode==="photo"?"Manual capture":"Auto: OFF",s.textContent="Manual capture",s.className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium shrink-0")}function ot(e){let t=document.getElementById("scanCanvas"),n=t.getContext("2d",{willReadFrequently:!0}),s=t.width,i=!1;if(o.mode==="camera"){let d=document.getElementById("cameraVideo");if(o.cameraActive&&d.readyState>=2&&d.videoWidth>0){let r=d.videoWidth,l=d.videoHeight,c=Math.min(r,l),L=(r-c)*.5,g=(l-c)*.5;n.drawImage(d,L,g,c,c,0,0,s,s),i=!0}else n.fillStyle="#020617",n.fillRect(0,0,s,s)}else if(o.mode==="photo"){if(n.fillStyle="#020617",n.fillRect(0,0,s,s),o.photo.img){let d=o.photo.img,r=Math.max(s/d.width,s/d.height)*o.photo.zoom,l=d.width*r,c=d.height*r,L=(s-l)*.5+o.photo.offsetX,g=(s-c)*.5+o.photo.offsetY;n.drawImage(d,L,g,l,c),i=!0}}else o.mode==="sim"&&(Tt(n,s),i=!0);let a=vt(s);if(i){let d=n.getImageData(0,0,s,s),r=St(d,s,a.patches);Y=r,o.liveLogoDetected=r.some(x=>x.isCenter&&x.logoDetected);let l=r.map(x=>x.rawLab.slice());for(o.rawFrameHistory.push({t:e,labs:l});o.rawFrameHistory.length>2&&e-o.rawFrameHistory[0].t>400;)o.rawFrameHistory.shift();let c=o.rawFrameHistory[0],L=e-c.t,g=99;if(L>=190){let x=new Float64Array(27);for(let R=0;R<27;R++)x[R]=$(l[R],c.labs[R],.45);x.sort();let T=0;for(let R=0;R<21;R++)T+=x[R];g=T/21}o.lastDeltaE=g;let h=Ze(r);o.duplicateCenterWarning=h.isDuplicate,o.gateMessage=h.reason;let C=ce[o.schemeName],u=document.getElementById("liveOrientBadge");if(h.estOri){let x=W[C[h.estOri.fT]].ja,T=W[C[h.estOri.fL]].ja,R=W[C[h.estOri.fR]].ja;u.textContent=`Faces: ${x}\xB7${T}\xB7${R}`,u.className=h.ready?"px-2.5 py-1.5 rounded-xl bg-emerald-950/85 backdrop-blur-md border border-emerald-400/50 text-[11px] font-semibold text-emerald-300 mono":"px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[11px] font-semibold text-slate-300 mono"}let m=document.getElementById("duplicateWarnOverlay"),f=document.getElementById("duplicateWarnText");o.step===2&&h.isDuplicate?(m.classList.remove("hidden"),f.textContent=h.reason):m.classList.add("hidden"),document.getElementById("stabilityLabel").textContent=h.reason,document.getElementById("deltaELabel").textContent=g<90?`\u0394E: ${g.toFixed(1)}`:"\u0394E: --";let b=o.autoCapture&&o.mode!=="photo";o.step<=2&&e>o.cooldownUntil&&h.ready&&g<5.6?(o.stabilityScore=Math.min(100,o.stabilityScore+3.6),b&&o.stabilityScore>=100&&Je()):h.isDuplicate?o.stabilityScore=Math.max(0,o.stabilityScore-8):o.stabilityScore=Math.max(0,o.stabilityScore-3),document.getElementById("stabilityBar").style.width=`${Math.round(o.stabilityScore)}%`,He(n,s,a,r,h.ready)}else He(n,s,a,null,!1);o.step===3&&(Ft(),kt()),requestAnimationFrame(ot)}function Ot(e){if(!e)return;let t=new FileReader;t.onload=n=>{let s=new Image;s.onload=()=>{o.photo.img=s,o.photo.offsetX=0,o.photo.offsetY=0,ae("photo"),document.getElementById("sourceLabel").textContent=`Photo: ${e.name}`,U("Drag and zoom to align the photo, then capture.","success")},s.src=n.target.result},t.readAsDataURL(e)}function At(){document.getElementById("btnOverlayStartCam").addEventListener("click",()=>ae("camera")),document.getElementById("btnOverlayLoadPhoto").addEventListener("click",()=>{document.getElementById("photoFileInput").click()}),document.getElementById("btnOverlayStartSim").addEventListener("click",()=>{Re(),ae("sim")}),document.getElementById("btnModeCamera").addEventListener("click",()=>ae("camera")),document.getElementById("btnModePhoto").addEventListener("click",()=>{ae("photo"),o.photo.img||document.getElementById("photoFileInput").click()}),document.getElementById("btnModeSim").addEventListener("click",()=>ae("sim"));let e=document.getElementById("photoFileInput");e.addEventListener("change",r=>{r.target.files&&r.target.files[0]&&(Ot(r.target.files[0]),r.target.value="")}),document.getElementById("btnPickPhoto").addEventListener("click",()=>e.click()),document.getElementById("btnResetPhotoTransform").addEventListener("click",()=>{o.photo.offsetX=0,o.photo.offsetY=0,o.photo.zoom=1.15,document.getElementById("sliderPhotoZoom").value="115",document.getElementById("lblPhotoZoom").textContent="115%"}),document.getElementById("sliderPhotoZoom").addEventListener("input",r=>{let l=Number(r.target.value);o.photo.zoom=l/100,document.getElementById("lblPhotoZoom").textContent=`${l}%`}),document.getElementById("btnManualCapture").addEventListener("click",()=>Je()),document.getElementById("btnRetakeStep2").addEventListener("click",It),document.getElementById("btnResetScan").addEventListener("click",()=>{ze(),U("Scan reset (0/54)","info")}),document.getElementById("btnToggleAuto").addEventListener("click",()=>{if(o.mode==="photo"){U("Align the photo and capture manually.","info");return}o.autoCapture=!o.autoCapture,o.stabilityScore=0,Le()}),document.getElementById("btnToggleCubieSolver").addEventListener("click",()=>{if(o.useCubieSolver=!o.useCubieSolver,o.stage1Colors&&o.stage2Colors){let r=(o.useCubieSolver?o.stage2Colors:o.stage1Colors).slice();for(let[l,c]of Object.entries(o.manualEdits))r[Number(l)]=c;o.detectedColors=r}te(),J()}),document.getElementById("selectScheme").addEventListener("change",r=>{o.schemeName=r.target.value,o.schemeName!=="western"&&U("Lessons require the Western color scheme.","info"),ke(),o.step1Capture&&o.step2Capture&&(Qe(),te(),J())}),document.getElementById("btnSimPose1").addEventListener("click",()=>{o.sim.poseStep=1,o.sim.userYaw=0,o.sim.userPitch=0}),document.getElementById("btnSimPose2").addEventListener("click",()=>{o.sim.poseStep=2,o.sim.userYaw=0,o.sim.userPitch=0}),document.getElementById("btnSimTwist").addEventListener("click",()=>{o.sim.twistIdx=(o.sim.twistIdx+1)%3,U(`Rotated ${o.sim.twistIdx%3*120}\xB0`,"info")}),document.getElementById("btnSimScramble").addEventListener("click",()=>{Re(),ze(),o.sim.poseStep=1,U("Cube shuffled","success")}),document.getElementById("selectSimLighting").addEventListener("change",r=>{o.sim.lighting=r.target.value}),document.getElementById("btnSimToggleLogo").addEventListener("click",r=>{o.sim.whiteLogo=!o.sim.whiteLogo,r.currentTarget.textContent=`White logo: ${o.sim.whiteLogo?"ON":"OFF"}`}),document.getElementById("sliderScale").addEventListener("input",r=>{let l=Number(r.target.value);o.guideScale=l/100,document.getElementById("lblScale").textContent=`${l}%`}),document.getElementById("sliderElev").addEventListener("input",r=>{let l=Number(r.target.value);o.cameraElevDeg=l,document.getElementById("lblElev").textContent=`${l}\xB0`}),document.getElementById("sliderPersp").addEventListener("input",r=>{let l=Number(r.target.value);o.cameraDist=l/10,document.getElementById("lblPersp").textContent=l<38?"Wide":l>54?"Telephoto":"Normal"}),document.getElementById("btnExport").addEventListener("click",async()=>{let r=o.detectedColors.join(""),l=await Ge(r);U(l?`Colors copied: ${r.slice(0,18)}...`:r,l?"success":"info")}),document.getElementById("btnDebugDump").addEventListener("click",async()=>{let r=o.lastDebugPayload||{timestamp:new Date().toISOString(),note:"Partial scan snapshot",step:o.step,mode:o.mode,autoCapture:o.autoCapture,lastDeltaE:Number(o.lastDeltaE.toFixed(2)),stabilityScore:Math.round(o.stabilityScore),gateMessage:o.gateMessage,gateDiagnostics:o.lastGateDiagnostics,scheme:o.schemeName,guideParams:{scale:o.guideScale,elevDeg:o.cameraElevDeg,cameraDist:o.cameraDist},step1CapturedRaw27Rgb:o.step1Capture?o.step1Capture.raw27.map(h=>h.rawRgb):null,liveCenters:Y?Y.filter(h=>h.isCenter).map(h=>({g:h.gFace,rgb:h.rawRgb,logo:h.logoDetected})):null,liveRaw27Rgb:Y?Y.map(h=>h.rawRgb):null,detectedColors:o.detectedColors.join("")},l=JSON.stringify(r,null,2),c=document.getElementById("debugDrawer"),L=document.getElementById("debugTextarea");L.value=l,c.classList.remove("hidden");let g=await Ge(l);U(g?"Debug data copied":"Debug data is available below.",g?"success":"info")}),document.getElementById("btnCloseDebug").addEventListener("click",()=>{document.getElementById("debugDrawer").classList.add("hidden")});let t=document.getElementById("scanCanvas"),n=null;t.addEventListener("pointerdown",r=>{t.setPointerCapture(r.pointerId),n={x:r.clientX,y:r.clientY}}),t.addEventListener("pointermove",r=>{if(!n)return;let l=r.clientX-n.x,c=r.clientY-n.y;n={x:r.clientX,y:r.clientY};let L=t.getBoundingClientRect(),g=t.width/Math.max(1,L.width);o.mode==="photo"?(o.photo.offsetX+=l*g,o.photo.offsetY+=c*g):o.mode==="sim"&&(o.sim.userYaw=Math.max(-.35,Math.min(.35,o.sim.userYaw-l*.005)),o.sim.userPitch=Math.max(-.3,Math.min(.3,o.sim.userPitch+c*.005)))});let s=()=>{n=null};t.addEventListener("pointerup",s),t.addEventListener("pointercancel",s);let i=document.getElementById("twinCanvas"),a=null;i.addEventListener("pointerdown",r=>{i.setPointerCapture(r.pointerId),a={x:r.clientX,y:r.clientY}}),i.addEventListener("pointermove",r=>{if(!a)return;let l=r.clientX-a.x,c=r.clientY-a.y;a={x:r.clientX,y:r.clientY},o.twinRot.yaw+=l*.012,o.twinRot.pitch=Math.max(-1.2,Math.min(1.2,o.twinRot.pitch+c*.012))});let d=()=>{a=null};i.addEventListener("pointerup",d),i.addEventListener("pointercancel",d)}window.addEventListener("pagehide",()=>{Ce(),Y=null,o.mode==="camera"&&document.getElementById("cameraStartOverlay").classList.remove("hidden")});ke();Re();et();de();te();J();Le();At();requestAnimationFrame(ot);})();
+</script></body></html>

@@ -1,11 +1,34 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-
-assert.deepEqual(readdirSync("web").sort(), ["index.html", "practice.html"]);
-for (const name of readdirSync("web")) {
+const paths = [
+  "index.html",
+  ...["ja", "en"].flatMap((l) =>
+    ["", "learn/", "scan/", "practice/"].map((p) => l + "/" + p + "index.html"),
+  ),
+];
+assert.deepEqual(
+  readdirSync("web", { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => f.parentPath.slice(4) + "/" + f.name)
+    .map((f) => f.replace(/^\//, ""))
+    .sort(),
+  paths.sort(),
+);
+for (const name of paths) {
   const html = readFileSync("web/" + name, "utf8");
   assert(Buffer.byteLength(html) < 25 * 1024 * 1024);
-  assert(!/<video\b|\.mp4\b|<script[^>]* src=|<link rel="stylesheet"/i.test(html));
-  if (name === "index.html") assert(html.includes("data:audio/mpeg;base64,"));
+  assert(
+    !/<script[^>]* src=|<link rel="stylesheet"|<video[^>]* src=|\.mp4\b|@import\s|cdn\.tailwindcss|cdnjs\.cloudflare|fonts\.googleapis/i.test(
+      html,
+    ),
+    name,
+  );
+  if (name.includes("/learn/"))
+    assert(html.includes("data:audio/mpeg;base64,"));
+  if (name.includes("/"))
+    assert(
+      html.includes('lang="' + name.slice(0, 2) + '"') &&
+        html.includes("data-lang="),
+    );
 }
-console.log("Web app ready in web/");
+console.log("Nine self-contained pages ready");

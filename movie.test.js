@@ -30,14 +30,14 @@ try {
   });
   await page.route("http://localhost/**", (r) => {
     const path = new URL(r.request().url()).pathname;
-    if (["/index.html", "/practice.html"].includes(path))
+    if (["/ja/learn/", "/ja/practice/"].includes(path))
       return r.fulfill({
         contentType: "text/html; charset=utf-8",
-        body: readFileSync("dist" + path),
+        body: readFileSync("dist" + path + "index.html"),
       });
     return r.abort();
   });
-  await page.goto("http://localhost/index.html");
+  await page.goto("http://localhost/ja/learn/");
   await page.waitForFunction(
     () => document.querySelector("audio").readyState >= 2,
   );

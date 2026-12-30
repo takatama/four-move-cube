@@ -1,8 +1,12 @@
 import { mixTurns } from "./src/foley.js";
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import clips from "./src/audio.json" with { type: "json" };
 import { timeline } from "./src/timeline.js";
+const english = process.argv.includes("--en");
+const voices = english
+  ? JSON.parse(readFileSync("audio-en/manifest.json", "utf8"))
+  : null;
 const rows = timeline(clips);
 const offset = (t) => Math.round(t * 24000) * 2;
 const pcm = Buffer.alloc(offset(rows.at(-1).end));
@@ -13,6 +17,7 @@ const speech = rows.flatMap((s) => {
     ...(s.intro
       ? [
           {
+            id: "goal" + s.step,
             start: s.start,
             end: main.start,
             clip: s.intro,
@@ -23,17 +28,24 @@ const speech = rows.flatMap((s) => {
     ...(s.aside
       ? [
           { ...main, end: middle },
-          { start: middle, end: s.end, voice: s.aside.text, clip: s.aside },
+          {
+            id: s.extra,
+            start: middle,
+            end: s.end,
+            voice: s.aside.text,
+            clip: s.aside,
+          },
         ]
       : [main]),
   ];
 });
-const decode = (clip) =>
+const decode = (clip, tempo) =>
   execFileSync("ffmpeg", [
     "-v",
     "error",
     "-i",
     clip.url,
+    ...(tempo > 1 ? ["-af", "atempo=" + tempo] : []),
     "-ac",
     "1",
     "-ar",
@@ -43,10 +55,15 @@ const decode = (clip) =>
     "-",
   ]);
 for (const scene of speech) {
-  const takes = scene.parts || [{ at: 0.12, clip: scene.clip }];
+  const takes = english
+    ? [{ at: 0.12, clip: voices[scene.id] }]
+    : scene.parts || [{ at: 0.12, clip: scene.clip }];
   let end = 0;
   for (const { clip, at } of takes) {
-    const part = decode(clip);
+    const part = decode(
+      clip,
+      english ? clip.duration / (scene.end - scene.start - at - 0.08) : 1,
+    );
     if (at < end || at + part.length / 48000 > scene.end - scene.start)
       throw Error("Voice overlap " + scene.id + " " + at + " " + end);
     part.copy(pcm, offset(scene.start + at));
@@ -56,32 +73,44 @@ for (const scene of speech) {
 mixTurns(pcm, rows);
 const stamp = (t) =>
   new Date(Math.round(t * 1000)).toISOString().slice(11, 23).replace(".", ",");
-writeFileSync(
-  "lesson.srt",
-  speech
-    .map((s, i) =>
-      [i + 1, stamp(s.start) + " --> " + stamp(s.end), s.voice, ""].join("\n"),
-    )
-    .join("\n"),
-);
-execFileSync(
-  "ffmpeg",
-  [
-    "-v",
-    "error",
-    "-f",
-    "s16le",
-    "-ar",
-    "24000",
-    "-ac",
-    "1",
-    "-i",
-    "-",
-    "-b:a",
-    "96k",
-    "-y",
-    "lesson.mp3",
-  ],
-  { input: pcm },
-);
+if (!english)
+  writeFileSync(
+    "lesson.srt",
+    speech
+      .map((s, i) =>
+        [i + 1, stamp(s.start) + " --> " + stamp(s.end), s.voice, ""].join(
+          "\n",
+        ),
+      )
+      .join("\n"),
+  );
+const fx = Buffer.alloc(pcm.length);
+mixTurns(fx, rows);
+for (const [filename, data] of english
+  ? [["lesson.en.mp3", pcm]]
+  : [
+      ["lesson.mp3", pcm],
+      ["lesson.fx.mp3", fx],
+    ]) {
+  execFileSync(
+    "ffmpeg",
+    [
+      "-v",
+      "error",
+      "-f",
+      "s16le",
+      "-ar",
+      "24000",
+      "-ac",
+      "1",
+      "-i",
+      "-",
+      "-b:a",
+      "96k",
+      "-y",
+      filename,
+    ],
+    { input: data },
+  );
+}
 console.log(rows.length, rows.at(-1).end);

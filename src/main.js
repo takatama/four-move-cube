@@ -1,19 +1,24 @@
+import { slotAt } from "./engine/conditions.js";
+import { turnEase } from "./motion.js";
+import { playSnap, playShimmer, unlock } from "./sfx.js";
+import { muted, setMuted } from "./sound.js";
 import { wording } from "./preview.js";
 import { solve } from "./engine/solver.js";
 import { setupReader, reader, options, inspect } from "./interaction.js";
 import { textbook } from "./lesson.js";
 import { Cube, IS, MIRIS } from "./engine/cube.js";
 import { scramble } from "./engine/scramble.js";
+import { standard, validate, colors, grids, faces } from "./board.js";
 import {
-  standard,
-  validate,
-  colors,
+  plan as adapt,
+  titles,
+  goals,
   names,
-  grids,
-  faces,
   jp,
-} from "./board.js";
-import { compile, titles, goals, instruction } from "./lesson.js";
+  english,
+} from "./i18n/local.js";
+import { preview as englishPreview } from "./i18n/en.js";
+import { compile, instruction } from "./lesson.js";
 import { draw } from "./view.js";
 const $ = (id) => document.getElementById(id),
   canvas = document.querySelector("canvas");
@@ -64,7 +69,7 @@ let legacy = false,
   selectedScene,
   answered = -1,
   challenge = false;
-const reference = () => (bookBeats ??= textbook());
+const reference = () => (bookBeats ??= adapt(textbook()));
 const asking = () =>
   !reading && challenge && current().quiz && idx !== answered;
 function openBook() {
@@ -123,7 +128,7 @@ function load(c, name, i = 0, practice = "", resumeLegacy = false) {
   reading = false;
   answered = -1;
   initial = plan[0]?.before || c;
-  beats = plan;
+  beats = adapt(plan);
   idx = Math.min(Math.max(0, i), beats.length);
   label = name;
   trial = practice;
@@ -144,7 +149,11 @@ function showRoute(on) {
   previewing = !!(on && p && !asking());
   $("route").hidden = !p || !!asking();
   if (p) {
-    $("routeText").textContent = previewing ? wording(p) : "矢印の向きに回す";
+    $("routeText").textContent = previewing
+      ? english
+        ? englishPreview(p)
+        : wording(p)
+      : "矢印の向きに回す";
     $("route").className = previewing
       ? p.blocked
         ? "blocked"
@@ -178,8 +187,10 @@ function save() {
         c: initial.key,
         version: legacy ? 1 : 2,
         label,
+        labelId: safeLabels.indexOf(label),
         idx,
         trial,
+        handId: trial ? (trial === "右" ? 1 : 2) : 0,
         speed: $("speed").value,
       }),
     );
@@ -191,12 +202,20 @@ function update() {
   const b = current(),
     s = b.step,
     done = idx === beats.length;
+  document.body.dataset.side = b.hand
+    ? b.hand === "右"
+      ? "right"
+      : "left"
+    : "";
   $("book").textContent = reading ? "練習に戻る" : "教科書";
   $("reader").hidden = !reading;
   $("save").textContent = reading
     ? "見本では練習の進み具合を保持します"
     : "この端末に進み具合を自動保存";
   if (reading) reader(beats, idx, selectedScene);
+  document.querySelector("a.over").href = reading
+    ? "./index.html?scene=" + $("scene").value
+    : "../learn/";
   $("mode").innerHTML = icon("edit") + label;
   $("steps").replaceChildren(
     ...titles.map((name, k) => {
@@ -308,12 +327,12 @@ function jump(i) {
   update();
 }
 function speak(msg) {
-  if (!voice || !msg) return Promise.resolve();
+  if (muted() || !voice || !msg) return Promise.resolve();
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(
-      msg.replace("90°", "90度").replaceAll("４手", "よんて"),
+      english ? msg : msg.replace("90°", "90度").replaceAll("４手", "よんて"),
     );
-    u.lang = "ja-JP";
+    u.lang = english ? "en-US" : "ja-JP";
     u.rate = Math.min(1.4, Math.max(0.75, +$("speed").value));
     u.onend = resolve;
     u.onerror = (e) => {
@@ -335,6 +354,7 @@ $("group").onclick = () => {
 };
 async function run(preview = false, remaining = 1) {
   if (busy || !beats[idx] || asking()) return;
+  unlock();
   busy = true;
   const version = ++epoch,
     grouped = remaining > 1;
@@ -363,11 +383,16 @@ async function run(preview = false, remaining = 1) {
     if (version !== epoch) return;
     const start = performance.now(),
       duration = ms * (b.token.endsWith("2") ? 1.15 : 0.83);
+    let snapped = false;
     await new Promise((resolve) => {
       function frame(now) {
         if (version !== epoch) return resolve();
         const n = Math.min(1, Math.max(0, (now - start) / duration));
-        render(n * n * (3 - 2 * n));
+        if (n >= 0.88 && !snapped) {
+          snapped = true;
+          playSnap(b);
+        }
+        render(turnEase(n, b.grip, b.token.endsWith("2")));
         if (n < 1) requestAnimationFrame(frame);
         else resolve();
       }
@@ -382,6 +407,14 @@ async function run(preview = false, remaining = 1) {
       break;
     }
     idx++;
+    if (beats[idx]?.step !== b.step) playShimmer();
+    else if (
+      b.step === 2 &&
+      b.slot &&
+      slotAt(b.after, b.slot)?.solved &&
+      !slotAt(b.before, b.slot)?.solved
+    )
+      playShimmer(true);
     remaining--;
     answered = -1;
     const wasAuto = auto;
@@ -434,6 +467,10 @@ $("voice").onclick = () => {
     return modal("音声案内", "このブラウザは音声読み上げに対応していません。");
   jump(idx);
   voice = !voice;
+  if (voice) {
+    setMuted(false);
+    soundLabel();
+  }
   update();
   if (voice) speak("音声案内を始めます。");
 };
@@ -509,7 +546,7 @@ $("new").onclick = $("mode").onclick = menu;
 function menu() {
   modal(
     "キューブを設定",
-    '<p>実物がある方は、今の６面の色を入力できます。</p><button id="input" class="primary">手元のキューブを入力</button><button class="outline" id="demo">見本で練習</button><button class="outline" id="random">別の配置で練習</button><div class="row"><button id="rh">右の４手を練習</button><button id="lh">左の４手を練習</button></div><details><summary>回転記号から始める</summary><p>黄色が上、青が正面の完成状態から。空白で区切ります。</p><input id="moves" placeholder="例　R U R\' F2" maxlength="800"><button id="apply">適用</button><div id="err" class="error"></div></details>',
+    '<p>実物がある方は、今の６面の色を入力できます。</p><a class="scanLink" href="../scan/">カメラでスキャンする</a><button id="input" class="primary">手元のキューブを入力</button><button class="outline" id="demo">見本で練習</button><button class="outline" id="random">別の配置で練習</button><div class="row"><button id="rh">右の４手を練習</button><button id="lh">左の４手を練習</button></div><details><summary>回転記号から始める</summary><p>黄色が上、青が正面の完成状態から。空白で区切ります。</p><input id="moves" placeholder="例　R U R\' F2" maxlength="800"><button id="apply">適用</button><div id="err" class="error"></div></details>',
   );
   const quiz = document.createElement("button");
   quiz.className = "outline";
@@ -537,7 +574,7 @@ function menu() {
         "指定した配置",
       );
     } catch (e) {
-      $("err").textContent = e.message;
+      $("err").textContent = english ? "Check your move notation." : e.message;
     }
   };
 }
@@ -649,13 +686,19 @@ function editor(fix) {
     try {
       load(validate(Cube.fromKey(paint.join(""))), "手元のキューブ");
     } catch (e) {
-      $("error").textContent = e.message;
+      $("error").textContent = english
+        ? "Check the color counts, orientation and piece positions."
+        : e.message;
     }
   };
   refresh();
 }
 try {
   const old = JSON.parse(localStorage.getItem(key));
+  if (old?.labelId >= 0 && safeLabels[old.labelId]) {
+    old.label = safeLabels[old.labelId];
+    old.trial = ["", "右", "左"][old.handId];
+  }
   if (
     !old ||
     !safeLabels.includes(old.label) ||
@@ -676,10 +719,35 @@ try {
 }
 
 // Link a movie scene to the same move without overwriting the learner's board.
-const requested = new URLSearchParams(location.search).get("scene");
+const params = new URLSearchParams(location.search);
+const incoming = params.get("cube");
+if (incoming !== null) {
+  try {
+    const board = validate(Cube.fromKey(incoming));
+    if (initial.key !== board.key || label !== "手元のキューブ")
+      load(board, "手元のキューブ");
+  } catch {
+    modal("入力エラー", "スキャンした配色を確認してください。");
+  }
+}
+const requested = !incoming && params.get("scene");
 if (requested && [...$("scene").options].some((o) => o.value === requested)) {
   openBook();
   $("scene").value = requested;
   $("scene").dispatchEvent(new Event("change"));
   document.querySelector("a.over").href = "./index.html?scene=" + requested;
 }
+
+function soundLabel() {
+  $("effects").textContent = muted() ? "効果音オフ" : "効果音オン";
+}
+$("effects").onclick = () => {
+  setMuted(!muted());
+  if (muted()) {
+    voice = false;
+    window.speechSynthesis?.cancel();
+    update();
+  } else unlock();
+  soundLabel();
+};
+soundLabel();

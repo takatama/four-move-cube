@@ -1,18 +1,22 @@
 """Generate only missing, content-addressed narration clips."""
-import io, wave, os, json, hashlib, base64, subprocess, time, urllib.request, urllib.error, concurrent.futures
+import sys, io, wave, os, json, hashlib, base64, subprocess, time, urllib.request, urllib.error, concurrent.futures
 from pathlib import Path
 model='gemini-3.8-flash-tts'
 # Google Voices API: ja-JP, Tokyo Japanese, Friend.
-voice='ja-jp-assistant-7'
-manifest_path=Path('src/audio.json')
+english='--en' in sys.argv
+voice=os.environ['GEMINI_EN_VOICE'] if english else 'ja-jp-assistant-7'
+folder=Path('audio-en' if english else 'audio')
+folder.mkdir(exist_ok=True)
+manifest_path=folder/'manifest.json' if english else Path('src/audio.json')
 previous=json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-script=json.loads(subprocess.check_output(['node','--input-type=module','-e','import {recordings} from "./src/script.js";console.log(JSON.stringify(recordings))']))
+module='./src/i18n/en.js' if english else './src/script.js'
+script=json.loads(subprocess.check_output(['node','--input-type=module','-e','import {recordings} from "' + module + '";console.log(JSON.stringify(recordings))']))
 def create(s):
     line=s['voice'].replace('４手','よんて').replace('角','かど').replace('辺','へん')
-    if s["id"]=="24": line="上の段を回して、かどを、行き先の、まうえに合わせます。"
+    if not english and s["id"]=="24": line="上の段を回して、かどを、行き先の、まうえに合わせます。"
     prompt=line
     name=hashlib.sha256((model+voice+prompt).encode()).hexdigest()[:16]
-    path=Path('audio',name+'.mp3')
+    path=folder/(name+'.mp3')
     data={'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'voice':voice}}}}
     if not path.exists():
         req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',json.dumps(data).encode(),{'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']})
@@ -47,8 +51,8 @@ def create(s):
     duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(path)]))
     clip=dict(url=str(path),duration=duration,text=s['voice'])
     return s['id'],clip
-Path("audio").mkdir(exist_ok=True)
+
 with concurrent.futures.ThreadPoolExecutor(8) as pool:
     manifest=dict(pool.map(create,script))
-manifest["63"]=dict(parts=["58","59","60"],duration=sum(manifest[k]["duration"] for k in ["58","59","60"]),text="".join(manifest[k]["text"] for k in ["58","59","60"]))
+if not english: manifest["63"]=dict(parts=["58","59","60"],duration=sum(manifest[k]["duration"] for k in ["58","59","60"]),text="".join(manifest[k]["text"] for k in ["58","59","60"]))
 manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')

@@ -15,8 +15,8 @@ try {
     });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    for (const file of ["index", "practice"]) {
-      await page.setContent(readFileSync("web/" + file + ".html", "utf8"));
+    for (const file of ["learn", "practice"]) {
+      await page.setContent(readFileSync("web/ja/" + file + "/index.html", "utf8"));
       for (const [width, height] of [
         [390, 720],
         [844, 390],
