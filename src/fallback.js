@@ -84,7 +84,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.closePath();
   }
   const mode = guide ? attention(b) : null;
-  const selected = new Set(b.focus.map((p) => b.before.locate(p)));
+
   for (const { square, n, sticker: i } of list.sort((a, b) => a.z - b.z)) {
     path(square(0.485), scale * 0.08);
     ctx.fillStyle = "#141519";
@@ -106,64 +106,13 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.stroke();
     if (mode) {
       if (!lit(mode, b, stickerGeometry[i])) {
-        ctx.fillStyle = "rgba(8,24,36,.35)";
+        ctx.fillStyle = "rgba(10,14,22,.39)";
         ctx.fill();
       }
       continue;
     }
-    const pos = stickerGeometry[i].position;
-    const color = b.before.key[i];
-    const ring = b.spots?.some(
-      (s) => s.color === color && b.before.piece(pos) === s.piece,
-    );
-    const dest = !t && b.target?.includes(pos);
-    if (
-      guide &&
-      b.built?.length &&
-      !b.built.includes(pos) &&
-      !selected.has(pos) &&
-      !dest &&
-      pos.length > 1
-    ) {
-      ctx.fillStyle = "rgba(15,31,25,.19)";
-      ctx.fill();
-    }
-    if (guide && dest) {
-      ctx.save();
-      path(square(0.435), scale * 0.04);
-      ctx.strokeStyle = "#163c35";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.setLineDash([scale * 0.067, scale * 0.065]);
-      ctx.lineWidth = 2.3;
-      ctx.strokeStyle = "#fff";
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (guide && (ring || (pos.length === 1 && b.centers?.includes(color)))) {
-      const pts = square(0.29);
-      const center = pts[0].map((x, j) => (x + pts[2][j]) / 2);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(...center, scale * 0.152, 0, 2 * Math.PI);
-      ctx.lineWidth = scale * 0.088;
-      ctx.strokeStyle = "#102c28";
-      ctx.stroke();
-      ctx.lineWidth = scale * 0.042;
-      ctx.strokeStyle = "#fff";
-      ctx.stroke();
-      ctx.restore();
-    } else if (guide && !dest && selected.has(pos)) {
-      path(square(0.397), scale * 0.066);
-      ctx.strokeStyle = "#102d32";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-      ctx.strokeStyle = "white";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
   }
-  if (b.showPath && !t)
+  if (b.showPath && b.preview?.blocked && !t)
     return drawPreview(ctx, b.preview, (p) => project(view(p)), scale);
   if (!move || t >= 0.28 || !guide || b.noArrow) return;
   const { axis, turns } = move;

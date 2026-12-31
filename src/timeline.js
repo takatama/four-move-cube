@@ -1,7 +1,14 @@
 import { turnEase } from "./motion.js";
 import { wording } from "./preview.js";
 import { textbook } from "./lesson.js";
-import { direct, schedule, sideChecks } from "./direction.js";
+import {
+  direct,
+  schedule,
+  sideChecks,
+  leftHand,
+  isPair,
+  attention,
+} from "./direction.js";
 import { examples } from "./demonstration.js";
 import { script, asides, goals } from "./script.js";
 
@@ -35,10 +42,9 @@ export function timeline(audio) {
           focus: s.pieces.filter((p) => p.length > 1),
           centers: s.pieces.filter((p) => p.length === 1),
           spots: first?.spots?.filter((x) => s.pieces.includes(x.piece)),
-          target:
-            s.id === "21-intro"
-              ? ["FR", "DFR", "LF", "DLF", "RB", "DRB", "BL", "DBL"]
-              : first?.target,
+          destination:
+            s.step === 3 && !s.pieces.length && !!first?.target?.length,
+          target: first?.target,
           preview: ["7", "48"].includes(s.id) ? first.preview : null,
         };
     const preview = (still || first).preview;
@@ -77,7 +83,11 @@ export function timeline(audio) {
       last ? last.start + last.length : 0,
       ...(parts || []).map((p) => p.at + p.clip.duration),
     );
-    const rest = Math.max(prefix + slot + 0.45, finish + 0.42);
+    // Give the eye time to see both pieces together before the cut or regrip.
+    const rest = Math.max(
+      prefix + slot + 0.45,
+      finish + (isPair(moves[0]) ? 1.35 : 0.42),
+    );
     const extra =
       last?.column?.kind || (last?.win && s.step === 2 ? "cross" : null);
     const aside = extra ? audio[extra] : null;
@@ -144,6 +154,22 @@ export function timeline(audio) {
     row.overhead = prior || { from: row.start + row.prefix };
     row.overhead.to = row.end;
   }
+  // Establish the working side before a set. Keep the angle through all four turns.
+  let previousIds = [],
+    previousYaw = 0.5,
+    previousLift = 0;
+  for (const row of rows) {
+    const first = row.still || row.moves[0];
+    const id = attention(first).id;
+    row.discover = !!id && !previousIds.includes(id);
+    previousIds = attention(row.moves.at(-1) || first).ids || [];
+    row.fromYaw = previousYaw;
+    row.toYaw = leftHand(first) ? 0 : 0.5;
+    previousYaw = row.toYaw;
+    row.fromLift = previousLift;
+    row.pairLanding = !!row.moves.length && isPair(first);
+    previousLift = row.pairLanding ? 0.21 : 0;
+  }
   return rows;
 }
 const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -161,7 +187,7 @@ export function frame(s, time) {
     ? turnEase((u - 0.21) / 0.72, base.grip, base.token.endsWith("2"))
     : 0;
   const showPath = !!(
-    base.preview &&
+    base.preview?.blocked &&
     i === 0 &&
     (s.still || elapsed < s.lead - 0.28)
   );
@@ -209,24 +235,35 @@ export function frame(s, time) {
               ? ease((s.end - time) / 1.4)
               : 1)
       : 0.47 - 1.73 * showBottom + (Math.PI / 2 - 0.47) * overhead;
+  const age = elapsed - s.prefix;
   const pulse =
-    !introduction && s.step === 1 && !base.grip && !base.preview?.blocked
-      ? Math.sin(
-          Math.PI *
-            clamp(
-              (elapsed - s.prefix) / Math.min(0.8, s.lead - s.prefix + 0.1),
-            ),
-        )
+    s.discover && age > 0 && age < 0.55 && !base.preview?.blocked && !i && !t
+      ? Math.sin((Math.PI * age) / 0.55) ** 2
       : 0;
-  const clean = !!(event || aside);
+  const clean = !!(
+    event ||
+    aside ||
+    (s.events.length && elapsed >= s.events[0].at)
+  );
+  const pan = ease(
+    age / Math.min(0.85, s.lead - s.prefix + (s.notes[0]?.length || 2) * 0.21),
+  );
+  // Bring the white face of the left corner into view; ease back during the comparison.
+  const peek =
+    s.pairLanding && s.toYaw === 0
+      ? 0.36 * pan * ease((s.end - time) / 0.8)
+      : 0;
+  const lift = s.pairLanding
+    ? 0.21 * ease((elapsed - s.notes.at(-1).land + 0.23) / 0.6)
+    : s.fromLift * (1 - ease(age / 0.85));
   const b = {
     ...base,
     ...((clean || overhead > 0) && t === 1
       ? { before: base.after, token: null }
       : {}),
-    goal: event?.kind === "win" && [1, 4].includes(s.step) ? s.step : null,
+    goal: null,
     showPath,
-    noArrow: showPath || clean || overhead > 0.2,
+    noArrow: showPath || pulse > 0 || clean || overhead > 0.2,
     overhead,
     follow: note?.follow,
     pulse,
@@ -240,10 +277,10 @@ export function frame(s, time) {
   return {
     b,
     t,
-    yaw: 0.5 * (1 - overhead),
+    yaw: (s.fromYaw + (s.toYaw - s.fromYaw) * pan - peek) * (1 - overhead),
     demo,
     exhibit,
-    pitch,
+    pitch: pitch + lift,
     i,
     note,
     u,

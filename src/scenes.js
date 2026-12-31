@@ -181,7 +181,7 @@ export const scenes = [
     moves: "",
     pieces: [],
     title: "３つのスロット",
-    voice: "点線の場所がスロット。３か所そろえて、１か所残そう。",
+    voice: "手前の、明るくなった場所を、スロットと呼びます。",
   },
   {
     id: "21",
@@ -288,7 +288,7 @@ export const scenes = [
     at: 27,
     moves: "U R U' R'",
     pieces: ["GOW", "GO"],
-    title: "ペアを点線の中へ",
+    title: "ペアをスロットへ",
     voice: "手前の白は右。右の４手で入れよう。",
   },
   {
@@ -298,7 +298,7 @@ export const scenes = [
     moves: "y2",
     pieces: ["BO", "BOW"],
     title: "次はオレンジと青",
-    voice: "点線が行き先。辺と角を探そう。",
+    voice: "オレンジと青の辺と、白が入った角を探しましょう。",
   },
   {
     id: "34",

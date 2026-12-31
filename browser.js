@@ -94,6 +94,12 @@ try {
     await page.selectOption("#scene", scene);
     assert.equal((await page.innerText("#routeText")).includes("×"), blocked);
     assert(await page.isVisible("#switchPath"));
+    if (!blocked) {
+      assert.match(await page.innerText("#routeText"), /矢印/);
+      await click("switchPath");
+      assert.match(await page.innerText("#routeText"), /行き先|真上/);
+      assert.equal(await page.innerText("#switchPath"), "矢印に戻す");
+    }
     await click("switchPath");
     assert.match(await page.innerText("#routeText"), /矢印/);
   }

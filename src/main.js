@@ -1,3 +1,4 @@
+import { leftHand, isPair } from "./direction.js";
 import { slotAt } from "./engine/conditions.js";
 import { turnEase } from "./motion.js";
 import { playSnap, playShimmer, unlock } from "./sfx.js";
@@ -138,11 +139,54 @@ function load(c, name, i = 0, practice = "", resumeLegacy = false) {
 }
 const current = () =>
   beats[idx] || { before: beats.at(-1)?.after || initial, focus: [], step: 6 };
-let previewing = false;
+let previewing = false,
+  manualView = false,
+  panFrame;
 function render(t = 0) {
+  const b = current();
+  const showPath = !!(previewing && b.preview?.blocked && !asking() && !t);
+  const inspectTarget = previewing && b.preview && !b.preview.blocked && !t;
+  draw(
+    canvas,
+    {
+      ...b,
+      showPath,
+      noArrow: asking() || !!inspectTarget,
+      destination: !!inspectTarget,
+      target: inspectTarget ? [b.preview.to] : b.target,
+    },
+    yaw,
+    pitch,
+    t,
+  );
+}
+function workingView() {
   const b = current(),
-    showPath = previewing && b.preview && !asking() && !t;
-  draw(canvas, { ...b, showPath, noArrow: asking() }, yaw, pitch, t);
+    prev = beats[idx - 1];
+  const paired = prev?.j === 3 && isPair(prev);
+  const left = leftHand(b) || (!b.hand && paired && leftHand(prev));
+  return [
+    left ? (paired || isPair(b) ? -0.36 : 0) : 0.57,
+    paired ? 0.68 : 0.41,
+  ];
+}
+function adjustView() {
+  if (manualView) return;
+  cancelAnimationFrame(panFrame);
+  const [toYaw, toPitch] = workingView();
+  if (yaw === toYaw && pitch === toPitch) return;
+  const fromYaw = yaw,
+    fromPitch = pitch,
+    start = performance.now();
+  function pan(now) {
+    const u = Math.max(0, Math.min(1, (now - start) / 400));
+    const a = u * u * (3 - 2 * u);
+    yaw = fromYaw + (toYaw - fromYaw) * a;
+    pitch = fromPitch + (toPitch - fromPitch) * a;
+    render();
+    if (u < 1) panFrame = requestAnimationFrame(pan);
+  }
+  panFrame = requestAnimationFrame(pan);
 }
 function showRoute(on) {
   const p = current().preview;
@@ -160,10 +204,12 @@ function showRoute(on) {
         : "preview"
       : "";
     $("switchPath").textContent = previewing
-      ? "回し方を見る"
+      ? p.blocked
+        ? "回し方を見る"
+        : "矢印に戻す"
       : p.kind === "space"
         ? "真上を確認"
-        : "円弧で確認";
+        : "行き先を確認";
   }
   render();
 }
@@ -174,8 +220,9 @@ $("switchPath").onclick = () => {
   showRoute(on);
 };
 function home(redraw = true) {
-  yaw = 0.57;
-  pitch = 0.41;
+  cancelAnimationFrame(panFrame);
+  manualView = false;
+  [yaw, pitch] = workingView();
   if (redraw) render();
 }
 function save() {
@@ -312,7 +359,8 @@ function update() {
     ? icon("voice") + "音声オン"
     : icon("mute") + "音声オフ";
   $("voice").ariaLabel = voice ? "音声オフにする" : "音声オンにする";
-  showRoute(b.preview?.kind !== "corner");
+  adjustView();
+  showRoute(!!b.preview?.blocked);
   save();
 }
 function stop() {
@@ -381,6 +429,8 @@ async function run(preview = false, remaining = 1) {
     const spoken = speak(auto || grouped ? (b.voice ?? b.caption) : b.caption);
     await sleep(ms * (auto ? 0.5 : 0.12));
     if (version !== epoch) return;
+    cancelAnimationFrame(panFrame);
+    if (!manualView) [yaw, pitch] = workingView();
     const start = performance.now(),
       duration = ms * (b.token.endsWith("2") ? 1.15 : 0.83);
     let snapped = false;
@@ -492,6 +542,8 @@ canvas.onpointerdown = (e) => {
   jump(idx);
   showRoute(false);
   canvas.setPointerCapture(e.pointerId);
+  cancelAnimationFrame(panFrame);
+  manualView = true;
   drag = [e.clientX, e.clientY, yaw, pitch];
 };
 canvas.onpointermove = (e) => {
@@ -581,7 +633,7 @@ function menu() {
 $("help").onclick = () =>
   modal(
     "使い方",
-    '<p>「教科書」で171手の見本と91場面を選べます。「練習に戻る」で元の手順へ。まずは見本で「次の一手」を押してみましょう。紫の円錐と円弧は行き先の予告です。赤い×があれば、先に上段をよけます。黄色十字では空ける場所を示し、実際の４手で黄色は上の奥へ移ります。「回し方を見る」で操作の矢印に切り替えられます。デイジーは明るい辺を追います。ほかの章では点線は行き先、丸は注目する色、枠は部品、矢印が動かす方向です。正面から見た方向で案内します。</p><p>「キューブを設定」で実物の色を入力できます。面の真ん中が中心、２色の部品が辺、３色の部品が角です。</p><p>「４手進む」は１組の終わりで止まります。途中なら残りだけを進めます。「キューブを設定」で左右クイズを選ぶと、自分で判断してから動かせます。丸い矢印ボタンは１手の見本を再生して元の表示に戻します。「戻る」で前の盤面を見られます。実物も手で戻してください。</p><p>視点を動かしても案内の向きは変わりません。迷ったら「視点を戻す」。手元と違ったら「展開図」から色を直せます。</p><p>章やスライダーで移動すると画面だけが進みます。音声は端末の日本語読み上げを使います。新しい練習を選ぶと進み具合は上書きされます。</p><small>Conrad Rider 氏の <a href="https://cube.rider.biz/" target="_blank" rel="noopener">MirIS</a> をもとにした独自教材です。</small>',
+    '<p>「教科書」で171手の見本と91場面を選べます。「練習に戻る」で元の手順へ。まずは見本で「次の一手」を押してみましょう。明るい部品を追い、白い矢印の向きに回します。紫の円弧と赤い×が出たら、先に上段をよけましょう。「回し方を見る」で実際に回す方向を確認できます。正面から見た方向で案内します。</p><p>「キューブを設定」で実物の色を入力できます。面の真ん中が中心、２色の部品が辺、３色の部品が角です。</p><p>「４手進む」は１組の終わりで止まります。途中なら残りだけを進めます。「キューブを設定」で左右クイズを選ぶと、自分で判断してから動かせます。丸い矢印ボタンは１手の見本を再生して元の表示に戻します。「戻る」で前の盤面を見られます。実物も手で戻してください。</p><p>視点を動かしても案内の向きは変わりません。迷ったら「視点を戻す」。手元と違ったら「展開図」から色を直せます。</p><p>章やスライダーで移動すると画面だけが進みます。音声は端末の日本語読み上げを使います。新しい練習を選ぶと進み具合は上書きされます。</p><small>Conrad Rider 氏の <a href="https://cube.rider.biz/" target="_blank" rel="noopener">MirIS</a> をもとにした独自教材です。</small>',
   );
 function editor(fix) {
   let c = current().before;

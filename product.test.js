@@ -1,3 +1,5 @@
+import { timeline } from "./src/timeline.js";
+import clips from "./src/audio.json" with { type: "json" };
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -68,20 +70,23 @@ try {
     "http://localhost/ja/learn/?scene=26&part=column",
   );
   // Compare the actual rendered labels with the screen axes in the overhead lesson.
-  const compass = await page.evaluate(() => {
-    const ctx = document.querySelector("canvas").getContext("2d");
-    const original = ctx.fillText,
-      labels = {};
-    ctx.fillText = function (text, x, y, ...args) {
-      labels[text] = [Math.round(x), Math.round(y)];
-      return original.call(this, text, x, y, ...args);
-    };
-    const seek = document.querySelector("#seek");
-    seek.value = "332";
-    seek.dispatchEvent(new Event("input"));
-    ctx.fillText = original;
-    return labels;
-  });
+  const compass = await page.evaluate(
+    (time) => {
+      const ctx = document.querySelector("canvas").getContext("2d");
+      const original = ctx.fillText,
+        labels = {};
+      ctx.fillText = function (text, x, y, ...args) {
+        labels[text] = [Math.round(x), Math.round(y)];
+        return original.call(this, text, x, y, ...args);
+      };
+      const seek = document.querySelector("#seek");
+      seek.value = String(time);
+      seek.dispatchEvent(new Event("input"));
+      ctx.fillText = original;
+      return labels;
+    },
+    timeline(clips).find((s) => s.notes[0]?.follow).start + 0.5,
+  );
   assert(compass.Left[0] < 0 && compass.Right[0] > 0);
   assert(compass.Front[1] > 0 && compass.Back[1] < 0);
   await goto("/en/practice/");

@@ -93,20 +93,37 @@ export function schedule(notes, lead, tick) {
 
 // Identity is a color set, so it survives a turn and a regrip.
 export function attention(b) {
-  if (b.demo) return { mode: "demo" };
+  if (b.destination) return { mode: "destination" };
+  if (b.clean) return { mode: "plain" };
   if (b.goal) return { mode: "goal" };
   if (b.overhead > 0.55) return { mode: "top" };
-  if (b.clean) return b.whiteCross ? { mode: "cross" } : { mode: "plain" };
-  if (b.step === 0) {
-    const id =
-      b.preview?.id || b.focus?.find((x) => x.length === 2 && x.includes("W"));
-    return id ? { mode: "single", id } : { mode: "plain" };
-  }
   if (b.step === 4) return { mode: "sides" };
-  return null;
+  const focus = b.focus || [];
+  const ids = b.preview?.blocked
+    ? [b.preview.id]
+    : b.step === 0
+      ? [
+          b.preview?.id || focus.find((x) => x.length === 2 && x.includes("W")),
+        ].filter(Boolean)
+      : b.step === 3 && !b.demo
+        ? [focus.find((x) => x.includes("Y")) || focus[0]].filter(Boolean)
+        : focus;
+  const centers = b.step === 1 || !ids.length ? b.centers || [] : [];
+  return ids.length || centers.length
+    ? { mode: "pieces", ids, centers, id: ids[0] }
+    : { mode: "plain" };
 }
 export function lit(f, b, s) {
-  if (f.mode === "demo") return b.focus.includes(b.before.piece(s.position));
+  if (f.mode === "pieces")
+    return (
+      f.ids.includes(b.before.piece(s.position)) ||
+      (s.position.length === 1 && f.centers.includes(b.before.center(s.face)))
+    );
+  if (f.mode === "destination")
+    return (
+      b.target.includes(s.position) ||
+      (s.position.length === 1 && b.centers?.includes(b.before.center(s.face)))
+    );
   if (f.mode === "goal") {
     if ([1, 4].includes(b.goal))
       return s.face === "U" && s.position.length <= 2;
@@ -126,13 +143,17 @@ export function lit(f, b, s) {
       s.position === "U" ||
       (s.position.startsWith("U") && s.position.length === 2)
     );
-  if (f.mode === "single") return b.before.piece(s.position) === f.id;
-  if (f.mode === "cross")
-    return s.position.includes("D") && s.position.length <= 2;
   if (f.mode === "sides")
     return (
       "FRBL".includes(s.face) &&
       (s.position === s.face || s.position === "U" + s.face)
     );
   return true;
+}
+
+export function leftHand(b) {
+  return !!b && (b.hand === "左" || b.hand === "Left");
+}
+export function isPair(b) {
+  return b?.rule?.startsWith("pair-") || b?.compare === "pair";
 }

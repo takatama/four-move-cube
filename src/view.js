@@ -1,6 +1,6 @@
 import { attention, lit } from "./direction.js";
 import * as T from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
 import {
   palette,
   CUBIE_SPACING,
@@ -84,8 +84,8 @@ function studio() {
   const colors = {};
   for (const [id, hex] of Object.entries(palette)) {
     colors[id] = stickerMaterial(hex);
-    colors[id + "~"] = stickerMaterial(hex, 0.28, 0.55);
-    colors[id + "-"] = stickerMaterial(hex, 0.52, 0.45);
+    colors[id + "+"] = stickerMaterial(hex, 1.12);
+    colors[id + "-"] = stickerMaterial(hex, 0.4, 0.49);
   }
   const body = bodyGeometry(),
     tile = tileGeometry();
@@ -128,88 +128,13 @@ function studio() {
     link(mark, m, e, 0.039, dark);
     return { position, mark };
   });
-  const templates = {};
-  const ring = (templates.ring = new T.Group());
-  mesh(ring, new T.TorusGeometry(0.205, 0.038, 10, 48), dark, V(0, 0, 0.039));
-  mesh(ring, new T.TorusGeometry(0.205, 0.024, 10, 48), white, V(0, 0, 0.06));
-  for (const dashed of [true, false]) {
-    const frame = (templates[dashed ? "dash" : "focus"] = new T.Group());
-    for (let j = 0; j < 4; j++) {
-      const side = new T.Group();
-      frame.add(side);
-      side.rotation.z = (j * Math.PI) / 2;
-      link(side, V(-0.366, 0.366, 0.026), V(0.366, 0.366, 0.026), 0.025, dark);
-      const n = dashed ? 4 : 1;
-      for (let k = 0; k < n; k++) {
-        const x = -0.366 + (k * 0.732) / n;
-        link(
-          side,
-          V(x, 0.366, 0.042),
-          V(x + (dashed ? 0.119 : 0.732), 0.366, 0.042),
-          0.016,
-          white,
-        );
-      }
-    }
-  }
-  // Batch each material once per sticker, including the 16 individual dashes.
-  for (const name of ["dash", "focus"]) {
-    const frame = templates[name];
-    frame.updateMatrixWorld();
-    const combined = new T.Group();
-    for (const material of [white, dark]) {
-      const parts = [];
-      frame.traverse((o) => {
-        if (o.material === material)
-          parts.push(o.geometry.applyMatrix4(o.matrixWorld));
-      });
-      mesh(combined, mergeGeometries(parts), material);
-    }
-    templates[name] = combined;
-  }
   const guides = new T.Group();
   root.add(guides);
-  function markers(b, attentionMode) {
-    for (const { i, s, tileMesh: m } of faces) {
-      const c = b.before.key[i],
-        id = b.before.piece(s.position);
-      if (attentionMode) {
-        m.clear();
-        m.userData.type = null;
-        m.material =
-          colors[
-            c +
-              (lit(attentionMode, b, s)
-                ? ""
-                : b.demo || b.goal || b.overhead > 0.55
-                  ? "~"
-                  : "-")
-          ];
-        continue;
-      }
-      const marked =
-        b.spots?.some((x) => x.color === c && id === x.piece) ||
-        (s.position.length === 1 && b.centers?.includes(c));
-      const dest = b.target?.includes(s.position);
-      const selected = b.focus.includes(id);
-      m.material =
-        colors[
-          c +
-            (b.built?.length &&
-            !b.built.includes(s.position) &&
-            !selected &&
-            !dest &&
-            !marked &&
-            s.position.length > 1
-              ? "-"
-              : "")
-        ];
-      const type = marked ? "ring" : dest ? "dash" : selected ? "focus" : null;
-      if (m.userData.type !== type) {
-        m.clear();
-        if (type) m.add(templates[type].clone());
-        m.userData.type = type;
-      }
+  function markers(b, mode) {
+    for (const { i, s, tileMesh } of faces) {
+      const normal = !mode || mode.mode === "plain";
+      const shade = normal ? "" : lit(mode, b, s) ? "+" : "-";
+      tileMesh.material = colors[b.before.key[i] + shade];
     }
   }
   const delta = createDirectionTriangleGeometry(),
@@ -220,7 +145,7 @@ function studio() {
       if (o.geometry && o.geometry !== delta) o.geometry.dispose();
     });
     guides.clear();
-    if (b.showPath) {
+    if (b.showPath && b.preview?.blocked) {
       const p = b.preview,
         samples = trace(p),
         path = samples.map((f) => V(...f.center).multiplyScalar(CUBIE_SPACING));
@@ -328,7 +253,8 @@ function studio() {
     const mode = guide ? attention(b) : null;
     const key = [
       mode?.mode,
-      mode?.id,
+      mode?.ids,
+      mode?.centers,
       b.goal,
       b.follow,
       b.before.key,
@@ -363,10 +289,10 @@ function studio() {
     const focus = mode?.id && b.before.locate(mode.id);
     for (const [position, { obj, point }] of pieces) {
       const lift = position === focus ? b.pulse || 0 : 0;
-      obj.scale.setScalar(1 + 0.055 * lift);
+      obj.scale.setScalar(1 + 0.095 * lift);
       obj.position
         .set(...point)
-        .multiplyScalar(CUBIE_SPACING * (1 + 0.108 * lift));
+        .multiplyScalar(CUBIE_SPACING * (1 + 0.087 * lift));
       obj.rotation.set(0, 0, 0);
       if (t && move?.includes(point)) {
         const axis = V().setComponent(move.axis, 1);
@@ -379,6 +305,7 @@ function studio() {
       const face = position[1],
         color = b.before.sticker(position, face);
       mark.visible =
+        !b.clean &&
         b.overhead > 0.83 &&
         (b.follow
           ? b.follow.includes(color)

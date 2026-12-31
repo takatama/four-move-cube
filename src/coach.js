@@ -110,7 +110,7 @@ export function coach(beats) {
                 h +
                 "です。" +
                 h +
-                "の４手で点線の場所に入れます。";
+                "の４手でスロットに入れます。";
           if (c.sticker(p, "F") === "W") b.compare = "insert";
         }
       }

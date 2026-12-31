@@ -177,10 +177,10 @@ export function options(b, modal, reference, quiz, answer) {
         panes(
           modal,
           "２色の間が行き先",
-          pairLabel(b.slot) + "の中心を丸で、その間を点線で示しています。",
+          pairLabel(b.slot) + "の中心の間が、明るくなっている行き先です。",
           [
-            ["正面から", b],
-            ["行き先の側から", b, yaw, -0.25],
+            ["正面から", { ...b, destination: true }],
+            ["行き先の側から", { ...b, destination: true }, yaw, -0.25],
           ],
         );
       }),

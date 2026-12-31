@@ -144,3 +144,28 @@ assert.deepEqual(top.b.follow, ["R", "B"]);
 console.log(
   "Seven verified goals, three mirrored demonstrations and overhead tracking passed",
 );
+
+// Both members of the pair must stay lit through all four turns and the pause.
+import { attention, leftHand } from "./src/direction.js";
+for (const s of rows) {
+  for (const offset of [0, s.prefix + 0.1, s.lead + 0.1]) {
+    const { b } = frame(s, s.start + offset);
+    if (b.showPath) assert.equal(b.preview.blocked, true);
+  }
+  if (!s.pairLanding) continue;
+  const end = s.notes.at(-1).land;
+  assert(s.asideAt - end >= 1.3);
+  const landed = frame(s, s.start + end + 0.72);
+  assert(landed.pitch > 0.6);
+  if (leftHand(s.moves[0])) assert(landed.yaw < 0);
+  else assert.equal(landed.yaw, 0.5);
+  for (const note of s.notes) {
+    const moving = frame(s, s.start + note.start + 0.5 * note.length);
+    assert.equal(moving.yaw, landed.yaw);
+    assert.deepEqual(
+      new Set(attention(moving.b).ids),
+      new Set(attention(landed.b).ids),
+    );
+    assert.equal(attention(moving.b).ids.length, 2);
+  }
+}
