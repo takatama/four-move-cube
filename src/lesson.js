@@ -3,6 +3,7 @@ import { solve } from "./engine/solver.js";
 import {
   STEPS,
   U_EDGES,
+  petals,
   finalCornersDone,
   slotAt,
 } from "./engine/conditions.js";
@@ -49,7 +50,6 @@ const match = (a, b) => a.join(" ") == b.join(" ");
 const check = (cond, msg) => {
   if (!cond) throw Error("検証エラー " + msg);
 };
-const petals = (c) => U_EDGES.filter((p) => c.sticker(p, "U") === "W").length;
 function verifyAction(c, end, a, m) {
   const r = a.rule;
   const right =

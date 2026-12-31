@@ -293,12 +293,13 @@ function beat(a) {
   if (level === 4 || level === 10)
     b.focus = (level === 4 ? EDGES : CORNERS).map((p) => run.cube.piece(p));
   if (daisy() && !done) {
+    b.progress = "daisy";
     b.focus = selected ? [selected] : candidates(run.cube);
     b.pulse = selected ? 0.62 : 0;
   }
   if (a?.id && (!b.grip || a.rule === "matched-regrip")) {
     b.focus = [a.id];
-    b.step = 1;
+    if (cross()) b.step = 1;
     b.pulse = 0.52;
     b.centers = [cross() && !a.recover ? run.cube.sticker("UF", "F") : "Y"];
     if (a.rule === "matched-regrip") b.centers = [a.id.replace("W", "")];
@@ -399,7 +400,7 @@ async function release(e) {
       (y > 0 ? "U" : y < 0 ? "D" : "") +
       (z > 0 ? "F" : z < 0 ? "B" : "");
     if (pos.length === 2) return selectEdge(run.cube.piece(pos));
-    $("#toast").textContent = t("光っている辺をタップ", "Tap a bright edge");
+    $("#toast").textContent = t("白を含む辺をタップ", "Tap an edge with white");
     return;
   }
   if (d.inspect) {
@@ -713,8 +714,8 @@ function guided() {
   if (picking()) {
     $("#title").textContent = t("白い辺を選ぼう", "Choose a white edge");
     $("#message").textContent = t(
-      "ドラッグで裏や下を見て、光る辺をタップ。下の色からも選べます。",
-      "Drag to see behind or underneath. Tap a bright edge or its color below.",
+      "ドラッグで裏や下も見て、両面が明るい辺をタップ。下の色からも選べます。",
+      "Drag to look around. Tap an edge with two bright sides or its color below.",
     );
     $("#actions").className = "choices";
     for (const id of candidates(run.cube)) {

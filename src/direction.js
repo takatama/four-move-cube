@@ -1,5 +1,11 @@
 import { IS } from "./engine/cube.js";
-import { STEPS, SIDE_FACES, workSlots } from "./engine/conditions.js";
+import {
+  STEPS,
+  SIDE_FACES,
+  workSlots,
+  isPetal,
+  yellowUp,
+} from "./engine/conditions.js";
 
 const exchange = [...IS, "U", ...IS];
 const wins = [
@@ -111,13 +117,18 @@ export function attention(b) {
         ? [focus.find((x) => x.includes("Y")) || focus[0]].filter(Boolean)
         : focus;
   const centers = b.step === 1 || !ids.length ? b.centers || [] : [];
-  return ids.length || centers.length
-    ? { mode: "pieces", ids, centers, id: ids[0] }
+  // Progress stays visible without becoming a selectable or pulsing piece.
+  const daisy = (b.progress === "daisy" || b.step === 0) && yellowUp(b.before);
+  return ids.length || centers.length || daisy
+    ? { mode: "pieces", ids, centers, daisy, id: ids[0] }
     : { mode: "plain" };
 }
 export function lit(f, b, s) {
   if (f.mode === "pieces")
     return (
+      (f.daisy &&
+        s.face === "U" &&
+        (s.position === "U" || isPetal(b.before, s.position))) ||
       f.ids.includes(b.before.piece(s.position)) ||
       (s.position.length === 1 && f.centers.includes(b.before.center(s.face)))
     );

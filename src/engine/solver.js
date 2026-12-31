@@ -1,3 +1,4 @@
+import { daisyAction } from "./daisy.js";
 import {
   Cube,
   CORNERS,
@@ -15,6 +16,7 @@ import {
   MIDDLE,
   SIDE_FACES,
   STEPS,
+  petals,
   U_CORNERS,
   U_EDGES,
   finalCornersDone,
@@ -152,73 +154,18 @@ function daisy(run) {
       middle ??
       bottom ??
       whiteEdges(cube, U_EDGES).find((p) => cube.sticker(p, "U") !== "W");
-    // Bring the working edge into view before manipulating it.
-    if (position.includes("B") || (!middle && !position.includes("F"))) {
-      const yaw = position.includes("R")
-        ? "y"
-        : position.includes("L")
-          ? "y'"
-          : "y2";
-      run.act(
-        "bring-front",
-        "白い辺が手前で見えるよう、全体を持ち替えます。",
-        [yaw],
-        [position],
-      );
-      continue;
-    }
-    const side = middle
-      ? sides(position).find((face) => cube.sticker(position, face) !== "W")
-      : sides(position)[0];
-    const setup = align(
-      cube,
-      "U",
-      (next) => next.sticker(`U${side}`, "U") !== "W",
-    );
-    const aligned = cube.apply(setup);
-    const piece = cube.piece(position);
-    if (bottom && !middle && cube.sticker(position, "D") === "W") {
-      run.act(
-        "direct-lift",
-        "下を向いた白い辺を、半回転で上へ運びます。",
-        [...setup, "F2"],
-        [position],
-      );
-    } else if (middle) {
-      const lift = choose(
-        aligned,
-        [[side], [`${side}'`]],
-        (next) =>
-          next.piece(`U${side}`) === piece &&
-          next.sticker(`U${side}`, "U") === "W",
-        "白エッジを中段から上げられません",
-      );
-      const reason = setup.length
-        ? "花びらをよけてから、中段の白エッジを上に向けて入れます。"
-        : "入れ先が空いているので、中段の白エッジを上に向けて入れます。";
-      run.act(
-        setup.length ? "lift-with-space" : "lift",
-        reason,
-        [...setup, ...lift],
-        [position],
-      );
-    } else {
-      run.act(
-        bottom ? "raise-from-bottom" : "lower-flipped-top",
-        bottom
-          ? "下段の白エッジを中段へ出します。"
-          : "横を向いた上段の白エッジを中段へ出します。",
-        [...setup, side],
-        [position],
-      );
-    }
-    if (
-      whiteEdges(run.cube, U_EDGES).filter(
-        (pos) => run.cube.sticker(pos, "U") === "W",
-      ).length <
-      whiteEdges(cube, U_EDGES).filter((pos) => cube.sticker(pos, "U") === "W")
-        .length
-    ) {
+    const { rule, moves } = daisyAction(cube, cube.piece(position));
+    const reason = {
+      "bring-front": "白い辺が手前で見えるよう、全体を持ち替えます。",
+      "direct-lift": "下を向いた白い辺を、半回転で上へ運びます。",
+      "lift-with-space":
+        "花びらをよけてから、中段の白エッジを上に向けて入れます。",
+      lift: "入れ先が空いているので、中段の白エッジを上に向けて入れます。",
+      "raise-from-bottom": "下段の白エッジを中段へ出します。",
+      "lower-flipped-top": "横を向いた上段の白エッジを中段へ出します。",
+    }[rule];
+    run.act(rule, reason, moves, [position]);
+    if (petals(run.cube) < petals(cube)) {
       throw new StepBlocked("デイジーの花びらが失われました");
     }
   }
@@ -804,8 +751,7 @@ export function planStep(cube, stepId, workSlot) {
   const ready = step.start(current, workSlot);
   const dropping =
     stepId === "white-cross" &&
-    D_EDGES.filter((pos) => current.isSolved(pos)).length +
-      U_EDGES.filter((pos) => current.sticker(pos, "U") === "W").length ===
+    D_EDGES.filter((pos) => current.isSolved(pos)).length + petals(current) ===
       4;
   if (stepId === "three-slots" && workSlot && !slotAt(current, workSlot)) {
     throw new RangeError(`不明な作業スロット: ${workSlot}`);

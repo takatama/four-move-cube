@@ -29,8 +29,11 @@ export function workSlots(cube) {
 }
 
 export const yellowUp = (cube) => cube.center("U") === "Y";
-export const daisyDone = (cube) =>
-  yellowUp(cube) && U_EDGES.every((pos) => cube.sticker(pos, "U") === "W");
+export const isPetal = (cube, pos) =>
+  U_EDGES.includes(pos) && cube.sticker(pos, "U") === "W";
+export const petals = (cube) =>
+  U_EDGES.filter((pos) => isPetal(cube, pos)).length;
+export const daisyDone = (cube) => yellowUp(cube) && petals(cube) === 4;
 export function whiteCrossDone(cube) {
   const layer =
     cube.center("U") === "W"

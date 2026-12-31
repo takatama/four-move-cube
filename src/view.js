@@ -275,6 +275,7 @@ function studio() {
       mode?.mode,
       mode?.ids,
       mode?.centers,
+      mode?.daisy,
       b.goal,
       b.follow,
       b.before.key,

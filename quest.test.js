@@ -120,3 +120,37 @@ console.log("Auto-grip and undo passed");
 const leftSide = projection(350, 390, -0.48, 0.48);
 assert.equal(leftSide.choose([-1.51, 0, 1], 0, -40, "daisy"), "F");
 assert.equal(leftSide.choose([-1.51, 0, 1], 0, 40, "daisy"), "F'");
+
+import { attention, lit } from "./src/direction.js";
+import { Cube, stickerGeometry } from "./src/engine/cube.js";
+// Preserve the flower on top, without turning the side of a completed
+// petal into another tap target. Test both quest and movie focus policies.
+const flower = new Cube().turn("x2").turn("F2");
+for (const before of [
+  flower,
+  flower.turn("U"),
+  flower.turn("y"),
+  flower.turn("F2"),
+]) {
+  const ids = candidates(before);
+  for (const props of [
+    { progress: "daisy", focus: ids },
+    { progress: "daisy", focus: ids.slice(0, 1) },
+    { step: 0, focus: ids.slice(0, 1) },
+  ]) {
+    const beat = { before, ...props };
+    const mode = attention(beat);
+    assert.deepEqual(mode.ids, props.focus);
+    for (const s of stickerGeometry) {
+      const completed =
+        s.face === "U" &&
+        (s.position === "U" ||
+          (s.position.length === 2 && before.sticker(s.position, "U") === "W"));
+      assert.equal(
+        lit(mode, beat, s),
+        completed || props.focus.includes(before.piece(s.position)),
+      );
+    }
+  }
+}
+console.log("Daisy center, completed petals and active edge lighting passed");

@@ -2,7 +2,7 @@ import { Cube, IS, MIRIS, inverse } from "./engine/cube.js";
 import {
   daisyDone,
   whiteCrossDone,
-  U_EDGES,
+  petals,
   D_EDGES,
 } from "./engine/conditions.js";
 import { scramble } from "./engine/scramble.js";
@@ -12,8 +12,8 @@ const home = new Cube().turn("x2");
 export const board = (seed) => home.apply(scramble({ seed }).moves);
 export const trials = [IS, MIRIS, [...IS, ...MIRIS]];
 export const trialBoard = (i) => home.apply(inverse(trials[i]));
-export const petals = (c) =>
-  U_EDGES.filter((p) => c.sticker(p, "U") === "W").length;
+export { petals };
+export { candidates, workingGrip, lift } from "./engine/daisy.js";
 export const matches = (c) => D_EDGES.filter((p) => c.isSolved(p)).length;
 export function practiceBoard() {
   let c;
@@ -74,70 +74,6 @@ export class Attempt {
   }
 }
 
-// The learner chooses the edge. Follow its two colors through regrips and
-// recalculate after each turn, including a detour or an undo.
-export function candidates(c) {
-  return [
-    "FR",
-    "LF",
-    "RB",
-    "BL",
-    "UF",
-    "UR",
-    "UL",
-    "UB",
-    "DF",
-    "DR",
-    "DL",
-    "DB",
-  ]
-    .filter(
-      (p) =>
-        c.piece(p).includes("W") &&
-        (!p.includes("U") || c.sticker(p, "U") !== "W"),
-    )
-    .map((p) => c.piece(p));
-}
-export function lift(c, id) {
-  const p = c.locate(id);
-  if (!candidates(c).includes(id)) return;
-  const grip = {
-    RB: "y",
-    BL: "y'",
-    UR: "y",
-    UL: "y'",
-    UB: "y2",
-    DR: "y",
-    DL: "y'",
-    DB: "y2",
-  }[p];
-  if (grip) return { token: grip, id, rule: "bring-front" };
-  if (p === "UF") return { token: "F", id, rule: "lower-flipped-top" };
-  const token =
-    p === "DF"
-      ? c.sticker(p, "D") === "W"
-        ? "F2"
-        : "F"
-      : p === "FR"
-        ? c.sticker(p, "F") === "W"
-          ? "R"
-          : "F'"
-        : c.sticker(p, "F") === "W"
-          ? "L'"
-          : "F";
-  const slot = "U" + token[0];
-  if (c.sticker(slot, "U") === "W") {
-    const setup = ["U", "U'", "U2"].find(
-      (m) => c.turn(m).sticker(slot, "U") !== "W",
-    );
-    return { token: setup, id, risk: token, rule: "lift-with-space" };
-  }
-  return {
-    token,
-    id,
-    rule: p === "DF" && token === "F" ? "raise-from-bottom" : "lift",
-  };
-}
 export function crossMove(c) {
   if (whiteCrossDone(c)) return;
   if (petals(c) + matches(c) === 4) {
@@ -155,22 +91,4 @@ export function crossMove(c) {
     }
   }
   return guide(c, true)[0];
-}
-
-// Move a white edge to the working face without changing its layer.
-// Middle edges can face two ways. Put white on F for a vertical lift.
-export function workingGrip(c, id) {
-  if (!candidates(c).includes(id))
-    throw new RangeError("Select an unfinished white edge");
-  for (const token of ["", "y", "y'", "y2"]) {
-    const next = token ? c.turn(token) : c;
-    const p = next.locate(id);
-    if (
-      p === "UF" ||
-      p === "DF" ||
-      (p.includes("F") && next.sticker(p, "F") === "W")
-    )
-      return token;
-  }
-  throw new Error("No working pose");
 }
