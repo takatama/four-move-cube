@@ -36,6 +36,7 @@ export function guide(c, cross) {
 }
 export class Attempt {
   constructor(start) {
+    this.initial = start;
     this.history = [start];
     this.tokens = [];
   }
@@ -49,6 +50,18 @@ export class Attempt {
     this.tokens.push(token);
     this.history.push(this.cube.turn(token));
   }
+  // Keep past moves in the current reference frame. Undo then turns the
+  // same physical face even if the learner chose a new front in between.
+  regrip(token) {
+    if (!token) return;
+    const offset = ["", "y", "y2", "y'"].indexOf(token);
+    if (offset < 1) throw new RangeError("Expected a horizontal regrip");
+    const ring = "FLBR";
+    this.history = this.history.map((c) => c.turn(token));
+    this.tokens = this.tokens.map((m) =>
+      m.replace(/^[FLBR]/, (f) => ring[(ring.indexOf(f) + offset) % 4]),
+    );
+  }
   undo() {
     if (this.count) {
       this.tokens.pop();
@@ -56,7 +69,7 @@ export class Attempt {
     }
   }
   reset() {
-    this.history.length = 1;
+    this.history = [this.initial];
     this.tokens.length = 0;
   }
 }
@@ -142,4 +155,22 @@ export function crossMove(c) {
     }
   }
   return guide(c, true)[0];
+}
+
+// Move a white edge to the working face without changing its layer.
+// Middle edges can face two ways. Put white on F for a vertical lift.
+export function workingGrip(c, id) {
+  if (!candidates(c).includes(id))
+    throw new RangeError("Select an unfinished white edge");
+  for (const token of ["", "y", "y'", "y2"]) {
+    const next = token ? c.turn(token) : c;
+    const p = next.locate(id);
+    if (
+      p === "UF" ||
+      p === "DF" ||
+      (p.includes("F") && next.sticker(p, "F") === "W")
+    )
+      return token;
+  }
+  throw new Error("No working pose");
 }

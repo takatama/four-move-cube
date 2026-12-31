@@ -1,10 +1,12 @@
 import { preview as riskPreview } from "./preview.js";
+import { CUBIE_SPACING } from "./studio.js";
 import { draw } from "./view.js";
 import { unlock, playSnap, playShimmer } from "./sfx.js";
 import { muted, setMuted } from "./sound.js";
 import {
   Attempt,
   candidates,
+  workingGrip,
   lift,
   crossMove,
   board,
@@ -151,7 +153,7 @@ let selected, warningTimer;
 const free = () => level === 8 || level === 9;
 const daisy = () => level === 5 || level === 8;
 const picking = () => daisy() && !selected && !done && !preview;
-function selectEdge(id) {
+async function selectEdge(id) {
   if (!candidates(run.cube).includes(id)) {
     $("#toast").textContent = t(
       "まだ上を向いていない白い辺を選ぼう",
@@ -159,9 +161,38 @@ function selectEdge(id) {
     );
     return;
   }
+  setBusy(true);
   selected = id;
   toast = "";
-  hint = false;
+  hint = buttonsOpen = false;
+  const token = workingGrip(run.cube, id);
+  const target = token ? run.cube.turn(token) : run.cube;
+  const homeYaw = target.locate(id) === "LF" ? -0.48 : 0.48;
+  // Animate in the old frame and switch coordinates only on landing.
+  const destination =
+    homeYaw + (["", "y", "y2", "y'"].indexOf(token) * Math.PI) / 2;
+  const from = yaw,
+    tilt = pitch,
+    delta = Math.atan2(
+      Math.sin(destination - from),
+      Math.cos(destination - from),
+    );
+  $("#message").textContent = t(
+    "黄色を上に、選んだ辺を手前に持ち替えます。",
+    "Hold yellow on top and bring your edge to the front.",
+  );
+  $("#toast").textContent = "";
+  const b = beat();
+  await animate(280, (k) => paint({ ...b, pulse: Math.sin(Math.PI * k) }));
+  await animate(520 + Math.abs(delta) * 120, (k) => {
+    yaw = from + delta * k;
+    pitch = tilt + (0.48 - tilt) * k;
+    paint({ ...b, pulse: 0 });
+  });
+  run.regrip(token);
+  yaw = homeYaw;
+  pitch = 0.48;
+  setBusy(false);
   render();
 }
 const cross = () => level === 6 || level === 9;
@@ -320,7 +351,11 @@ canvas.onpointerdown = (e) => {
             Math.max(24, Math.min(rect.width, rect.height) * 0.095),
         ));
   const inspect =
-    preview || done || (!isTurn() && !exploring()) || (!p && !near);
+    picking() ||
+    preview ||
+    done ||
+    (!isTurn() && !exploring()) ||
+    (!p && !near);
   setBusy(true);
   drag = {
     x: e.clientX,
@@ -338,6 +373,9 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onpointermove = (e) => {
   if (e.pointerId !== drag?.id || !drag.inspect) return;
+  const distance = Math.hypot(e.clientX - drag.x, e.clientY - drag.y);
+  if (picking() && !drag.moved && distance < 7) return;
+  drag.moved = true;
   yaw = drag.yaw + (drag.x - e.clientX) * 0.015;
   pitch = Math.max(
     -1.57,
@@ -352,6 +390,18 @@ async function release(e) {
   const dx = e.clientX - d.x,
     dy = e.clientY - d.y,
     swipe = Math.hypot(dx, dy) >= 14;
+  if (picking()) {
+    setBusy(false);
+    if (e.type !== "pointerup" || d.moved || swipe || !d.p) return;
+    const [x, y, z] = d.p.map((v) => Math.round(v / CUBIE_SPACING));
+    const pos =
+      (x > 0 ? "R" : x < 0 ? "L" : "") +
+      (y > 0 ? "U" : y < 0 ? "D" : "") +
+      (z > 0 ? "F" : z < 0 ? "B" : "");
+    if (pos.length === 2) return selectEdge(run.cube.piece(pos));
+    $("#toast").textContent = t("光っている辺をタップ", "Tap a bright edge");
+    return;
+  }
   if (d.inspect) {
     if (Math.abs(yaw - d.yaw) + Math.abs(pitch - d.pitch) > 0.005) {
       const a = yaw,
@@ -369,20 +419,6 @@ async function release(e) {
   }
   setBusy(false);
   if (e.type !== "pointerup") return;
-  if (picking()) {
-    const [x, y, z] = d.p.map((v) => Math.round(v));
-    const pos =
-      (x > 0 ? "R" : x < 0 ? "L" : "") +
-      (y > 0 ? "U" : y < 0 ? "D" : "") +
-      (z > 0 ? "F" : z < 0 ? "B" : "");
-    if (pos.length === 2) selectEdge(run.cube.piece(pos));
-    else
-      $("#toast").textContent = t(
-        "白い辺か、下の色をタップ",
-        "Tap a white edge or its color below",
-      );
-    return;
-  }
   let token;
   if (d.token) {
     const [a, , b] = d.cam.arrow(d.token);
@@ -484,6 +520,7 @@ async function move(token, undo = false) {
   playSnap(b, reduced.matches ? 0 : ms * 0.94);
   await animate(ms, (k) => paint(b, k));
   if (undo) run.undo();
+  else if (daisy() && token.startsWith("y")) run.regrip(token);
   else run.move(token);
   if (daisy() && (undo || !candidates(run.cube).includes(selected)))
     selected = null;
@@ -515,7 +552,7 @@ async function move(token, undo = false) {
   } else if (done && level < 3) await victory();
   else if (done && level >= 5)
     await look(0.46, level === 7 ? -0.72 : cross() ? -0.91 : 1.04);
-  else if (undo && isTurn())
+  else if (undo && isTurn() && !daisy())
     await look(
       level === 1 || (level === 2 && run.count >= 4) ? -0.48 : 0.48,
       0.48,
@@ -586,7 +623,7 @@ function explain(a) {
   );
 }
 function showGoal(intro = false) {
-  const initial = run.history[0];
+  const initial = run.initial;
   preview = {
     intro,
     cube: initial.apply(guide(initial, cross()).map((a) => a.token)),
@@ -676,8 +713,8 @@ function guided() {
   if (picking()) {
     $("#title").textContent = t("白い辺を選ぼう", "Choose a white edge");
     $("#message").textContent = t(
-      "光っている辺をタップ。裏側の辺は、白と組になった色でも選べます。",
-      "Tap a bright edge or choose its other color below.",
+      "ドラッグで裏や下を見て、光る辺をタップ。下の色からも選べます。",
+      "Drag to see behind or underneath. Tap a bright edge or its color below.",
     );
     $("#actions").className = "choices";
     for (const id of candidates(run.cube)) {
@@ -694,6 +731,7 @@ function guided() {
     );
     tool(t("選び直す", "Reselect"), () => {
       selected = null;
+      toast = "";
       hint = false;
       render();
     });
@@ -1067,13 +1105,18 @@ function render() {
   clearTimeout(nudge);
   $("#finger").hidden = true;
   $("#stage").dataset.turn = "";
+  $("#stage").dataset.mode = picking()
+    ? "explore"
+    : daisy() && selected && !preview
+      ? "turn"
+      : "other";
   $("#actions").replaceChildren();
   $("#tools").replaceChildren();
   $("#meter").replaceChildren();
   $("#actions").className = "";
   $("#toast").textContent =
     toast ||
-    (free() && !done
+    (free() && !done && !picking()
       ? t("外側をドラッグして裏を見る", "Drag outside to inspect")
       : "");
   $("#tag").textContent =
@@ -1102,7 +1145,7 @@ function render() {
   else if (isTurn()) guided();
   else if (level === 3) discovery();
   else question();
-  tool(t("やり直す", "Restart"), () => start(level, run.history[0]));
+  tool(t("やり直す", "Restart"), () => start(level, run.initial));
   paint();
   showGesture();
   const a = nextMove();

@@ -87,3 +87,36 @@ for (let seed = 0; seed < 300; seed++) {
   }
 }
 console.log("Choice-dependent routes and aligned petals passed");
+
+import { workingGrip } from "./src/quest-model.js";
+import { inverse } from "./src/engine/cube.js";
+for (let seed = 0; seed < 300; seed++) {
+  const r = new Attempt(board(seed));
+  for (let i = 0; !daisyDone(r.cube); i++) {
+    assert(i < 4);
+    const ids = candidates(r.cube),
+      id = ids[(seed + i) % ids.length];
+    const token = workingGrip(r.cube, id),
+      n = r.count;
+    r.regrip(token);
+    assert.equal(r.count, n);
+    const p = r.cube.locate(id);
+    assert(p.includes("F"));
+    if (!/[UD]/.test(p)) assert.equal(r.cube.sticker(p, "F"), "W");
+    while (candidates(r.cube).includes(id)) r.move(lift(r.cube, id).token);
+  }
+  while (r.count) {
+    const expected = r.cube.apply(inverse([r.tokens.at(-1)]));
+    r.undo();
+    assert.equal(expected.key, r.cube.key);
+  }
+  assert(
+    ["", "y", "y2", "y'"].some((m) => r.initial.apply(m).key === r.cube.key),
+  );
+  r.reset();
+  assert.equal(r.initial.key, r.cube.key);
+}
+console.log("Auto-grip and undo passed");
+const leftSide = projection(350, 390, -0.48, 0.48);
+assert.equal(leftSide.choose([-1.51, 0, 1], 0, -40, "daisy"), "F");
+assert.equal(leftSide.choose([-1.51, 0, 1], 0, 40, "daisy"), "F'");

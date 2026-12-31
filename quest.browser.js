@@ -1,3 +1,4 @@
+import { projection } from "./src/quest-touch.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -67,6 +68,40 @@ try {
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
       await click("#actions button");
+      if (i === 5) {
+        const stage = page.locator("#stage");
+        const mode = () => stage.getAttribute("data-mode");
+        const tapAt = async (yaw, pitch, point) => {
+          const rect = await page.locator("canvas").boundingBox();
+          const [x, y] = projection(rect.width, rect.height, yaw, pitch).screen(
+            point,
+          );
+          await page.mouse.click(rect.x + x, rect.y + y);
+          assert.equal(await mode(), "turn");
+          assert(await page.locator("#tools button").first().isDisabled());
+        };
+        // Drag on the cube, release, then tap the formerly hidden white
+        // sticker of UL. A spring return would hit a different piece.
+        await swipe(0.42, 0.5, 137, 0);
+        assert.equal(await mode(), "explore");
+        await snap("left-search");
+        await tapAt(0.48 - 137 * 0.015, 0.48, [-1.51, 1, 0]);
+        assert.match(await page.innerText("h1"), /緑/);
+        await page.getByText("やり直す", { exact: true }).click();
+        await click("#actions button");
+        await swipe(0.5, 0.55, 0, -150);
+        await snap("underside");
+        await tapAt(0.48, -1.57, [1, -1.51, 0]);
+        assert.match(await page.innerText("h1"), /青/);
+        await snap("blue-working");
+        await page.getByText("選び直す", { exact: true }).click();
+        assert.equal(await mode(), "explore");
+        await click('[data-color="O"]');
+        await click("#actions .turn");
+        assert.equal(await mode(), "explore");
+        await click("#tools button");
+        assert.equal(await mode(), "explore");
+      }
       if (i === 8) {
         await click(".swatch");
         await swipe(0.5, 0.4, -50, 0);

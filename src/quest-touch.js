@@ -49,7 +49,7 @@ export function projection(w, h, yaw, pitch) {
     return d ? (((x - a) * dx + (y - b) * dy) / d) * Math.sign(turns) : 0;
   }
   function choose(p, dx, dy, mode) {
-    // The working pose shows front, top and right. A straight swipe on
+    // The working pose shows the front, top and one side. A straight swipe on
     // the front right column must never be mistaken for a front-face twist.
     const [x, y, z] = p.map((v) => Math.round(v / gap));
     const face = p.map(Math.abs).indexOf(Math.max(...p.map(Math.abs)));
@@ -75,7 +75,8 @@ export function projection(w, h, yaw, pitch) {
     }
     if (face !== 1 && horizontal)
       return direction(top, top === "D" || top === "Dw" ? dx > 0 : dx < 0);
-    if (face === 0) return direction(rim, rim === "F" ? dy > 0 : dy < 0);
+    if (face === 0)
+      return direction(rim, rim === "F" ? x * dy > 0 : x * dy < 0);
     if (face === 1 && horizontal)
       return direction(rim, rim === "F" ? dx > 0 : dx < 0);
     if (mode === "cross") return column ? "F2" : undefined;
