@@ -149,6 +149,7 @@ try {
     await click("#actions button");
   }
   await click("#map");
+  assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
   await page.goto("http://localhost/en/quest/");
   assert.match(await page.innerText("h1"), /4 moves/);

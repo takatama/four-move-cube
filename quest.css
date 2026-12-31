@@ -600,3 +600,44 @@ body[data-page="quest"][data-scene="won"] {
 #tools button[data-mode] {
   color: var(--gold);
 }
+
+#actions.slot-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.slot-option,
+.slot-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slot-option {
+  gap: 8px;
+  font-size: clamp(13px, 3.8vw, 16px);
+  padding: 0 4px;
+}
+.slot-option:only-child {
+  grid-column: 1/-1;
+}
+.slot-option span {
+  gap: 2px;
+}
+.slot-option i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+#actions .slot-option,
+#actions .decision {
+  background: #ffffff0b;
+  border-color: #ffffff36;
+}
+@media (max-height: 620px) {
+  #actions .slot-option {
+    min-height: 36px;
+  }
+  .slot-option {
+    font-size: 12px;
+  }
+}

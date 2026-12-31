@@ -1,6 +1,6 @@
 # ４手メソッド ｜ Four Moves at a Time
 
-[次回の作業メモ　最初のスロットの独立と持ち替えの改善](NEXT.md)
+[クエストの進捗と次の観察項目](NEXT.md)
 
 初めて３×３キューブを６面そろえたい人向けの日英のレッスン。Conrad Rider 氏の [MirIS](https://cube.rider.biz/) をもとにした非公式教材です。
 

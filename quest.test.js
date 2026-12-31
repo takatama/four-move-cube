@@ -171,7 +171,6 @@ const replaySlot = (p, n = p.moves.length) =>
 assert.equal(replaySlot(pair, 5).key, insert.initial.key);
 assert.equal(replaySlot(insert).key, replaySlot(pair).key);
 assert.equal(countSlots(replaySlot(pair)), 1);
-assert.equal(countSlots(slotPlan("goal").initial), 3);
 const endPair = replaySlot(insert);
 for (const id of ["BW", "GW", "OW", "RW", "B", "R", "BR", "BRW"])
   assert(slotReferences(endPair).includes(id));
@@ -221,3 +220,69 @@ for (let seed = 0; seed < 300; seed++) {
   assert(countSlots(c) >= 3);
 }
 console.log("Backward chaining and 300 live white crosses passed");
+
+import {
+  checks,
+  slotProgress,
+  slotPage,
+  slotAtPoint,
+  nextCross,
+  withFirstSlot,
+  yellowExample,
+} from "./src/slot-progress.js";
+import { planSlot } from "./src/engine/solver.js";
+import { workSlots, slotAt } from "./src/engine/conditions.js";
+import { IS as rightSet } from "./src/engine/cube.js";
+assert.deepEqual(
+  checks.map((c) => slotProgress(c).count),
+  [2, 3, 2, 4],
+);
+assert.deepEqual(
+  checks.map((c) => slotProgress(c).ready),
+  [false, true, false, true],
+);
+assert(
+  checks[2].isSolved("DFR") &&
+    !checks[2].isSolved("FR") &&
+    checks[2].piece("FR") === "BR",
+);
+assert(!slotProgress(checks[3].turn("D")).ready);
+assert.equal(slotPage("challenge", checks[3]).phase, "won");
+assert(slotProgress(checks[3]).work);
+assert.equal(slotPage("first", checks[3]).phase, "won");
+assert.equal(yellowExample.sticker("FR", "F"), "Y");
+assert.equal(
+  yellowExample.apply(rightSet).locate(yellowExample.piece("FR")),
+  "UB",
+);
+assert.equal(yellowExample.apply(rightSet).sticker("UB", "U"), "Y");
+assert.equal(countSlots(slotPlan("goal").initial), 1);
+let attempts = 0;
+for (let seed = 0; seed < 300; seed++) {
+  let c = board(seed);
+  for (const cross of [false, true])
+    c = c.apply(guide(c, cross).map((a) => a.token));
+  const protectedIds = workSlots(c)
+    .filter((s) => s.solved)
+    .map((s) => s.id);
+  for (const s of workSlots(c)) {
+    if (s.solved) {
+      assert.deepEqual(planSlot(c, s.id), []);
+      continue;
+    }
+    assert.equal(slotAtPoint(c, [...s.corner].reverse().join("")).id, s.id);
+    const route = slotPlan("first", c, s.id);
+    const result = replaySlot(route);
+    assert(whiteCrossDone(result) && slotAt(result, s.id).solved);
+    assert(protectedIds.every((id) => slotAt(result, id).solved));
+    assert.equal(slotPage("extend", result).initial.key, result.key);
+    attempts++;
+  }
+}
+const fresh = nextCross(checks[0]);
+assert(whiteCrossDone(fresh) && countSlots(fresh) === 0);
+assert(countSlots(withFirstSlot(fresh)) >= 1);
+console.log(
+  attempts,
+  "selected slots, white cross protection, progress quiz and yellow example passed",
+);

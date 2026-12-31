@@ -1,6 +1,11 @@
 import { Cube, IS, MIRIS, inverse, pieceKey } from "./engine/cube.js";
-import { whiteCrossDone, workSlots, D_EDGES } from "./engine/conditions.js";
-import { planStep } from "./engine/solver.js";
+import {
+  whiteCrossDone,
+  workSlots,
+  D_EDGES,
+  slotAt,
+} from "./engine/conditions.js";
+import { planStep, planSlot } from "./engine/solver.js";
 
 export const lessons = [
   "skills",
@@ -12,7 +17,7 @@ export const lessons = [
   "up",
   "compare",
   "mirror",
-  "challenge",
+  "first",
 ];
 // Share the entire suffix, including the change of grip. At each checkpoint
 // the learner sees the very same stickers as at the previous starting point.
@@ -67,26 +72,26 @@ export function slotReferences(cube) {
   ];
 }
 export const countSlots = (c) => workSlots(c).filter((s) => s.solved).length;
-export function slotPlan(kind, cross) {
+export function slotPlan(kind, cross, target) {
   if (kind === "goal") {
-    // Start from a complete cube and open exactly one slot.
-    return { initial: new Cube().turn("x2").apply(IS), moves: [] };
+    return { initial: redFront, moves: [] };
   }
   if (kind === "skills" || kind === "compare")
     return { initial: ready, moves: [] };
   let initial, actions;
-  if (kind === "challenge") {
+  if (kind === "challenge" || kind === "first") {
     if (!whiteCrossDone(cross) || cross.center("U") !== "Y")
       throw Error("White cross required");
     initial = cross;
-    actions =
-      countSlots(cross) >= 3
+    const route = target
+      ? planSlot(cross, target)
+      : countSlots(cross) >= 3
         ? []
-        : planStep(cross, "three-slots").map((a) => {
-            if (a.step !== "three-slots")
-              throw Error("Unexpected step in slot plan");
-            return [a.rule, a.operations.map((o) => o.token), a.workSlot];
-          });
+        : planStep(cross, "three-slots");
+    actions = route.map((a) => {
+      if (a.step !== "three-slots") throw Error("Unexpected step in slot plan");
+      return [a.rule, a.operations.map((o) => o.token), a.workSlot];
+    });
   } else {
     const [end, groups] = drill[kind];
     initial = end.apply(inverse(groups.flatMap((g) => g[1])));
@@ -132,9 +137,11 @@ export function slotPlan(kind, cross) {
   }
   if (
     !whiteCrossDone(cube) ||
-    (kind === "challenge"
-      ? countSlots(cube) < 3
-      : cube.key !== drill[kind][0].key)
+    (target
+      ? !slotAt(cube, target)?.solved
+      : kind === "challenge"
+        ? countSlots(cube) < 3
+        : cube.key !== drill[kind][0].key)
   )
     throw Error("Slot goal missed");
   return { initial, moves };

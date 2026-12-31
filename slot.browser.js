@@ -48,7 +48,7 @@ const snap = async (name) => {
 try {
   await page.goto("http://localhost/ja/quest/");
   await click("#map");
-  await page.getByText("03　3つのスロット", { exact: true }).first().click();
+  await page.getByText("03　最初のスロット", { exact: true }).first().click();
   const title = () => page.innerText("h1");
   const go = async (n = 1) => {
     for (let i = 0; i < n; i++) await click("#actions button");
@@ -143,12 +143,62 @@ try {
   await right();
   await snap("mirror3");
   await go();
-  for (let i = 0; i < 100 && !/3か所、完成！/.test(await title()); i++) {
+  const solveUntil = async (re) => {
+    for (let i = 0; i < 100 && !re.test(await title()); i++) {
+      await go();
+      if ((await page.innerText("#toast")).includes("右の技")) await right();
+    }
+    assert.match(await title(), re);
+  };
+  await snap("pickSlot");
+  const open = page.locator("[data-slot]");
+  assert.equal(await open.count(), 4);
+
+  const startBox = await page.locator("#stage > canvas").boundingBox();
+  const [sx, sy] = projection(
+    startBox.width,
+    startBox.height,
+    0.58,
+    0.24,
+  ).screen([1.02, 0, 1.51]);
+  await page.mouse.click(startBox.x + sx, startBox.y + sy);
+  assert.equal(await open.count(), 0);
+  await solveUntil(/ひと組、完成/);
+  await snap("firstWon");
+  await page.getByText("もう一度練習", { exact: true }).click();
+  assert.equal(await open.count(), 4);
+  await open.last().click();
+  await solveUntil(/ひと組、完成/);
+  await go();
+  assert.match(await page.innerText("#tag"), /04 . 08/);
+  // Solving the chosen pair can complete a second slot incidentally.
+  const completed = Number(
+    (await page.innerText("#meter")).match(/([1-4])か所完成/)[1],
+  );
+  assert(
+    (await page.innerText("#meter")).includes(
+      "あと" + Math.max(0, 3 - completed) + "か所",
+    ),
+  );
+  await snap("extend");
+  await go();
+  for (const [index, answer] of [false, true, false, true].entries()) {
+    await snap("check" + index);
+    await click('[data-answer="' + answer + '"]');
+    assert.match(await page.innerText("#toast"), /正解/);
+    if (index === 2) await snap("reverseEdge");
     await go();
-    if ((await page.innerText("#toast")).includes("右の技")) await right();
   }
-  assert.match(await title(), /3か所、完成/);
-  await snap("end3");
+  assert.equal(await open.count(), completed >= 3 ? 0 : 4 - completed);
+  await solveUntil(/[34]か所、完成/);
+  await snap("end4");
+  await go();
+  await snap("beforeYellow");
+  await go();
+  await snap("afterYellow");
+  assert.match(await page.innerText("#actions"), /黄色十字/);
+  await page.getByText("自分の盤面へ", { exact: true }).click();
+  assert.match(await title(), /[34]か所、完成/);
   for (const lang of ["ja", "en"]) {
     await page.goto("http://localhost/" + lang + "/quest/");
     await click("#map");
@@ -180,6 +230,29 @@ try {
     const [x, y] = cam.screen([-1.02, -1.02, 1.51]);
     await page.mouse.click(box.x + x, box.y + y);
     assert.match(await page.innerText("h1"), /あと2回|2 sets/);
+    for (const step of ["03", "04"]) {
+      await click("#map");
+      await page
+        .locator("#list button")
+        .filter({ hasText: new RegExp("^" + step) })
+        .first()
+        .click();
+      await ready();
+      assert((await page.innerText("#tag")).includes(step + " / 08"));
+      if (step === "03") await go();
+      await click(
+        step === "03" ? "#tools button:last-child" : "#actions button",
+      );
+      await ready();
+      for (const [width, height] of [
+        [320, 510],
+        [667, 320],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await snap(lang + width + "step" + step);
+      }
+      await page.setViewportSize({ width: 390, height: 720 });
+    }
   }
   assert.deepEqual(errors, []);
   console.log("Slot quests passed");

@@ -244,73 +244,88 @@ function extract(run, piece, type) {
   );
 }
 
+// Both the automatic lesson and learner-chosen targets use the same insertion.
+function solveSlot(run, slot) {
+  const cube = run.cube;
+  const slots = workSlots(cube);
+  const protectedIds = slots
+    .filter((slot) => slot.solved)
+    .map((slot) => slot.id);
+  const corner = cube.home(slot.corner);
+  const edge = slot.id;
+  run.work = slot.id;
+
+  // An edge already at home may be lifted by the corner insertion.
+  if (
+    !cube.locate(edge).includes("U") &&
+    !samePosition(cube.locate(edge), slot.edge)
+  )
+    extract(run, edge, "edge");
+  if (!run.cube.isSolved(slotAt(run.cube, slot.id).corner)) {
+    if (!run.cube.locate(corner).includes("U")) extract(run, corner, "corner");
+    insertCorner(run, slot.id, corner, "corner");
+  }
+  if (!slotAt(run.cube, slot.id).solved) {
+    if (!run.cube.locate(edge).includes("U")) {
+      extract(run, edge, "edge");
+      if (!run.cube.isSolved(slotAt(run.cube, slot.id).corner))
+        insertCorner(run, slot.id, corner, "corner");
+    }
+    const position = run.cube.locate(edge);
+    if (!position.includes("U"))
+      throw new StepBlocked("組にするエッジが上段にありません");
+    const color = run.cube.sticker(position, sides(position)[0]);
+    const setup = align(run.cube, "U", (next) =>
+      sides(next.locate(edge)).some((face) => next.center(face) === color),
+    );
+    const hand = gripHand(run.cube.apply(setup), slot.id, color);
+    let alignment = [...setup, ...hand.grip];
+    // Keep the front edge still, as in scene 28. Accept only an exact
+    // equivalence, including centers, corner orientations and the back.
+    if (!run.legacy && position === "UF" && alignment.length > 1) {
+      const target = run.cube.apply(alignment).key;
+      alignment =
+        offsets("Dw").find((m) => run.cube.apply(m).key === target) ??
+        alignment;
+    }
+    run.act(
+      `pair-${hand.hand}`,
+      "エッジの側面色をセンターに合わせ、白コーナーを上段へ上げて組にします。",
+      [...alignment, ...hand.algorithm],
+      [position, run.cube.locate(corner)],
+    );
+    insertCorner(run, slot.id, corner, "pair");
+  }
+  if (
+    !slotAt(run.cube, slot.id).solved ||
+    protectedIds.some((id) => !slotAt(run.cube, id).solved) ||
+    !STEPS[1].end(run.cube)
+  ) {
+    throw new StepBlocked("スロット挿入で白十字または完成スロットが崩れました");
+  }
+}
+
+export function planSlot(cube, id) {
+  if (cube.center("U") !== "Y" || !STEPS[1].end(cube))
+    throw new RangeError("White cross required");
+  const target = slotAt(cube, id);
+  if (!target) throw new RangeError("Unknown slot");
+  if (target.solved) return [];
+  const run = decisionRun(cube, "three-slots");
+  solveSlot(run, target);
+  return run.history;
+}
+
 function threeSlots(run, reserved) {
   while (
     reserved
       ? !STEPS[2].end(run.cube, reserved)
       : workSlots(run.cube).filter((slot) => slot.solved).length < 3
   ) {
-    const cube = run.cube;
-    const slots = workSlots(cube);
-    const protectedIds = slots
-      .filter((slot) => slot.solved)
-      .map((slot) => slot.id);
-    const slot = slots.find((item) => !item.solved && item.id !== reserved);
-    const corner = cube.home(slot.corner);
-    const edge = slot.id;
-    run.work = slot.id;
-
-    // An edge already at home may be lifted by the corner insertion.
-    if (
-      !cube.locate(edge).includes("U") &&
-      !samePosition(cube.locate(edge), slot.edge)
-    )
-      extract(run, edge, "edge");
-    if (!run.cube.isSolved(slotAt(run.cube, slot.id).corner)) {
-      if (!run.cube.locate(corner).includes("U"))
-        extract(run, corner, "corner");
-      insertCorner(run, slot.id, corner, "corner");
-    }
-    if (!slotAt(run.cube, slot.id).solved) {
-      if (!run.cube.locate(edge).includes("U")) {
-        extract(run, edge, "edge");
-        if (!run.cube.isSolved(slotAt(run.cube, slot.id).corner))
-          insertCorner(run, slot.id, corner, "corner");
-      }
-      const position = run.cube.locate(edge);
-      if (!position.includes("U"))
-        throw new StepBlocked("組にするエッジが上段にありません");
-      const color = run.cube.sticker(position, sides(position)[0]);
-      const setup = align(run.cube, "U", (next) =>
-        sides(next.locate(edge)).some((face) => next.center(face) === color),
-      );
-      const hand = gripHand(run.cube.apply(setup), slot.id, color);
-      let alignment = [...setup, ...hand.grip];
-      // Keep the front edge still, as in scene 28. Accept only an exact
-      // equivalence, including centers, corner orientations and the back.
-      if (!run.legacy && position === "UF" && alignment.length > 1) {
-        const target = run.cube.apply(alignment).key;
-        alignment =
-          offsets("Dw").find((m) => run.cube.apply(m).key === target) ??
-          alignment;
-      }
-      run.act(
-        `pair-${hand.hand}`,
-        "エッジの側面色をセンターに合わせ、白コーナーを上段へ上げて組にします。",
-        [...alignment, ...hand.algorithm],
-        [position, run.cube.locate(corner)],
-      );
-      insertCorner(run, slot.id, corner, "pair");
-    }
-    if (
-      !slotAt(run.cube, slot.id).solved ||
-      protectedIds.some((id) => !slotAt(run.cube, id).solved) ||
-      !STEPS[1].end(run.cube)
-    ) {
-      throw new StepBlocked(
-        "スロット挿入で白十字または完成スロットが崩れました",
-      );
-    }
+    const target = workSlots(run.cube).find(
+      (item) => !item.solved && item.id !== reserved,
+    );
+    solveSlot(run, target);
   }
   const work = workSlots(run.cube).find((slot) => !slot.solved);
   run.work = reserved ?? work?.id ?? workSlots(run.cube)[0].id;
