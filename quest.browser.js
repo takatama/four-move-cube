@@ -47,17 +47,46 @@ const snap = async (name) => {
 try {
   await page.goto("http://localhost/ja/quest/");
   await snap("start");
-  await click("#actions button");
+  const swipe = async (x, y, dx, dy) => {
+    const box = await page.locator("canvas").boundingBox();
+    const a = box.x + x * box.width,
+      b = box.y + y * box.height;
+    await page.mouse.move(a, b);
+    await page.mouse.down();
+    await page.mouse.move(a + dx, b + dy);
+    await page.mouse.up();
+  };
+  await swipe(0.5, 0.4, 50, 0);
+  assert.match(await page.innerText("h1"), /あと4手/);
+  await swipe(0.5, 0.4, -50, 0);
+  assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
   for (let i = 0; i < 10; i++) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
+      assert.match(await page.innerText("h1"), /デイジー|白十字/);
+      await click("#actions button");
+      if (i === 8) {
+        await swipe(0.5, 0.4, -50, 0);
+        assert(await page.locator("#tools button").first().isEnabled());
+        await click("#tools button");
+      }
       await click("#meter button");
       assert.match(await page.innerText("h1"), /見本/);
       await click("#actions button");
     }
-    if (i === 3) await click("#actions button");
+    if (i === 3) {
+      await click("#actions button");
+      await snap("axis");
+      await swipe(0.5, 0.5, 100, 70);
+      await snap("axis2");
+      await click("#actions button");
+      await snap("ghost");
+      await swipe(0.5, 0.4, -50, 0);
+      await click("#tools button:nth-child(2)");
+      await snap("blue");
+    }
     if ([3, 4, 7].includes(i)) {
       await click("#actions button");
       await click("#actions button:nth-child(2)");

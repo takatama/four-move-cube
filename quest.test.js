@@ -45,3 +45,24 @@ for (let seed = 0; seed < 300; seed++) {
   assert(whiteCrossDone(c.turn("D").turn("D'")));
 }
 console.log("Three trials and 300 two-stage challenges passed");
+
+import { projection } from "./src/quest-touch.js";
+for (const [w, h] of [
+  [320, 200],
+  [580, 480],
+  [330, 460],
+]) {
+  const { choose, hit, screen } = projection(w, h, 0.48, 0.48);
+  const front = (x, y) => hit(...screen([x, y, 1.51]));
+  for (const x of [-1, 0, 1]) {
+    assert.equal(choose(front(x, 1), -50, 0, "daisy"), "U");
+    assert.equal(choose(front(x, -1), 50, 0, "cross"), "Dw");
+  }
+  for (const y of [-1, 0, 1]) {
+    assert.equal(choose(front(1, y), 0, -50, "daisy"), "R");
+    assert.equal(choose(front(-1, y), 0, -50, "daisy"), "L'");
+    assert.equal(choose(front(1, y), 0, -50, "cross"), "F2");
+  }
+  assert.equal(choose(hit(...screen([0, 1.51, 1])), 50, 0, "daisy"), "F");
+  assert.equal(choose(hit(...screen([1.51, 0, 1])), 0, -50, "daisy"), "F'");
+}

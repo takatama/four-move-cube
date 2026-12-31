@@ -312,6 +312,7 @@ function studio() {
           : color === b.before.center(face) && (!b.token || !t));
       mark.scale.setScalar(Math.max(0, ((b.overhead || 0) - 0.83) / 0.17));
     }
+    b.effects?.(scene, root, pieces, b);
     renderer.render(scene, camera);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;

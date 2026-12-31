@@ -46,6 +46,9 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   ];
   const list = [];
   for (const { point, normal, u, v, sticker } of tiles) {
+    const outer = point.filter(Boolean).length > 1;
+    const spread = outer ? b.spread || 0 : 0;
+    if (spread === 1) continue;
     const on = move?.includes(point);
     const cv = (p) => view(spin(p, on));
     const n = cv(normal);
@@ -57,7 +60,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     )
       continue;
     const center = add(
-      point.map((x) => x * CUBIE_SPACING),
+      point.map((x) => x * CUBIE_SPACING * (1 + 0.82 * spread)),
       normal,
       SURFACE,
     );
@@ -68,7 +71,13 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
         [-1, -1],
         [-1, 1],
       ].map(([i, j]) => project(cv(add(add(center, u, i * d), v, j * d))));
-    list.push({ z: cv(center)[2], square, n, sticker });
+    list.push({
+      opacity: outer ? (1 - spread) * (b.ghost ?? 1) : 1,
+      z: cv(center)[2],
+      square,
+      n,
+      sticker,
+    });
   }
   function path(pts, r) {
     ctx.beginPath();
@@ -85,7 +94,10 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   }
   const mode = guide ? attention(b) : null;
 
-  for (const { square, n, sticker: i } of list.sort((a, b) => a.z - b.z)) {
+  for (const { square, n, opacity, sticker: i } of list.sort(
+    (a, b) => a.z - b.z,
+  )) {
+    ctx.globalAlpha = opacity;
     path(square(0.485), scale * 0.08);
     ctx.fillStyle = "#141519";
     ctx.fill();
@@ -112,6 +124,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
       continue;
     }
   }
+  ctx.globalAlpha = 1;
   if (b.showPath && b.preview?.blocked && !t)
     return drawPreview(ctx, b.preview, (p) => project(view(p)), scale);
   if (!move || t >= 0.28 || !guide || b.noArrow) return;
