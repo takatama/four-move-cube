@@ -1,58 +1,79 @@
 import { Cube, IS, MIRIS, inverse, pieceKey } from "./engine/cube.js";
-import { whiteCrossDone, workSlots } from "./engine/conditions.js";
+import { whiteCrossDone, workSlots, D_EDGES } from "./engine/conditions.js";
 import { planStep } from "./engine/solver.js";
 
 export const lessons = [
+  "skills",
   "goal",
   "insert",
   "pair",
+  "corner",
+  "extract",
+  "up",
   "compare",
   "mirror",
-  "corner",
-  "up",
-  "extract",
   "challenge",
 ];
-// Prepare one solved slot. Each drill backs up from a verified endpoint.
+// Share the entire suffix, including the change of grip. At each checkpoint
+// the learner sees the very same stickers as at the previous starting point.
 const redFront = new Cube()
   .turn("x2")
   .apply(["y", ...IS, "y", ...IS, "y", ...IS, "y2"]);
-const blueFront = redFront.turn("y'");
-const pair = [...IS, "y", ...MIRIS];
-const ready = redFront.apply(inverse(pair));
+const insert = [["insert-pair-left", MIRIS]];
+const pair = [
+  ["pair-right", IS],
+  ["insert-pair-left", ["y", ...MIRIS]],
+];
+const corner = [["insert-corner-right", IS], ...pair];
+const ready = redFront.apply(inverse(pair.flatMap(([, moves]) => moves)));
 const drill = {
-  insert: [redFront, [["insert-pair-left", MIRIS]]],
-  pair: [
-    redFront,
-    [
-      ["pair-right", IS],
-      ["insert-pair-left", ["y", ...MIRIS]],
-    ],
-  ],
+  insert: [redFront, insert],
+  pair: [redFront, pair],
+  corner: [redFront, corner],
+  extract: [redFront, [["extract-corner", IS], ...corner]],
+  up: [ready, [["insert-corner-up", [...IS, ...IS, ...IS]]]],
   mirror: [
-    blueFront,
+    redFront.turn("y'"),
     [
       ["pair-left", MIRIS],
       ["insert-pair-right", ["y'", ...IS]],
     ],
   ],
-  corner: [ready, [["insert-corner-right", IS]]],
-  up: [ready, [["insert-corner-up", [...IS, ...IS, ...IS]]]],
-  extract: [
-    ready,
-    [
-      ["extract-corner", IS],
-      ["insert-corner-right", IS],
-    ],
-  ],
 };
+export function setsLeft(plan, cursor = 0) {
+  return plan.slice(cursor).filter((m) => !m.setup && m.j === 3).length;
+}
+export function rewindTo(cube, kind) {
+  const { initial, moves } = slotPlan(kind);
+  const tokens = inverse(moves.map((m) => m.token));
+  if (cube.apply(tokens).key !== initial.key)
+    throw Error("Not the same slot endpoint");
+  return { tokens, turns: setsLeft(moves) * 4 };
+}
+// A grip or alignment is a separate action, even when the next set starts with U.
+export function actionLength(plan, index, single) {
+  const a = plan[index];
+  if (!a || a.setup || single || a.j !== 0) return 1;
+  return 4;
+}
+// Track by color, including during the two turns when a cross edge leaves D.
+export function slotReferences(cube) {
+  return [
+    ...Array.from("UDFRBL", (face) => cube.center(face)),
+    ...D_EDGES.map((p) => cube.home(p)),
+    ...workSlots(cube)
+      .filter((s) => s.solved)
+      .flatMap((s) => [s.id, cube.home(s.corner)]),
+  ];
+}
 export const countSlots = (c) => workSlots(c).filter((s) => s.solved).length;
 export function slotPlan(kind, cross) {
   if (kind === "goal") {
     // Start from a complete cube and open exactly one slot.
     return { initial: new Cube().turn("x2").apply(IS), moves: [] };
   }
-  if (kind === "compare") return { initial: ready, moves: [] };
+  if (kind === "skills" || kind === "compare")
+    return { initial: ready, moves: [] };
   let initial, actions;
   if (kind === "challenge") {
     if (!whiteCrossDone(cross) || cross.center("U") !== "Y")

@@ -571,3 +571,32 @@ body[data-page="quest"][data-scene="won"] {
   min-width: 0;
   padding-inline: 4px;
 }
+
+#actions .skill {
+  font-weight: 600;
+  border-radius: 14px;
+  letter-spacing: 0.04em;
+  color: var(--side);
+  border-color: color-mix(in srgb, var(--side) 65%, transparent);
+  background: color-mix(in srgb, var(--side) 11%, transparent);
+}
+.skill[data-side="left"] {
+  --side: var(--amber);
+}
+.skill[data-side="right"] {
+  --side: var(--ice);
+}
+#actions .skill:disabled {
+  opacity: 0.38;
+  color: #d4d4dc;
+  border-color: #62646b;
+  background: #ffffff06;
+}
+#actions .skill:enabled:only-of-type,
+#actions.sides:has(:disabled) .skill:enabled {
+  background: var(--side);
+  color: #14161a;
+}
+#tools button[data-mode] {
+  color: var(--gold);
+}

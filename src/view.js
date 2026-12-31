@@ -134,7 +134,15 @@ function studio() {
   function markers(b, mode) {
     for (const { i, s, tileMesh } of faces) {
       const normal = !mode || mode.mode === "plain";
-      const shade = normal ? "" : lit(mode, b, s) ? "+" : b.effects ? "~" : "-";
+      const shade = normal
+        ? ""
+        : lit(mode, b, s)
+          ? "+"
+          : b.reference?.includes(b.before.piece(s.position))
+            ? ""
+            : b.effects
+              ? "~"
+              : "-";
       tileMesh.material = colors[b.before.key[i] + shade];
     }
   }
@@ -276,6 +284,7 @@ function studio() {
       mode?.ids,
       mode?.centers,
       mode?.daisy,
+      b.reference,
       b.goal,
       b.follow,
       b.before.key,

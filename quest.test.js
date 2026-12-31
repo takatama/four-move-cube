@@ -155,7 +155,15 @@ for (const before of [
 }
 console.log("Daisy center, completed petals and active edge lighting passed");
 
-import { slotPlan, countSlots, lessons } from "./src/slot-lessons.js";
+import {
+  slotPlan,
+  slotReferences,
+  countSlots,
+  lessons,
+  setsLeft,
+  rewindTo,
+  actionLength,
+} from "./src/slot-lessons.js";
 const insert = slotPlan("insert"),
   pair = slotPlan("pair");
 const replaySlot = (p, n = p.moves.length) =>
@@ -164,8 +172,25 @@ assert.equal(replaySlot(pair, 5).key, insert.initial.key);
 assert.equal(replaySlot(insert).key, replaySlot(pair).key);
 assert.equal(countSlots(replaySlot(pair)), 1);
 assert.equal(countSlots(slotPlan("goal").initial), 3);
-for (const name of ["corner", "up", "extract"])
-  assert.equal(replaySlot(slotPlan(name)).key, pair.initial.key);
+const endPair = replaySlot(insert);
+for (const id of ["BW", "GW", "OW", "RW", "B", "R", "BR", "BRW"])
+  assert(slotReferences(endPair).includes(id));
+assert(!slotReferences(pair.initial).includes("BRW"));
+assert(slotReferences(replaySlot(pair, 2)).includes("RW"));
+for (const [i, name] of ["insert", "pair", "corner", "extract"].entries()) {
+  const drill = slotPlan(name);
+  assert.equal(setsLeft(drill.moves), i + 1);
+  assert.equal(replaySlot(drill).key, endPair.key);
+  const back = rewindTo(endPair, name);
+  assert.equal(back.turns, 4 * (i + 1));
+  assert.equal(endPair.apply(back.tokens).key, drill.initial.key);
+  if (i >= 2)
+    assert.equal(
+      replaySlot(drill, 4).key,
+      slotPlan(i === 2 ? "pair" : "corner").initial.key,
+    );
+}
+assert.equal(replaySlot(slotPlan("up")).key, pair.initial.key);
 for (const name of lessons.slice(1, -1))
   assert(whiteCrossDone(slotPlan(name).initial));
 for (let seed = 0; seed < 300; seed++) {
@@ -173,6 +198,18 @@ for (let seed = 0; seed < 300; seed++) {
   for (const cross of [false, true])
     c = c.apply(guide(c, cross).map((a) => a.token));
   const p = slotPlan("challenge", c);
+  for (let cursor = 0; cursor < p.moves.length;) {
+    const size = actionLength(p.moves, cursor, false);
+    assert.equal(actionLength(p.moves, cursor, true), 1);
+    const group = p.moves.slice(cursor, cursor + size);
+    if (size === 4)
+      assert.deepEqual(
+        group.map((m) => m.j),
+        [0, 1, 2, 3],
+      );
+    else assert(group[0].setup);
+    cursor += size;
+  }
   for (const m of p.moves) {
     if (!m.setup && m.j === 0 && m.rule.startsWith("pair-")) {
       assert.equal(c.locate(m.focus[0]), m.side === "left" ? "DLF" : "DFR");

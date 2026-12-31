@@ -117,7 +117,10 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.lineWidth = 1;
     ctx.stroke();
     if (mode) {
-      if (!lit(mode, b, stickerGeometry[i])) {
+      if (
+        !lit(mode, b, stickerGeometry[i]) &&
+        !b.reference?.includes(b.before.piece(stickerGeometry[i].position))
+      ) {
         ctx.fillStyle = "rgba(10,14,22,.39)";
         ctx.fill();
       }
