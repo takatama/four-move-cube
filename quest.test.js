@@ -66,3 +66,24 @@ for (const [w, h] of [
   assert.equal(choose(hit(...screen([0, 1.51, 1])), 50, 0, "daisy"), "F");
   assert.equal(choose(hit(...screen([1.51, 0, 1])), 0, -50, "daisy"), "F'");
 }
+import { candidates, lift, crossMove } from "./src/quest-model.js";
+for (let seed = 0; seed < 300; seed++) {
+  let c = board(seed);
+  for (let n = 0; !daisyDone(c); n++) {
+    assert(n < 4);
+    const options = candidates(c);
+    const id = options[(seed + n) % options.length];
+    for (let j = 0; candidates(c).includes(id); j++) {
+      assert(j < 7);
+      const { token } = lift(c, id);
+      const next = c.turn(token);
+      assert(petals(next) >= petals(c));
+      c = next;
+    }
+  }
+  for (let i = 0; !whiteCrossDone(c); i++) {
+    assert(i < 20);
+    c = c.turn(crossMove(c).token);
+  }
+}
+console.log("Choice-dependent routes and aligned petals passed");

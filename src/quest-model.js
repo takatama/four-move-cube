@@ -60,3 +60,86 @@ export class Attempt {
     this.tokens.length = 0;
   }
 }
+
+// The learner chooses the edge. Follow its two colors through regrips and
+// recalculate after each turn, including a detour or an undo.
+export function candidates(c) {
+  return [
+    "FR",
+    "LF",
+    "RB",
+    "BL",
+    "UF",
+    "UR",
+    "UL",
+    "UB",
+    "DF",
+    "DR",
+    "DL",
+    "DB",
+  ]
+    .filter(
+      (p) =>
+        c.piece(p).includes("W") &&
+        (!p.includes("U") || c.sticker(p, "U") !== "W"),
+    )
+    .map((p) => c.piece(p));
+}
+export function lift(c, id) {
+  const p = c.locate(id);
+  if (!candidates(c).includes(id)) return;
+  const grip = {
+    RB: "y",
+    BL: "y'",
+    UR: "y",
+    UL: "y'",
+    UB: "y2",
+    DR: "y",
+    DL: "y'",
+    DB: "y2",
+  }[p];
+  if (grip) return { token: grip, id, rule: "bring-front" };
+  if (p === "UF") return { token: "F", id, rule: "lower-flipped-top" };
+  const token =
+    p === "DF"
+      ? c.sticker(p, "D") === "W"
+        ? "F2"
+        : "F"
+      : p === "FR"
+        ? c.sticker(p, "F") === "W"
+          ? "R"
+          : "F'"
+        : c.sticker(p, "F") === "W"
+          ? "L'"
+          : "F";
+  const slot = "U" + token[0];
+  if (c.sticker(slot, "U") === "W") {
+    const setup = ["U", "U'", "U2"].find(
+      (m) => c.turn(m).sticker(slot, "U") !== "W",
+    );
+    return { token: setup, id, risk: token, rule: "lift-with-space" };
+  }
+  return {
+    token,
+    id,
+    rule: p === "DF" && token === "F" ? "raise-from-bottom" : "lift",
+  };
+}
+export function crossMove(c) {
+  if (whiteCrossDone(c)) return;
+  if (petals(c) + matches(c) === 4) {
+    for (const token of ["", "y", "y'", "y2"]) {
+      const next = token ? c.turn(token) : c;
+      if (
+        next.sticker("UF", "U") === "W" &&
+        next.sticker("UF", "F") === next.center("F")
+      )
+        return {
+          token: token || "F2",
+          rule: token ? "matched-regrip" : "match-and-drop",
+          id: next.piece("UF"),
+        };
+    }
+  }
+  return guide(c, true)[0];
+}

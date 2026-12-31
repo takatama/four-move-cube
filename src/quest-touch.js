@@ -22,6 +22,13 @@ export function projection(w, h, yaw, pitch) {
       if (u > 0 && p.every((v) => Math.abs(v) <= extent + 0.001)) return p;
     }
   }
+  function hasArrow(p, token) {
+    if (!p || token[0] === "y") return false;
+    const m = moveGeometry(token);
+    return (
+      Math.abs(p[m.axis]) < 1.5 && m.includes(p.map((v) => Math.round(v / gap)))
+    );
+  }
   function arrow(token) {
     const { axis, turns } = moveGeometry(token);
     const p =
@@ -29,7 +36,7 @@ export function projection(w, h, yaw, pitch) {
         ? [token[0] === "L" ? -gap : gap, 0, 1.76]
         : axis === 1
           ? [0, token[0] === "U" ? gap : token[0] === "y" ? 0 : -gap / 2, 1.76]
-          : [0, 1.1, 1.68];
+          : [0, 1.62, gap];
     return [-0.32, 0, 0.32].map((a) =>
       screen(rot(p, axis, a * Math.sign(turns))),
     );
@@ -53,7 +60,9 @@ export function projection(w, h, yaw, pitch) {
         : mode === "cross"
           ? "Dw"
           : mode === "daisy"
-            ? "y"
+            ? y === -1
+              ? "D"
+              : "y"
             : y === -1
               ? "D"
               : null;
@@ -72,5 +81,5 @@ export function projection(w, h, yaw, pitch) {
     if (mode === "cross") return column ? "F2" : undefined;
     return direction(column, column === "R" ? dy < 0 : dy > 0);
   }
-  return { screen, hit, arrow, score, choose };
+  return { screen, hit, arrow, score, choose, hasArrow };
 }

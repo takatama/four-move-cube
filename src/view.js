@@ -85,6 +85,7 @@ function studio() {
   for (const [id, hex] of Object.entries(palette)) {
     colors[id] = stickerMaterial(hex);
     colors[id + "+"] = stickerMaterial(hex, 1.12);
+    colors[id + "~"] = stickerMaterial(hex, 0.105, 0.65);
     colors[id + "-"] = stickerMaterial(hex, 0.4, 0.49);
   }
   const body = bodyGeometry(),
@@ -133,7 +134,7 @@ function studio() {
   function markers(b, mode) {
     for (const { i, s, tileMesh } of faces) {
       const normal = !mode || mode.mode === "plain";
-      const shade = normal ? "" : lit(mode, b, s) ? "+" : "-";
+      const shade = normal ? "" : lit(mode, b, s) ? "+" : b.effects ? "~" : "-";
       tileMesh.material = colors[b.before.key[i] + shade];
     }
   }
@@ -149,8 +150,9 @@ function studio() {
       const p = b.preview,
         samples = trace(p),
         path = samples.map((f) => V(...f.center).multiplyScalar(CUBIE_SPACING));
-      pipe(guides, path, 0.049, violet);
-      for (const f of [samples[0], samples.at(-1)]) {
+      const stage = b.pathStage ?? 4;
+      if (stage >= 2) pipe(guides, path, 0.049, violet);
+      for (const f of stage < 3 ? [samples[0]] : [samples[0], samples.at(-1)]) {
         link(
           guides,
           V(...f.center).multiplyScalar(CUBIE_SPACING),
@@ -160,6 +162,7 @@ function studio() {
           true,
         );
       }
+      if (stage < 2) return;
       const mid = path[24],
         dir = mid.clone().sub(path[21]).normalize();
       link(
@@ -170,7 +173,7 @@ function studio() {
         violet,
         true,
       );
-      if (p.blocked) {
+      if (p.blocked && stage >= 4) {
         const tip = V(...samples.at(-1).tip).multiplyScalar(CUBIE_SPACING);
         const cross = new T.Group();
         guides.add(cross);
@@ -204,6 +207,23 @@ function studio() {
             : 0xe2e8f0;
       arrow.emissive.setHex(accent);
       arc.color.setHex(accent);
+      if (b.effects && !b.grip) {
+        // A chevron on each moving sticker, with its normal pointing outwards.
+        const omega = V().setComponent(axis, -Math.sign(turns));
+        for (const { s } of faces) {
+          const normal = V(...s.normal);
+          if (!move.includes(s.point) || normal.getComponent(axis)) continue;
+          const forward = V().crossVectors(omega, normal);
+          const right = V().crossVectors(forward, normal);
+          const pos = V(...s.point)
+            .multiplyScalar(CUBIE_SPACING)
+            .addScaledVector(normal, 0.6);
+          mesh(guides, delta, arrow, pos).quaternion.setFromRotationMatrix(
+            new T.Matrix4().makeBasis(right, forward, normal),
+          );
+        }
+        return;
+      }
       const point =
         axis === 0
           ? [x * CUBIE_SPACING, 0, 1.76]
@@ -272,7 +292,12 @@ function studio() {
       markers(guide ? b : { before: b.before, focus: [] }, mode);
       last = key;
     }
-    const k = key + JSON.stringify(b.showPath ? b.preview : null) + b.noArrow;
+    const k =
+      key +
+      JSON.stringify(b.showPath ? b.preview : null) +
+      b.noArrow +
+      ":" +
+      b.pathStage;
     if (routeKey !== k) {
       route(b, move);
       routeKey = k;

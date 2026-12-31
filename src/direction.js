@@ -100,7 +100,9 @@ export function attention(b) {
   if (b.step === 4) return { mode: "sides" };
   const focus = b.focus || [];
   const ids = b.preview?.blocked
-    ? [b.preview.id]
+    ? b.effects && b.preview.to
+      ? [b.preview.id, b.before.piece(b.preview.to)]
+      : [b.preview.id]
     : b.step === 0
       ? [
           b.preview?.id || focus.find((x) => x.length === 2 && x.includes("W")),
@@ -127,7 +129,11 @@ export function lit(f, b, s) {
   if (f.mode === "goal") {
     if ([1, 4].includes(b.goal))
       return s.face === "U" && s.position.length <= 2;
-    if (b.goal === 2) return s.position.includes("D") && s.position.length <= 2;
+    if (b.goal === 2)
+      return (
+        (s.position.includes("D") && s.position.length <= 2) ||
+        (s.position.length === 1 && s.position !== "U")
+      );
     if (b.goal === 3)
       return b.built.includes(s.position) || s.position.length === 1;
     if (b.goal === 5)

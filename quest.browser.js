@@ -62,12 +62,13 @@ try {
   assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
-  for (let i = 0; i < 10; i++) {
+  for (const i of [0, 1, 2, 3, 4, 10, 5, 8, 6, 7, 9]) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
       await click("#actions button");
       if (i === 8) {
+        await click(".swatch");
         await swipe(0.5, 0.4, -50, 0);
         assert(await page.locator("#tools button").first().isEnabled());
         await click("#tools button");
@@ -84,19 +85,28 @@ try {
       await click("#actions button");
       await snap("ghost");
       await swipe(0.5, 0.4, -50, 0);
-      await click("#tools button:nth-child(2)");
+      await click("#actions .primary");
       await snap("blue");
     }
-    if ([3, 4, 7].includes(i)) {
+    if ([3, 4, 10, 7].includes(i)) {
       await click("#actions button");
-      await click("#actions button:nth-child(2)");
+      await click(
+        i === 10
+          ? "#actions button:nth-child(3)"
+          : "#actions button:nth-child(2)",
+      );
     } else {
       let n = 0;
       while (
         !(await page.innerText("#toast").then((x) => x.includes("達成")))
       ) {
         assert(++n < 45);
-        if (i >= 8) await click("#tools button:nth-child(2)");
+        if (await page.locator(".swatch").count()) {
+          await snap("pick" + i);
+          await click(".swatch");
+        }
+        if (i === 8 || i === 9)
+          await page.getByText("一手ヒント", { exact: true }).click();
         await click("#actions button");
       }
     }

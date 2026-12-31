@@ -1,8 +1,12 @@
+import { preview as riskPreview } from "./preview.js";
 import { draw } from "./view.js";
 import { unlock, playSnap, playShimmer } from "./sfx.js";
 import { muted, setMuted } from "./sound.js";
 import {
   Attempt,
+  candidates,
+  lift,
+  crossMove,
   board,
   practiceBoard,
   guide,
@@ -14,7 +18,13 @@ import {
 import { daisyDone, whiteCrossDone } from "./engine/conditions.js";
 import { projection } from "./quest-touch.js";
 import { createEffects } from "./quest-effects.js";
-import { Cube, stickerGeometry, inverse } from "./engine/cube.js";
+import {
+  Cube,
+  EDGES,
+  CORNERS,
+  stickerGeometry,
+  inverse,
+} from "./engine/cube.js";
 
 const $ = (s) => document.querySelector(s);
 const en = document.documentElement.lang === "en";
@@ -31,6 +41,7 @@ const names = t(
     "白十字を見分ける",
     "練習 · デイジー",
     "練習 · 白十字",
+    "角の秘密",
   ],
   [
     "Four moves",
@@ -43,6 +54,7 @@ const names = t(
     "Check the cross",
     "Practice · Daisy",
     "Practice · White cross",
+    "The corners",
   ],
 );
 const milestones = t(
@@ -70,6 +82,8 @@ const labels = t(
     U: "上段 ←",
     "U'": "上段 →",
     U2: "上段 半回転",
+    D: "下段 →",
+    "D'": "下段 ←",
     R: "右列 ↑",
     "R'": "右列 ↓",
     L: "左列 ↓",
@@ -88,6 +102,8 @@ const labels = t(
     U: "Top ←",
     "U'": "Top →",
     U2: "Top 180°",
+    D: "Bottom →",
+    "D'": "Bottom ←",
     R: "Right ↑",
     "R'": "Right ↓",
     L: "Left ↓",
@@ -130,13 +146,31 @@ let level,
   frame,
   preview,
   assists = 0;
-const free = () => level >= 8;
+const order = [0, 1, 2, 3, 4, 10, 5, 8, 6, 7, 9];
+let selected, warningTimer;
+const free = () => level === 8 || level === 9;
+const daisy = () => level === 5 || level === 8;
+const picking = () => daisy() && !selected && !done && !preview;
+function selectEdge(id) {
+  if (!candidates(run.cube).includes(id)) {
+    $("#toast").textContent = t(
+      "まだ上を向いていない白い辺を選ぼう",
+      "Choose a white edge that is not a petal yet",
+    );
+    return;
+  }
+  selected = id;
+  toast = "";
+  hint = false;
+  render();
+}
 const cross = () => level === 6 || level === 9;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const isTurn = () => level < 3 || [5, 6, 8, 9].includes(level);
 function start(i, c) {
   preview = null;
   level = i;
+  selected = null;
   buttonsOpen = false;
   chapter = spread = party = 0;
   ghost = 1;
@@ -170,9 +204,7 @@ function start(i, c) {
           token,
           hand: i === 1 || k >= 4 ? left : right,
         }))
-      : i === 5 || i === 6
-        ? guide(initial, cross())
-        : [];
+      : [];
   yaw = i === 1 ? -0.48 : 0.48;
   pitch = i === 7 ? -0.72 : 0.48;
   if ([5, 6, 8, 9].includes(i)) introduce();
@@ -202,8 +234,10 @@ const action = (text, fn, style = "primary") =>
   button("#actions", text, fn, style);
 const tool = (text, fn) => button("#tools", text, fn);
 function nextMove() {
-  if (done) return;
-  if (free()) return hint ? guide(run.cube, cross())[0] : null;
+  if (done || preview || picking()) return;
+  if (free() && !hint) return;
+  if (daisy()) return lift(run.cube, selected);
+  if (cross()) return crossMove(run.cube);
   return plan[run.count];
 }
 function beat(a) {
@@ -225,18 +259,21 @@ function beat(a) {
   };
   if (level === 3 && chapter > 0 && chapter < 3 && !done)
     b.centers = [..."WYBROG"];
-  if (level === 4) {
-    b.focus = [run.cube.piece("FR")];
-    b.pulse = 0.8;
+  if (level === 4 || level === 10)
+    b.focus = (level === 4 ? EDGES : CORNERS).map((p) => run.cube.piece(p));
+  if (daisy() && !done) {
+    b.focus = selected ? [selected] : candidates(run.cube);
+    b.pulse = selected ? 0.62 : 0;
   }
-  if (a?.id && !b.grip) {
+  if (a?.id && (!b.grip || a.rule === "matched-regrip")) {
     b.focus = [a.id];
     b.step = 1;
     b.pulse = 0.52;
     b.centers = [cross() && !a.recover ? run.cube.sticker("UF", "F") : "Y"];
+    if (a.rule === "matched-regrip") b.centers = [a.id.replace("W", "")];
     if (a.token.startsWith("Dw")) b.centers.push(run.cube.center("F"));
   }
-  if (done && level >= 5 && level !== 7) b.goal = cross() ? 2 : 1;
+  if (done && (cross() || daisy())) b.goal = cross() ? 2 : 1;
   return b;
 }
 let drag, nudge;
@@ -249,7 +286,11 @@ function showGesture() {
   hand.hidden = true;
   if (!nextMove() || preview || done || reduced.matches) return;
   nudge = setTimeout(() => {
-    if (busy || !nextMove()) return;
+    if (!nextMove()) return;
+    if (busy) {
+      showGesture();
+      return;
+    }
     const [a, , b] = camera().arrow(nextMove().token);
     hand.style.left = a[0] + "px";
     hand.style.top = a[1] + "px";
@@ -270,13 +311,14 @@ canvas.onpointerdown = (e) => {
     token = nextMove()?.token;
   const near =
     token &&
-    cam
-      .arrow(token)
-      .some(
-        ([a, b]) =>
-          Math.hypot(a - x, b - y) <
-          Math.max(24, Math.min(rect.width, rect.height) * 0.095),
-      );
+    (cam.hasArrow(p, token) ||
+      cam
+        .arrow(token)
+        .some(
+          ([a, b]) =>
+            Math.hypot(a - x, b - y) <
+            Math.max(24, Math.min(rect.width, rect.height) * 0.095),
+        ));
   const inspect =
     preview || done || (!isTurn() && !exploring()) || (!p && !near);
   setBusy(true);
@@ -311,21 +353,48 @@ async function release(e) {
     dy = e.clientY - d.y,
     swipe = Math.hypot(dx, dy) >= 14;
   if (d.inspect) {
-    if (level !== 3 || chapter !== 1) await look(d.yaw, d.pitch);
+    if (Math.abs(yaw - d.yaw) + Math.abs(pitch - d.pitch) > 0.005) {
+      const a = yaw,
+        b = pitch;
+      await animate(540, (_, x = 1) => {
+        const k = x === 1 ? 1 : 1 - Math.exp(-5 * x) * Math.cos(6 * x);
+        yaw = a + (d.yaw - a) * k;
+        pitch = b + (d.pitch - b) * k;
+        paint();
+      });
+    }
     setBusy(false);
     showGesture();
     return;
   }
   setBusy(false);
   if (e.type !== "pointerup") return;
+  if (picking()) {
+    const [x, y, z] = d.p.map((v) => Math.round(v));
+    const pos =
+      (x > 0 ? "R" : x < 0 ? "L" : "") +
+      (y > 0 ? "U" : y < 0 ? "D" : "") +
+      (z > 0 ? "F" : z < 0 ? "B" : "");
+    if (pos.length === 2) selectEdge(run.cube.piece(pos));
+    else
+      $("#toast").textContent = t(
+        "白い辺か、下の色をタップ",
+        "Tap a white edge or its color below",
+      );
+    return;
+  }
   let token;
   if (d.token) {
     const [a, , b] = d.cam.arrow(d.token);
     const dot =
       ((b[0] - a[0]) * dx + (b[1] - a[1]) * dy) /
       (Math.hypot(dx, dy) * Math.hypot(b[0] - a[0], b[1] - a[1]));
+    const actual =
+      d.p && d.cam.choose(d.p, dx, dy, cross() ? "cross" : "daisy");
     const correct =
-      dot > 0.55 || (d.p && d.cam.score(d.p, d.token, dx, dy) > 0.67);
+      actual === d.token ||
+      (d.near &&
+        (dot > 0.55 || (d.p && d.cam.score(d.p, d.token, dx, dy) > 0.67)));
     if (swipe ? correct || (d.token.endsWith("2") && dot < -0.55) : d.near)
       token = d.token;
   } else if (swipe && d.p)
@@ -408,10 +477,16 @@ async function move(token, undo = false) {
   const b = beat({ ...(!undo && nextMove()), token });
   const score = cross() ? matches : petals,
     previous = score(run.cube);
-  await animate(token.endsWith("2") ? 620 : 390, (k) => paint(b, k));
-  playSnap(b);
+  clearTimeout(warningTimer);
+  clearTimeout(nudge);
+  $("#finger").hidden = true;
+  const ms = token.endsWith("2") ? 620 : 390;
+  playSnap(b, reduced.matches ? 0 : ms * 0.94);
+  await animate(ms, (k) => paint(b, k));
   if (undo) run.undo();
   else run.move(token);
+  if (daisy() && (undo || !candidates(run.cube).includes(selected)))
+    selected = null;
   hint = false;
   done =
     level < 3
@@ -430,7 +505,14 @@ async function move(token, undo = false) {
     celebrate();
   }
   render();
-  if (done && level < 3) await victory();
+  if (done && daisy()) {
+    await look(0.06, 1.35);
+    await animate(2000, (k) => {
+      party = k;
+      paint();
+    });
+    party = 0;
+  } else if (done && level < 3) await victory();
   else if (done && level >= 5)
     await look(0.46, level === 7 ? -0.72 : cross() ? -0.91 : 1.04);
   else if (undo && isTurn())
@@ -458,6 +540,11 @@ function explain(a) {
     return t(
       "白い辺が外れました。まず花びらを集め直そう。",
       "Gather the white edges back into a daisy first.",
+    );
+  if (rule === "matched-regrip")
+    return t(
+      "横の色がもう一致！ 揃ったまま全体を手前へ。",
+      "Already matched! Bring the pair to the front together.",
     );
   if (token.startsWith("y"))
     return t(
@@ -527,11 +614,6 @@ function goalCard() {
     $("#title").textContent = cross()
       ? t("白十字を作ろう", "Make a white cross")
       : t("デイジーを咲かせよう", "Make a daisy");
-    if (cross() && !reduced.matches)
-      $("#message").textContent = t(
-        "花びらを一つずつ白い面に運びます。",
-        "Watch the petals move to the white face.",
-      );
   }
   action(
     preview.intro
@@ -591,26 +673,59 @@ function guided() {
           );
   }
   $("#stage").dataset.turn = a?.token || "";
-  if (a) action(labels[a.token], () => move(a.token), "turn");
-  else if (!buttonsOpen)
-    action(
-      t("ボタンでも回せます", "Show turn buttons"),
-      () => {
-        buttonsOpen = true;
-        render();
-      },
-      "alternative",
+  if (picking()) {
+    $("#title").textContent = t("白い辺を選ぼう", "Choose a white edge");
+    $("#message").textContent = t(
+      "光っている辺をタップ。裏側の辺は、白と組になった色でも選べます。",
+      "Tap a bright edge or choose its other color below.",
     );
-  else {
-    $("#actions").className = "free";
-    const tokens = cross()
-      ? ["U", "U'", "F2", "Dw", "Dw'", "Dw2"]
-      : ["U", "U'", "F", "F'", "L'", "L", "R", "R'", "y"];
-    for (const tok of tokens) action(labels[tok], () => move(tok), "");
-    tool(t("閉じる", "Hide"), () => {
-      buttonsOpen = false;
+    $("#actions").className = "choices";
+    for (const id of candidates(run.cube)) {
+      const col = id.replace("W", "");
+      const el = action(colors[col], () => selectEdge(id), "swatch");
+      el.dataset.color = col;
+    }
+    return;
+  }
+  if (daisy()) {
+    $("#title").textContent = t(
+      "白と" + colors[selected.replace("W", "")] + "の辺",
+      "White + " + colors[selected.replace("W", "")],
+    );
+    tool(t("選び直す", "Reselect"), () => {
+      selected = null;
+      hint = false;
       render();
     });
+    if (!a)
+      $("#message").textContent = t(
+        "端をなぞって上へ。手前を回すときは下の ↺ ↻ も使えます。",
+        "Swipe a row to lift it. Use ↺ ↻ for the front face.",
+      );
+  }
+  if (a) action(labels[a.token], () => move(a.token), "turn");
+  else {
+    const pad = buttonsOpen;
+    $("#actions").className = pad ? "free" : "compact";
+    const tokens = pad
+      ? cross()
+        ? ["U", "U'", "F2", "Dw'", "Dw", "y", "y'"]
+        : ["U", "U'", "L'", "F'", "R", "L", "F", "R'", "D'", "D", "y", "y'"]
+      : cross()
+        ? ["F2"]
+        : ["F'", "F"];
+    for (const tok of tokens) {
+      const el = action(labels[tok], () => move(tok), "");
+      el.dataset.move = tok;
+    }
+    action(
+      pad ? t("閉じる", "Hide") : t("全操作", "All moves"),
+      () => {
+        buttonsOpen = !pad;
+        render();
+      },
+      "toggle",
+    );
   }
   if (free())
     tool(hint ? t("自分で試す", "Hide hint") : t("一手ヒント", "Hint"), () => {
@@ -631,32 +746,20 @@ async function demo() {
 async function introduce() {
   setBusy(true);
   showGoal(true);
-  const snapshot = preview;
-  if (!reduced.matches) {
-    if (cross()) {
-      let c = run.cube;
-      for (const { token } of guide(c, true)) {
-        const b = { before: c, focus: [], demo: true, token, noArrow: true };
-        await animate(token === "F2" ? 440 : 240, (k) => paint(b, k));
-        c = c.turn(token);
-      }
-      await look(0.48, -1.17);
-      $("#message").textContent = t(
-        "下に白い十字。横の4色も、真ん中と揃います。",
-        "White below. All four edges match their centers.",
-      );
-      const base = yaw;
-      await animate(2300, (k) => {
-        yaw = base + Math.PI * 2 * k;
-        pitch = -1.17 + 0.63 * Math.min(1, k * 4);
-        paint();
-      });
-    } else await look(0.06, 1.4);
-  } else {
-    pitch = cross() ? -0.84 : 1.35;
-    paint();
-  }
-  if (preview === snapshot) setBusy(false);
+  if (cross()) {
+    $("#message").textContent = t(
+      "下面は白い十字。横の色と真ん中を見比べやすいよう、手前で揃えます。",
+      "A white cross below. Work at the front to compare the side colors.",
+    );
+    await look(0.5, -1.13);
+    const base = yaw;
+    await animate(3200, (k) => {
+      yaw = base + Math.PI * 2 * k;
+      pitch = -1.13 + 0.45 * Math.min(1, k * 4);
+      paint();
+    });
+  } else await look(0.06, 1.4);
+  setBusy(false);
 }
 function discovery() {
   const title = $("#title"),
@@ -687,8 +790,11 @@ function discovery() {
       t("面を回してみる", "Turn a face"),
     ],
     [
-      t("手前は何色の面になる？", "What will the front color be?"),
-      t("手前の真ん中を見てみよう。", "Look at the front center."),
+      t("6面完成のとき、手前は何色？", "When solved, what color is the front?"),
+      t(
+        "今は色がバラバラ。完成したら、この面の9マスは全部何色になる？",
+        "Which color will cover all nine squares on this face?",
+      ),
     ],
   ];
   const [heading, text, label] = scenes[chapter];
@@ -739,6 +845,12 @@ function discovery() {
       );
     return;
   }
+  if (chapter === 2)
+    action(t("次へ　色を予想する →", "Next · Predict the color"), () => {
+      chapter = 3;
+      ghost = 1;
+      render();
+    });
   action(label, async () => {
     if (chapter === 2) return move(["U", "R", "F'", "L"][run.count % 4]);
     setBusy(true);
@@ -761,9 +873,9 @@ function discovery() {
       for (const token of ["U", "R", "F'"]) {
         const b = beat({ token });
         b.noArrow = true;
+        playSnap(b, reduced.matches ? 0 : 386);
         await animate(410, (k) => paint(b, k));
         run.move(token);
-        playSnap(b);
       }
       run = new Attempt(run.cube);
     }
@@ -774,11 +886,8 @@ function discovery() {
     tool(t("一手戻す", "Undo"), () =>
       move(inverse([run.tokens.at(-1)])[0], true),
     ).disabled = !run.count;
-    tool(t("発見した！ 次へ", "Next →"), () => {
-      chapter = 3;
-      ghost = 1;
-      render();
-    });
+    $("#actions").lastElementChild.className = "turn";
+    $("#actions").className = "explore";
   }
 }
 async function victory() {
@@ -795,39 +904,53 @@ async function victory() {
   paint();
 }
 function question() {
-  const edge = level === 4;
-  $("#title").textContent = edge
-    ? t("この辺は何色でできてる？", "How many colors on an edge?")
-    : t("この白十字、完成？", "Is this cross complete?");
+  const edge = level === 4,
+    corner = level === 10;
+  $("#title").textContent = corner
+    ? t("角は一つに何色？", "Colors on one corner?")
+    : edge
+      ? t("辺は一つに何色？", "How many colors on an edge?")
+      : t("この白十字、完成？", "Is this cross complete?");
   const message = $("#message");
   message.textContent =
     wrong ||
-    (edge
+    (corner
       ? t(
-          "手前と右の間。少し出ている部品を見てみよう。",
-          "Look at the raised piece between front and right.",
+          "3つの面の交わる部品が「角」。光っている8個のうち一つを見てみよう。",
+          "Corners meet three faces. Look at one of the eight bright pieces.",
         )
-      : t(
-          "下の白と、横の色を見比べてください。",
-          "Check the white cross underneath and the colors on the sides.",
-        ));
-  const choices = edge
-    ? t(["1色", "2色", "3色"], ["One", "Two", "Three"])
-    : t(["完成", "まだ"], ["Yes", "Not yet"]);
+      : edge
+        ? t(
+            "2つの面をまたぐ部品が「辺」。光っている12個のうち一つに注目。",
+            "Edges join two faces. Look at one of the twelve bright pieces.",
+          )
+        : t(
+            "下の白と、横の色を見比べてください。",
+            "Check the white cross underneath and the colors on the sides.",
+          ));
+  const choices =
+    edge || corner
+      ? t(["1色", "2色", "3色"], ["One", "Two", "Three"])
+      : t(["完成", "まだ"], ["Yes", "Not yet"]);
   choices.forEach((label, i) =>
     action(
       label,
       () => {
-        if (i !== 1) {
-          wrong = edge
+        if (i !== (corner ? 2 : 1)) {
+          wrong = corner
             ? t(
-                "オレンジと白が一緒に動く、ひとつの辺です。",
-                "Orange and white move together on this edge.",
+                "右上の角を見よう。上・手前・右に1色ずつあります。",
+                "Look at the top front right corner. Count each face.",
               )
-            : t(
-                "横の真ん中と、その下の色が違います。",
-                "The side centers and edges below do not match.",
-              );
+            : edge
+              ? t(
+                  "オレンジと白が一緒に動く、ひとつの辺です。",
+                  "Orange and white move together on this edge.",
+                )
+              : t(
+                  "横の真ん中と、その下の色が違います。",
+                  "The side centers and edges below do not match.",
+                );
           render();
           return;
         }
@@ -847,15 +970,17 @@ function success() {
   const title = $("#title"),
     message = $("#message");
   title.textContent =
-    level < 3
-      ? t("6面完成！", "All six sides!")
-      : level === 3
-        ? t("中心が面の色を決める。", "Centers set the colors.")
-        : level === 4
-          ? t("辺には、2つの色。", "Two colors, one edge.")
-          : level === 7
-            ? t("これで、横もぴったり。", "Now the sides match.")
-            : names[cross() ? 6 : 5] + t("、完成！", " complete!");
+    level === 10
+      ? t("角には、3つの色。", "Three colors per corner.")
+      : level < 3
+        ? t("6面完成！", "All six sides!")
+        : level === 3
+          ? t("中心が面の色を決める。", "Centers set the colors.")
+          : level === 4
+            ? t("辺には、2つの色。", "Two colors, one edge.")
+            : level === 7
+              ? t("これで、横もぴったり。", "Now the sides match.")
+              : names[cross() ? 6 : 5] + t("、完成！", " complete!");
   message.textContent = [
     t(
       "右の4手で揃いました。次は左側でも試してみよう。",
@@ -878,8 +1003,8 @@ function success() {
       "This edge belongs between the white and orange centers.",
     ),
     t(
-      "4枚の花びらが咲きました。ここから白い面へ運びます。",
-      "Four petals! Now send them down to the white side.",
+      "4枚咲きました！ 次は違う配置でもう一度。",
+      "Four petals! Try a different scramble next.",
     ),
     t(
       "下面に白い十字。横も4色すべて、真ん中と揃いました。",
@@ -894,6 +1019,10 @@ function success() {
       "2つのゴールを達成しました。実物でも花びらから試してみよう。",
       "Two milestones reached. Try a daisy on your own cube.",
     ),
+    t(
+      "辺は2色、角は3色。デイジーでは白を含む辺だけを探します。",
+      "Two colors on an edge, three on a corner. Find white edges for the daisy.",
+    ),
   ][level];
   if (free())
     message.textContent += t(" ヒント " + assists + "回", " Hints: " + assists);
@@ -903,20 +1032,22 @@ function success() {
       "See all seven goals on the map",
     );
   }
+  const next = level === 9 ? 8 : order[order.indexOf(level) + 1];
   action(
     level === 9
       ? t("別の配置で挑戦", "Another scramble")
-      : t("次へ　", "Next · ") + names[level + 1],
+      : t("次へ　", "Next · ") + names[next],
     () =>
       start(
-        level === 9 ? 8 : level + 1,
-        [4, 5, 8].includes(level)
+        next,
+        [4, 10, 8].includes(level)
           ? run.cube
           : level === 6
             ? run.cube.turn("D")
             : undefined,
       ),
   );
+  if (level === 5) tool(t("白十字へ", "Cross"), () => start(6, run.cube));
   if ([5, 6, 7, 8, 9].includes(level))
     tool(t("横を見る", "See sides"), async () => {
       setBusy(true);
@@ -925,6 +1056,14 @@ function success() {
     });
 }
 function render() {
+  clearTimeout(warningTimer);
+  document.body.dataset.scene = preview
+    ? "goal"
+    : [3, 4, 7, 10].includes(level)
+      ? "column"
+      : done
+        ? "won"
+        : "work";
   clearTimeout(nudge);
   $("#finger").hidden = true;
   $("#stage").dataset.turn = "";
@@ -940,8 +1079,8 @@ function render() {
   $("#tag").textContent =
     level < 3
       ? "TRY  ·  0" + (level + 1) + " / 03"
-      : level < 5
-        ? "DISCOVER  ·  0" + (level - 2)
+      : level < 5 || level === 10
+        ? "DISCOVER  ·  0" + (level === 10 ? 3 : level - 2)
         : level === 7
           ? "CHECK  ·  02"
           : (free() ? "PRACTICE" : "STEP") +
@@ -966,6 +1105,27 @@ function render() {
   tool(t("やり直す", "Restart"), () => start(level, run.history[0]));
   paint();
   showGesture();
+  const a = nextMove();
+  if (a?.risk) {
+    const path = riskPreview({
+      before: run.cube,
+      step: 0,
+      token: a.token,
+      risk: a.risk,
+    });
+    if (path?.blocked) {
+      const display = (stage) => {
+        if (busy) {
+          warningTimer = setTimeout(() => display(stage), 100);
+          return;
+        }
+        paint({ ...beat(a), preview: path, showPath: true, pathStage: stage });
+        if (stage < 4) warningTimer = setTimeout(() => display(stage + 1), 370);
+        else warningTimer = setTimeout(() => paint(), 1050);
+      };
+      display(reduced.matches ? 4 : 1);
+    }
+  }
 }
 $("#brand").textContent = t("4手メソッド", "Four Moves");
 $("#map").textContent = t("地図 ☰", "Map ☰");
@@ -973,10 +1133,10 @@ $("#map").onclick = () => {
   if (busy) return;
   $("dialog h2").textContent = t("7つのゴール", "Seven goals");
   $("#list").replaceChildren();
-  names.forEach((name, i) =>
+  order.forEach((i) =>
     button(
       "#list",
-      (i === 5 ? "01　" : i === 6 ? "02　" : "") + name,
+      (i === 5 ? "01　" : i === 6 ? "02　" : "") + names[i],
       () => {
         dialog.close();
         start(i);
