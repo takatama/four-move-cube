@@ -12,7 +12,7 @@
     "build:cloud": "node check-web.js",
     "build:local": "node soundtrack.js && node build.js && node check-web.js",
     "test:mobile": "node mobile.test.js",
-    "test:quest": "node quest.browser.js",
+    "test:quest": "node quest.browser.js && node slot.browser.js",
     "test:product": "node product.test.js"
   },
   "keywords": [],

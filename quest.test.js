@@ -154,3 +154,33 @@ for (const before of [
   }
 }
 console.log("Daisy center, completed petals and active edge lighting passed");
+
+import { slotPlan, countSlots, lessons } from "./src/slot-lessons.js";
+const insert = slotPlan("insert"),
+  pair = slotPlan("pair");
+const replaySlot = (p, n = p.moves.length) =>
+  p.initial.apply(p.moves.slice(0, n).map((m) => m.token));
+assert.equal(replaySlot(pair, 5).key, insert.initial.key);
+assert.equal(replaySlot(insert).key, replaySlot(pair).key);
+assert.equal(countSlots(replaySlot(pair)), 1);
+assert.equal(countSlots(slotPlan("goal").initial), 3);
+for (const name of ["corner", "up", "extract"])
+  assert.equal(replaySlot(slotPlan(name)).key, pair.initial.key);
+for (const name of lessons.slice(1, -1))
+  assert(whiteCrossDone(slotPlan(name).initial));
+for (let seed = 0; seed < 300; seed++) {
+  let c = board(seed);
+  for (const cross of [false, true])
+    c = c.apply(guide(c, cross).map((a) => a.token));
+  const p = slotPlan("challenge", c);
+  for (const m of p.moves) {
+    if (!m.setup && m.j === 0 && m.rule.startsWith("pair-")) {
+      assert.equal(c.locate(m.focus[0]), m.side === "left" ? "DLF" : "DFR");
+      assert.equal(c.sticker("UF", "F"), c.center("F"));
+    }
+    c = c.turn(m.token);
+    if (m.j === 3) assert(whiteCrossDone(c));
+  }
+  assert(countSlots(c) >= 3);
+}
+console.log("Backward chaining and 300 live white crosses passed");

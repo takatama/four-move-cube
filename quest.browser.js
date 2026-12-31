@@ -49,7 +49,7 @@ try {
   await page.goto("http://localhost/ja/quest/");
   await snap("start");
   const swipe = async (x, y, dx, dy) => {
-    const box = await page.locator("canvas").boundingBox();
+    const box = await page.locator("#stage > canvas").boundingBox();
     const a = box.x + x * box.width,
       b = box.y + y * box.height;
     await page.mouse.move(a, b);
@@ -72,7 +72,7 @@ try {
         const stage = page.locator("#stage");
         const mode = () => stage.getAttribute("data-mode");
         const tapAt = async (yaw, pitch, point) => {
-          const rect = await page.locator("canvas").boundingBox();
+          const rect = await page.locator("#stage > canvas").boundingBox();
           const [x, y] = projection(rect.width, rect.height, yaw, pitch).screen(
             point,
           );
