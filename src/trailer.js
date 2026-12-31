@@ -151,8 +151,8 @@ import {muted,setMuted} from "./sound.js"
       scene.add(cubeRig);
 
       const BASE_PITCH = 0.44;
-      const CHOICE_YAW=0,RIGHT_BASE_YAW=-.48,LEFT_BASE_YAW=.48
-      let currentBaseYaw=CHOICE_YAW, targetBaseYaw=CHOICE_YAW
+      const INTRO_YAW = -0.62, CHOICE_YAW = 0, RIGHT_BASE_YAW = -0.48, LEFT_BASE_YAW = 0.48;
+      let currentBaseYaw = INTRO_YAW, targetBaseYaw = INTRO_YAW;
       let springOffsetPitch = 0;
       let springOffsetYaw = 0;
       let targetOffsetPitch = 0;
@@ -543,8 +543,8 @@ import {muted,setMuted} from "./sound.js"
         };
       }
 
-      function faceFront(){
-        targetBaseYaw=CHOICE_YAW
+      function aimCube(yaw) {
+        targetBaseYaw = yaw;
         autoPullAnim=null
         targetOffsetYaw=targetOffsetPitch=0
       }
@@ -967,8 +967,8 @@ import {muted,setMuted} from "./sound.js"
         padInputEnabled = false;
         setHudFrameVisible(false);
         celebrationSpinYaw = 0;
-        faceFront();
-        currentBaseYaw = CHOICE_YAW;
+        aimCube(INTRO_YAW);
+        currentBaseYaw = INTRO_YAW;
         setupRightCornerBoard();
         setVisualFocusMode(null);
 
@@ -986,7 +986,7 @@ import {muted,setMuted} from "./sound.js"
 
       function enterRightChoiceStep() {
         expectedChoiceSide = 'right';
-        faceFront();
+        aimCube(CHOICE_YAW);
         setVisualFocusMode('WBR');
 
         phaseTag.textContent = 'STEP 01';
@@ -1006,7 +1006,7 @@ import {muted,setMuted} from "./sound.js"
       }
 
       function enterRightHudStep() {
-        faceFront(); targetBaseYaw=RIGHT_BASE_YAW;
+        aimCube(RIGHT_BASE_YAW);
         setVisualFocusMode(null);
         if (haloWBR) haloWBR.material.opacity = 0.7;
 
@@ -1027,7 +1027,7 @@ import {muted,setMuted} from "./sound.js"
       function enterLeftChoiceStep() {
         expectedChoiceSide = 'left';
         setupLeftCornerBoard();
-        faceFront();
+        aimCube(CHOICE_YAW);
         setVisualFocusMode('WBO');
 
         phaseTag.textContent = 'STEP 02';
@@ -1047,7 +1047,7 @@ import {muted,setMuted} from "./sound.js"
       }
 
       function enterLeftHudStep() {
-        faceFront(); targetBaseYaw=LEFT_BASE_YAW;
+        aimCube(LEFT_BASE_YAW);
         setVisualFocusMode(null);
         if (haloWBO) haloWBO.material.opacity = 0.7;
 
