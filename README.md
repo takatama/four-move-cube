@@ -8,7 +8,7 @@
 
 ## Cloudflare での公開
 
-入口と日英各４画面を web/ に収録しています。/ では保存した言語を優先し、初回は端末の言語で /ja/ または /en/ に移動します。動画ファイルの配信や外部 API の設定は不要です。
+入口と日英各５画面を web/ に収録しています。/ では保存した言語を優先し、初回は端末の言語で /ja/ または /en/ に移動します。動画ファイルの配信や外部 API の設定は不要です。
 
 - Cloudflare Workers の Git 連携では main を指定します。ビルドコマンドは npm run build、デプロイコマンドは npx wrangler deploy です。wrangler.jsonc で web/ を指定済みです。
 - Cloudflare Pages の Git 連携ではフレームワークなし、ビルドコマンド npm run build、出力先 web を指定します。
@@ -108,3 +108,8 @@ npm test に171操作の独立照合と120配置の判断テストを追加。np
 上段の白や黄色を先によける場面だけ、紫の円錐と円弧に赤い×を重ねて示します。「回し方を見る」で実際に動かす段の矢印に切り替わります。通常の操作では白い矢印を表示し、「行き先を確認」で着地先を明るくできます。
 
 教科書の通し番号７と８で、白い花びらをよける前後を確認できます。黄色は通し番号54と55です。
+
+## クエスト試作
+[憲章](CHARTER.md) · [絵コンテと観察計画](QUEST.md) · [日本語](https://four-move-cube.takatama.workers.dev/ja/quest/) · [English](https://four-move-cube.takatama.workers.dev/en/quest/)
+
+既存の入口からはリンクしていません。クエストの動作確認には npm run build:local の後に npm run test:quest を実行します。音は操作音と達成音です。手順の説明は文字で表示します。

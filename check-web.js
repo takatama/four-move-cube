@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 const paths = [
   "index.html",
   ...["ja", "en"].flatMap((l) =>
-    ["", "learn/", "scan/", "practice/"].map((p) => l + "/" + p + "index.html"),
+    ["", "learn/", "scan/", "practice/", "quest/"].map(
+      (p) => l + "/" + p + "index.html",
+    ),
   ),
 ];
 assert.deepEqual(
@@ -35,4 +37,4 @@ for (const name of paths) {
         html.includes("data-lang="),
     );
 }
-console.log("Nine pages ready · only shared Google Fonts links allowed");
+console.log("Eleven pages ready · only shared Google Fonts links allowed");

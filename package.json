@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "node test.js && node coach.test.js && node timeline.test.js && node scan.test.js",
+    "test": "node test.js && node coach.test.js && node timeline.test.js && node scan.test.js && node quest.test.js",
     "dev": "npm run build:local && vite web",
     "build": "npm run build:cloud",
     "verify": "node yellow.js && node verify.mjs",
@@ -12,6 +12,7 @@
     "build:cloud": "node check-web.js",
     "build:local": "node soundtrack.js && node build.js && node check-web.js",
     "test:mobile": "node mobile.test.js",
+    "test:quest": "node quest.browser.js",
     "test:product": "node product.test.js"
   },
   "keywords": [],

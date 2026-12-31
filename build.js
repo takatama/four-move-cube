@@ -96,19 +96,36 @@ const root = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="v
 write("web", root);
 write("dist", root);
 rmSync("web/practice.html", { force: true });
-for (const [page, [file, entry]] of Object.entries(configs)) {
+for (const [page, [file, entry]] of Object.entries({
+  ...configs,
+  quest: ["quest", "quest"],
+})) {
   const template = source(file + ".html");
-  const extra = ["scan", "trailer"].includes(page)
-    ? (
-        await postcss([
-          tailwind({ content: [file + ".html", "src/" + entry + ".js"] }),
-        ]).process("@tailwind base;@tailwind components;@tailwind utilities;", {
-          from: undefined,
-        })
-      ).css
-    : source(page === "learn" ? "movie.css" : "style.css");
+  const extra =
+    page === "quest"
+      ? source("quest.css")
+      : ["scan", "trailer"].includes(page)
+        ? (
+            await postcss([
+              tailwind({ content: [file + ".html", "src/" + entry + ".js"] }),
+            ]).process(
+              "@tailwind base;@tailwind components;@tailwind utilities;",
+              {
+                from: undefined,
+              },
+            )
+          ).css
+        : source(page === "learn" ? "movie.css" : "style.css");
   for (const lang of ["ja", "en"]) {
-    const translate = lang === "en" ? translator(page) : (s) => s;
+    const translate =
+      page === "quest"
+        ? (s) =>
+            lang === "en"
+              ? s.replace("4手メソッド | Quest", "Four Moves at a Time | Quest")
+              : s
+        : lang === "en"
+          ? translator(page)
+          : (s) => s;
     const {
       outputFiles: [js],
     } = await build({
@@ -157,7 +174,7 @@ for (const [page, [file, entry]] of Object.entries(configs)) {
           '"' +
           attrs +
           ">" +
-          navigation(page, lang),
+          (page === "quest" ? "" : navigation(page, lang)),
       )
       .replaceAll("./practice.html", "../practice/")
       .replaceAll("./index.html", "../learn/")
