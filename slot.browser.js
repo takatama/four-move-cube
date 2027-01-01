@@ -93,6 +93,11 @@ try {
     await page.mouse.click(box.x + x, box.y + y);
   };
   await tapPiece([0, 1.02, 1.51]);
+  await snap("partner");
+  assert.match(await title(), /ペアになる角/);
+  await tapPiece([0, 1.02, 1.51]);
+  assert.match(await page.innerText("#toast"), /白/);
+  await tapPiece([1.02, -1.02, 1.51]);
   await remaining(2);
   const finishPair = async () => {
     await right();
@@ -108,6 +113,9 @@ try {
   await finishPair();
   assert.match(await page.innerText("#actions"), /12手/);
   await go();
+  await snap("pause12");
+  assert.match(await page.innerText("#actions"), /角を探す/);
+  await go();
   await tapPiece([1.02, 1.02, 1.51]);
   await remaining(3);
   await snap("corner3");
@@ -115,7 +123,26 @@ try {
   assert.match(await title(), /8手前/);
   await go();
   await finishPair();
-  assert.match(await page.innerText("#actions"), /16手/);
+  await go();
+  assert.match(await title(), /おさらい/);
+  await go();
+  assert.match(await title(), /角を入れる/);
+  await go();
+  assert.match(await title(), /ペアを作る/);
+  await go();
+  await ready();
+  await snap("review");
+  await go();
+  await ready();
+  await snap("twins3");
+  await go();
+  await remaining(2);
+  await left();
+  await go(2);
+  await right();
+  await snap("mirror3");
+  await go();
+  assert.match(await title(), /埋まって/);
   await go();
   await remaining(4);
   assert.equal(await page.locator(".skill:enabled").count(), 2);
@@ -134,15 +161,22 @@ try {
   await right();
   await snap("up3");
   await go();
-  await ready();
-  await snap("twins3");
-  await go();
-  await remaining(2);
+  await snap("middleEdge");
   await left();
-  await go(2);
-  await right();
-  await snap("mirror3");
+  assert.match(await title(), /辺が上/);
   await go();
+  await click("#tag button");
+  await snap("lessons");
+  await click('[data-lesson="pair"]');
+  await click("#tools button:last-child");
+  await click("#tools button:last-child");
+  await right();
+  await ready();
+  await remaining(1);
+  assert.equal(await page.locator(".skill:enabled").count(), 1);
+  await left();
+  await click("#tag button");
+  await click('[data-lesson="first"]');
   const solveUntil = async (re) => {
     for (let i = 0; i < 100 && !re.test(await title()); i++) {
       await go();
@@ -183,6 +217,7 @@ try {
   await snap("extend");
   await go();
   for (const [index, answer] of [false, true, false, true].entries()) {
+    assert.match(await page.innerText("#actions"), /クリア！/);
     await snap("check" + index);
     await click('[data-answer="' + answer + '"]');
     assert.match(await page.innerText("#toast"), /正解/);

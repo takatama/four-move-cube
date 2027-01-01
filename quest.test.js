@@ -190,6 +190,22 @@ for (const [i, name] of ["insert", "pair", "corner", "extract"].entries()) {
     );
 }
 assert.equal(replaySlot(slotPlan("up")).key, pair.initial.key);
+assert.equal(replaySlot(slotPlan("recap")).key, endPair.key);
+for (const name of [
+  "corner",
+  "pair",
+  "insert",
+  "extract",
+  "up",
+  "edge",
+  "mirror",
+])
+  for (const move of slotPlan(name).moves)
+    assert.deepEqual([...move.focus].sort(), ["BR", "BRW"]);
+const trapped = slotPlan("edge");
+assert.equal(trapped.initial.locate("BR"), "LF");
+assert.equal(replaySlot(trapped).locate("BR"), "UB");
+assert(whiteCrossDone(replaySlot(trapped)));
 for (const name of lessons.slice(1, -1))
   assert(whiteCrossDone(slotPlan(name).initial));
 for (let seed = 0; seed < 300; seed++) {

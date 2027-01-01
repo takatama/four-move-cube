@@ -641,3 +641,17 @@ body[data-page="quest"][data-scene="won"] {
     font-size: 12px;
   }
 }
+#tag button {
+  color: var(--gold);
+  min-height: 28px;
+  margin: -6px 0;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  border-radius: 18px;
+  border-color: #d6b37255;
+}
+#list strong {
+  color: var(--gold);
+  font-size: 13px;
+  margin: 10px 0 3px;
+}

@@ -79,14 +79,14 @@ export function renderSlotPanel(ui) {
     meter.textContent =
       t("見本 ", "Example ") + (index + 1) + " / " + checks.length;
     if (phase === "quiz") {
-      title.textContent = t("次へ進める？", "Ready to move on?");
+      title.textContent = t("このステップはクリア？", "Step complete?");
       message.textContent = t(
         "ドラッグで奥も確認。角と辺の両方がセンターに合う場所は、3か所以上ある？",
         "Drag to check the back. Do at least three slots match both centers, corner and edge?",
       );
       for (const yes of [false, true]) {
         const b = action(
-          yes ? t("進める", "Ready") : t("もうひと組", "One more"),
+          yes ? t("クリア！", "Complete!") : t("もうひと組", "One more"),
           () => review(yes === ready),
           "decision",
         );
@@ -102,8 +102,8 @@ export function renderSlotPanel(ui) {
           "Both back slots match. Finish either front slot.",
         ),
         t(
-          "3か所で十分です。右手前は黄色十字の作業場所に使えます。",
-          "Three is enough. The front right slot can help with the yellow cross.",
+          "3か所そろいました。黄色十字に進めます。",
+          "Three slots are enough. Next up is the yellow cross.",
         ),
         t(
           "右手前は角だけが正解。辺の赤と青が逆なので、まだ数えません。",

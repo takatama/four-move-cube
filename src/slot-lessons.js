@@ -13,10 +13,13 @@ export const lessons = [
   "insert",
   "pair",
   "corner",
-  "extract",
-  "up",
+  "recap",
   "compare",
   "mirror",
+  "exceptions",
+  "extract",
+  "up",
+  "edge",
   "first",
 ];
 // Share the entire suffix, including the change of grip. At each checkpoint
@@ -36,6 +39,7 @@ const drill = {
   pair: [redFront, pair],
   corner: [redFront, corner],
   extract: [redFront, [["extract-corner", IS], ...corner]],
+  edge: [ready.turn("U2"), [["extract-edge", MIRIS]]],
   up: [ready, [["insert-corner-up", [...IS, ...IS, ...IS]]]],
   mirror: [
     redFront.turn("y'"),
@@ -73,7 +77,8 @@ export function slotReferences(cube) {
 }
 export const countSlots = (c) => workSlots(c).filter((s) => s.solved).length;
 export function slotPlan(kind, cross, target) {
-  if (kind === "goal") {
+  if (kind === "recap") return slotPlan("corner");
+  if (kind === "exceptions" || kind === "goal") {
     return { initial: redFront, moves: [] };
   }
   if (kind === "skills" || kind === "compare")
@@ -82,6 +87,7 @@ export function slotPlan(kind, cross, target) {
   if (kind === "challenge" || kind === "first") {
     if (!whiteCrossDone(cross) || cross.center("U") !== "Y")
       throw Error("White cross required");
+    if (kind === "first" && !target) throw Error("Choose a slot first");
     initial = cross;
     const route = target
       ? planSlot(cross, target)
@@ -108,9 +114,8 @@ export function slotPlan(kind, cross, target) {
     const algorithm = tokens[prefix] === "U" ? IS : MIRIS;
     const side = algorithm === IS ? "right" : "left";
     const corner = pieceKey("W" + id);
-    const focus = rule.includes("pair")
-      ? [corner, id]
-      : [rule === "extract-edge" ? id : corner];
+    // Keep the partner visible across extraction, insertion and pairing.
+    const focus = rule === "extract-edge" ? [id, corner] : [corner, id];
     tokens.forEach((token, k) => {
       const index = k - prefix,
         setup = index < 0,
