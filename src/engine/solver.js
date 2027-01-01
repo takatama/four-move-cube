@@ -17,6 +17,7 @@ import {
   SIDE_FACES,
   STEPS,
   petals,
+  yellowEdges,
   U_CORNERS,
   U_EDGES,
   finalCornersDone,
@@ -356,9 +357,7 @@ function yellowCross(run) {
       "U",
       (next) => next.sticker(hand.side, "U") !== "Y",
     );
-    const oldCount = U_EDGES.filter(
-      (pos) => oriented.sticker(pos, "U") === "Y",
-    ).length;
+    const oldCount = yellowEdges(oriented).length;
     const reason = yellowFace
       ? "作業スロットの黄シールを手前に向け、黄が上を向くように送ります。"
       : "作業スロットに黄がないため、右手の手順で上段の未完成エッジを受け取ります。";
@@ -368,9 +367,7 @@ function yellowCross(run) {
       [...hand.grip, ...setup, ...hand.algorithm],
       [slot.edge],
     );
-    const count = U_EDGES.filter(
-      (pos) => run.cube.sticker(pos, "U") === "Y",
-    ).length;
+    const count = yellowEdges(run.cube).length;
     if (
       count !== oldCount + Number(Boolean(yellowFace)) ||
       !STEPS[2].end(run.cube, run.work)

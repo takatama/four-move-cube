@@ -51,10 +51,12 @@ export function threeSlotsDone(cube, work) {
     slots.every((slot) => slot.id === work || slot.solved)
   );
 }
+export const yellowEdges = (cube) =>
+  U_EDGES.filter((pos) => cube.sticker(pos, "U") === "Y");
 export const yellowCrossDone = (cube, work) =>
   yellowUp(cube) &&
   threeSlotsDone(cube, work) &&
-  U_EDGES.every((pos) => cube.sticker(pos, "U") === "Y");
+  yellowEdges(cube).length === 4;
 export const yellowAlignmentDone = (cube, work) =>
   threeSlotsDone(cube, work) && EDGES.every((pos) => cube.isSolved(pos));
 export const threeMoreCornersDone = (cube) =>

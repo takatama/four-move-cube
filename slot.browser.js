@@ -45,6 +45,59 @@ const snap = async (name) => {
     name,
   );
 };
+async function yellowWalkthrough(lang) {
+  const main = () => click("#actions button");
+  const check = async (name) => {
+    assert.match(await page.innerText("#tag"), /05 \/ 08/);
+    await snap(lang + "yellow" + name);
+  };
+  const won = async () =>
+    assert.match(await page.innerText("h1"), /完成|complete/i);
+  const left = () => click("[data-side=left]"),
+    right = () => click("[data-side=right]");
+  await check("goal");
+  await main();
+  await check("lift");
+  await right();
+  assert.match(await page.innerText("#toast"), /左|left/);
+  await left();
+  await won();
+  await check("lifted");
+  await click("#tools button");
+  await left();
+  await won();
+  await main();
+  await check("space");
+  await main();
+  await right();
+  await won();
+  await main();
+  await check("feed");
+  await right();
+  await check("middle");
+  await main();
+  await check("avoid");
+  await main();
+  await left();
+  await won();
+  await main();
+  await check("live");
+  for (
+    let i = 0;
+    i < 24 && !/05 達成|05 complete/.test(await page.innerText("#meter"));
+    i++
+  ) {
+    await main();
+    if (/右の技|right set/.test(await page.innerText("#toast"))) await right();
+  }
+  await won();
+  await check("done");
+  assert.match(await page.innerText("#meter"), /05 達成|05 complete/);
+  await click("#tools button");
+  await check("fresh");
+  assert.doesNotMatch(await page.innerText("#meter"), /05 達成|05 complete/);
+}
+
 try {
   await page.goto("http://localhost/ja/quest/");
   await click("#map");
@@ -248,6 +301,16 @@ try {
   assert.match(await page.innerText("#actions"), /黄色十字/);
   await page.getByText("自分の盤面へ", { exact: true }).click();
   assert.match(await title(), /[34]か所、完成/);
+  await page.getByText("黄色十字へ", { exact: true }).click();
+  await yellowWalkthrough("ja");
+  await page.goto("http://localhost/en/quest/");
+  await page.setViewportSize({ width: 320, height: 510 });
+  await click("#map");
+  await page.locator("#list button").filter({ hasText: /^05/ }).click();
+  await yellowWalkthrough("en");
+  await page.setViewportSize({ width: 667, height: 320 });
+  await snap("landscapeYellow");
+  await page.setViewportSize({ width: 375, height: 740 });
   for (const lang of ["ja", "en"]) {
     await page.goto("http://localhost/" + lang + "/quest/");
     await click("#map");

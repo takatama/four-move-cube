@@ -1,11 +1,6 @@
-import {
-  Cube,
-  IS,
-  MIRIS,
-  inverse,
-  pieceKey,
-  moveGeometry,
-} from "./engine/cube.js";
+import { expandSets, sharedView } from "./engine/four-sets.js";
+export { rebaseYaw } from "./engine/four-sets.js";
+import { Cube, IS, MIRIS, inverse, pieceKey } from "./engine/cube.js";
 import {
   whiteCrossDone,
   workSlots,
@@ -56,11 +51,6 @@ const drill = {
     ],
   ],
 };
-// Rebase the viewer when the solver changes front faces between two sets.
-// The physical cube keeps the same projected pose, including on undo.
-export function rebaseYaw(yaw, token) {
-  return yaw - (moveGeometry(token).turns * Math.PI) / 2;
-}
 export function setsLeft(plan, cursor = 0) {
   return plan.slice(cursor).filter((m) => !m.setup && m.j === 3).length;
 }
@@ -122,41 +112,19 @@ export function slotPlan(kind, cross, target) {
     if (!tokens.length) continue;
     // Setup turns precede the four-move sets and stay outside their counters.
     const sets = rule === "insert-corner-up" ? 3 : 1;
-    const prefix = tokens.length - 4 * sets;
-    const algorithm = tokens[prefix] === "U" ? IS : MIRIS;
-    const side = algorithm === IS ? "right" : "left";
     const corner = pieceKey("W" + id);
     // Keep the partner visible across extraction, insertion and pairing.
     const focus = rule === "extract-edge" ? [id, corner] : [corner, id];
-    tokens.forEach((token, k) => {
-      const index = k - prefix,
-        setup = index < 0,
-        j = setup ? 0 : index % 4;
-      if (!setup && token !== algorithm[j])
-        throw Error("Unexpected four-move set");
-      const after = cube.turn(token);
-      const gain = j === 3 && countSlots(after) > countSlots(cubeAtSet);
-      const pairFrame =
-        setup &&
-        token.startsWith("y") &&
-        rule.startsWith("insert-pair-") &&
-        moves.at(-1)?.rule.startsWith("pair-");
-      moves.push({
-        pairFrame,
-        token,
-        rule,
-        id,
-        focus,
-        setup,
-        side,
-        j,
-        sets,
-        set: Math.floor(index / 4) + 1,
-        gain,
-      });
+    for (const move of expandSets(tokens, sets)) {
+      const after = cube.turn(move.token);
+      const gain = move.j === 3 && countSlots(after) > countSlots(cubeAtSet);
+      const action = { ...move, rule, id, focus, gain };
+      action.sharedFrame =
+        rule.startsWith("insert-pair-") && sharedView(moves.at(-1), action);
+      moves.push(action);
       cube = after;
-      if (setup || j === 3) cubeAtSet = cube;
-    });
+      if (move.setup || move.j === 3) cubeAtSet = cube;
+    }
   }
   if (
     !whiteCrossDone(cube) ||

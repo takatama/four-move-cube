@@ -114,4 +114,4 @@ npm test に171操作の独立照合と120配置の判断テストを追加。np
 ## クエスト試作
 [憲章](CHARTER.md) · [絵コンテと観察計画](QUEST.md) · [日本語](https://four-move-cube.takatama.workers.dev/ja/quest/) · [English](https://four-move-cube.takatama.workers.dev/en/quest/)
 
-既存の入口からはリンクしていません。クエストの動作確認には npm run build:local の後に npm run test:quest を実行します。音は操作音と達成音です。手順の説明は文字で表示します。
+[STEP 3・4 スロット](STEP3.md)から[STEP 5 黄色十字](STEP5.md)まで同じ盤面で進めます。既存の入口からはリンクしていません。クエストの動作確認には npm run build:local の後に npm run test:quest を実行します。音は操作音と達成音です。手順の説明は文字で表示します。

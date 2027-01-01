@@ -2,6 +2,7 @@
 // Compensate odd edge permutations with two upper corners.
 import assert from "node:assert/strict";
 import { standard, validate } from "./src/board.js";
+import { yellowPlan } from "./src/yellow-lessons.js";
 import { planStep } from "./src/engine/solver.js";
 import { Cube, stickerGeometry as geo } from "./src/engine/cube.js";
 import {
@@ -17,6 +18,7 @@ function* perms(xs) {
     for (const p of perms(xs.filter((y) => x !== y))) yield [x, ...p];
 }
 const slot = standard.home("FR");
+let fourSolved = 0;
 let count = 0,
   align = 0;
 for (const p of perms([0, 1, 2, 3, 4])) {
@@ -34,11 +36,19 @@ for (const p of perms([0, 1, 2, 3, 4])) {
     const start = validate(Cube.fromKey(a.join("")));
     for (const yaw of ["", "y", "y'", "y2"]) {
       let c = start.apply(yaw);
+      const quest = yellowPlan("yellowLive", c);
+      assert.equal(quest.initial.key, c.key);
+      const result = c.apply(quest.moves.map((m) => m.token));
+      assert(yellowCrossDone(result, quest.work));
+      if (!quest.moves.length) assert.equal(quest.phase, "won");
+      if (p[4] === 4 && !(mask & 16)) fourSolved++;
       for (const action of planStep(c, "yellow-cross", slot)) {
         assert.equal(action.step, "yellow-cross");
         c = c.apply(action.operations.map((o) => o.token));
       }
       assert(yellowCrossDone(c, slot));
+      // With all four slots solved the quest can reserve a different one.
+      if (quest.work === slot) assert.equal(result.key, c.key);
       count++;
       if (p[4] === 4 && !mask && !yaw) {
         for (const action of planStep(c, "yellow-alignment", slot)) {
@@ -53,4 +63,12 @@ for (const p of perms([0, 1, 2, 3, 4])) {
 }
 assert.equal(count, 7680);
 assert.equal(align, 24);
-console.log("Yellow cross", count, "alignment", align);
+assert.equal(fourSolved, 768);
+console.log(
+  "Yellow cross and quest",
+  count,
+  "including four completed slots",
+  fourSolved,
+  "alignment",
+  align,
+);

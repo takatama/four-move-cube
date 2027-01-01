@@ -172,6 +172,9 @@ export function renderSlotPanel(ui) {
       action(t("なぜ1か所残すの？", "Why leave one slot?"), () =>
         enter("yellowDemo", { save: true }),
       );
+      tool(t("黄色十字へ", "Yellow cross"), () =>
+        enter("yellowGoal", { save: true }),
+      );
       tool(t("見分ける練習", "Review"), () => enter("check", { save: true }));
     }
     undo();
@@ -192,9 +195,8 @@ export function renderSlotPanel(ui) {
         "黄色が上に来ました。ほかの3組を残したまま、ここを繰り返し使えます。",
         "Yellow is on top. The other three pairs stay in place while we reuse this slot.",
       );
-      action(
-        t("黄色十字のアニメへ", "Watch yellow cross"),
-        () => (location.href = "../learn/?scene=47"),
+      action(t("次へ　黄色十字", "Next · Yellow cross"), () =>
+        enter("yellowGoal"),
       );
       tool(t("もう一度見る", "Replay"), playDemo);
     }

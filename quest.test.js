@@ -189,7 +189,7 @@ function projectedStickers(c, yaw) {
 }
 for (const name of ["pair", "corner", "mirror", "extract", "recap"]) {
   const drill = slotPlan(name);
-  const i = drill.moves.findIndex((a) => a.pairFrame);
+  const i = drill.moves.findIndex((a) => a.sharedFrame);
   assert(i > 0);
   const { token } = drill.moves[i];
   const yaw = drill.moves[i - 1].side === "right" ? 0.58 : -0.58;
@@ -235,6 +235,44 @@ assert.equal(replaySlot(trapped).locate("BR"), "UB");
 assert(whiteCrossDone(replaySlot(trapped)));
 for (const name of lessons.slice(1, -1))
   assert(whiteCrossDone(slotPlan(name).initial));
+import { yellowPlan, yellowFocus } from "./src/yellow-lessons.js";
+import {
+  yellowCrossDone,
+  threeSlotsDone,
+  yellowEdges,
+} from "./src/engine/conditions.js";
+import { expandSets } from "./src/engine/four-sets.js";
+assert.throws(() => expandSets(["U", "R", "U", "R"]));
+const seenYellow = new Set();
+function verifyYellow(c) {
+  const { moves, work, initial } = yellowPlan("yellowLive", c);
+  assert.equal(initial.key, c.key);
+  assert.equal(
+    yellowPlan("yellowGoal", c).initial.key,
+    replaySlot({ initial, moves }).key,
+  );
+  for (const m of moves) {
+    const before = c;
+    seenYellow.add(m.rule);
+    assert(yellowFocus(c, m).includes("Y"));
+    c = c.turn(m.token);
+    if (m.sharedFrame) {
+      const yaw = m.side === "right" ? -0.58 : 0.58;
+      assert.deepEqual(
+        projectedStickers(before, yaw),
+        projectedStickers(c, rebaseYaw(yaw, m.token)),
+      );
+    }
+    if (m.j === 3) {
+      assert(threeSlotsDone(c, work));
+      assert.equal(yellowEdges(c).length, m.count + Number(m.lift));
+      assert(
+        m.protectedEdges.every((id) => yellowEdges(c).includes(c.locate(id))),
+      );
+    }
+  }
+  assert(yellowCrossDone(c, work));
+}
 for (let seed = 0; seed < 300; seed++) {
   let c = board(seed);
   for (const cross of [false, true])
@@ -242,7 +280,7 @@ for (let seed = 0; seed < 300; seed++) {
   const p = slotPlan("challenge", c);
   for (const [i, m] of p.moves.entries()) {
     if (m.rule.startsWith("pair-") && m.j === 3) {
-      assert(p.moves[i + 1].pairFrame);
+      assert(p.moves[i + 1].sharedFrame);
       assert(!p.moves[i + 2].setup && p.moves[i + 2].side !== m.side);
     }
   }
@@ -267,7 +305,12 @@ for (let seed = 0; seed < 300; seed++) {
     if (m.j === 3) assert(whiteCrossDone(c));
   }
   assert(countSlots(c) >= 3);
+  verifyYellow(c);
 }
+assert.equal(seenYellow.size, 6);
+console.log(
+  "Yellow cross: 300 boards, all six feed rules, shared views and protected edges passed",
+);
 console.log("Backward chaining and 300 live white crosses passed");
 
 import {
@@ -335,3 +378,11 @@ console.log(
   attempts,
   "selected slots, white cross protection, progress quiz and yellow example passed",
 );
+
+assert.equal(yellowPlan("yellowLive", checks[3]).phase, "won");
+assert.throws(() => yellowPlan("yellowLive", checks[0]));
+for (const kind of ["liftYellow", "makeSpace", "bringYellow"]) {
+  const route = yellowPlan(kind);
+  verifyYellow(route.initial);
+  assert(yellowCrossDone(replaySlot(route), route.work));
+}

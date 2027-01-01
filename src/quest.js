@@ -1,9 +1,17 @@
+import {
+  yellowLessons,
+  yellowPlan,
+  freshThree,
+  yellowFocus,
+  yellowHint,
+} from "./yellow-lessons.js";
 import { renderSlotPanel } from "./slot-panels.js";
 import {
   nextCross,
   withFirstSlot,
   stepFour,
   slotAtPoint,
+  slotProgress,
   slotPage,
   yellowExample,
 } from "./slot-progress.js";
@@ -66,6 +74,7 @@ const names = t(
     "角の秘密",
     "最初のスロット",
     "3つのスロット",
+    "黄色十字",
   ],
   [
     "Four moves",
@@ -81,6 +90,7 @@ const names = t(
     "The corners",
     "First slot",
     "Three slots",
+    "Yellow cross",
   ],
 );
 const milestones = t(
@@ -174,13 +184,14 @@ let level,
   frame,
   preview,
   assists = 0;
-const order = [0, 1, 2, 3, 4, 10, 5, 8, 6, 7, 9, 11, 12];
+const order = [0, 1, 2, 3, 4, 10, 5, 8, 6, 7, 9, 11, 12, 13];
 let selected, warningTimer;
 const free = () => level === 8 || level === 9;
 const daisy = () => level === 5 || level === 8;
 const completedLessons = new Set();
 let slot,
   savedCross,
+  yellowBoard,
   singleTurns = false;
 const isSplit = () => ["skills", "compare"].includes(slot?.kind);
 const usesSkill = () =>
@@ -252,6 +263,11 @@ function start(i, c, lesson = "skills") {
   assists = 0;
   const sample = board(14);
   const daisy = () => sample.apply(guide(sample, false).map((a) => a.token));
+  if (i === 13) {
+    if (savedCross && slotProgress(savedCross).ready) yellowBoard = savedCross;
+    yellowBoard ??= freshThree();
+    return beginSlot("yellowGoal");
+  }
   if (i === 11 || i === 12) {
     savedCross = c ?? savedCross;
     if (!savedCross) {
@@ -1266,9 +1282,13 @@ $("#map").onclick = () => {
             ? "03　"
             : i === 12
               ? "04　"
-              : "") + names[i],
+              : i === 13
+                ? "05　"
+                : "") + names[i],
       () => {
         dialog.close();
+        if (i === 13 && slot?.kind === "challenge" && done)
+          savedCross = run.cube;
         start(i);
       },
       i === level ? "current" : "",
@@ -1284,7 +1304,7 @@ $("#map").onclick = () => {
         start(11, undefined, "first");
       },
     );
-    $("#list button:nth-last-child(2)").before(jump);
+    $("#list button:nth-last-child(3)").before(jump);
   }
   milestones.slice(3).forEach((name, i) => {
     const link = document.createElement("a");
@@ -1320,24 +1340,31 @@ const slotNames = {
   first: t("実践 · 最初のスロット", "Practice · First slot"),
   extend: t("3つのスロット", "Three slots"),
   check: t("このステップはクリア？", "Step complete?"),
+  yellowGoal: t("黄色十字", "Yellow cross"),
+  liftYellow: t("中段の黄色を上へ", "Lift yellow to the top"),
+  makeSpace: t("黄色をよけてから上げる", "Make room first"),
+  bringYellow: t("横向きの黄色を中段へ", "Bring yellow down"),
+  yellowLive: t("実践 · 黄色十字", "Practice · Yellow cross"),
   yellowDemo: t("残した場所の使い方", "The working slot"),
   challenge: t("実践 · 3つのスロット", "Practice · Three slots"),
 };
 function addLessonLinks() {
   const groups =
-    level === 11
-      ? [
-          [t("基本", "Basics"), lessons.slice(0, 5)],
-          [t("復習", "Review"), lessons.slice(5, 8)],
-          [t("応用", "Variations"), lessons.slice(8, 12)],
-          [t("実践", "Practice"), ["first"]],
-        ]
-      : [
-          [
-            t("見分けと実践", "Check and practice"),
-            ["extend", "check", "challenge"],
-          ],
-        ];
+    level === 13
+      ? [[t("黄色十字", "Yellow cross"), yellowLessons]]
+      : level === 11
+        ? [
+            [t("基本", "Basics"), lessons.slice(0, 5)],
+            [t("復習", "Review"), lessons.slice(5, 8)],
+            [t("応用", "Variations"), lessons.slice(8, 12)],
+            [t("実践", "Practice"), ["first"]],
+          ]
+        : [
+            [
+              t("見分けと実践", "Check and practice"),
+              ["extend", "check", "challenge"],
+            ],
+          ];
   for (const [label, kinds] of groups) {
     const heading = document.createElement("strong");
     heading.textContent = label;
@@ -1374,12 +1401,15 @@ function beginSlot(
   { index = 0, target, save = false, keep = false } = {},
 ) {
   if (save) savedCross = run.cube;
-  level = stepFour.includes(kind) ? 12 : 11;
+  const yellow = yellowLessons.includes(kind);
+  if (yellow && level !== 13) yellowBoard = savedCross;
+  level = yellow ? 13 : stepFour.includes(kind) ? 12 : 11;
   $("#twin0 + span").textContent = left;
   $("#twin1 + span").textContent = right;
-  const panel =
-    !target &&
-    (isLive(kind) || ["extend", "check", "yellowDemo"].includes(kind))
+  const panel = yellow
+    ? yellowPlan(kind, yellowBoard)
+    : !target &&
+        (isLive(kind) || ["extend", "check", "yellowDemo"].includes(kind))
       ? slotPage(kind, savedCross, index)
       : null;
   const { initial, moves = [] } = panel ?? slotPlan(kind, savedCross, target);
@@ -1388,6 +1418,7 @@ function beginSlot(
   done = panel?.phase === "won";
   slot = {
     kind,
+    yellow,
     index,
     target,
     repeat: completedLessons.has(kind),
@@ -1412,6 +1443,7 @@ function beginSlot(
     yaw = ["goal", "exceptions"].includes(kind) ? -0.58 : sideYaw(plan[0]);
     pitch = kind === "goal" || panel?.phase === "select" ? 0.24 : 0.47;
   }
+  if (yellow && (done || kind === "yellowGoal")) pitch = 1.13;
   $("#stage").classList.toggle("split", isSplit());
   if (
     isLive(kind) &&
@@ -1427,6 +1459,21 @@ function beginSlot(
 }
 function slotBeat(b, a) {
   if (slot.kind === "recap" && slot.example) b.before = slot.example;
+  if (slot.yellow) {
+    const active = a ?? (done ? null : plan[run.count]);
+    b.focus = yellowFocus(b.before, active);
+    if (slot.phase === "received" && !a)
+      b.focus = yellowFocus(b.before, {
+        ...active,
+        focus: [active.focus.at(-1)],
+      });
+    if (a) {
+      b.j = a.j;
+      b.hand = a.setup ? undefined : a.side === "left" ? left : right;
+      if (usesSkill()) b.noArrow = true;
+    }
+    return b;
+  }
   b.reference = slotReferences(b.before);
   if (
     slot.kind === "check" ||
@@ -1553,7 +1600,7 @@ async function playRecap() {
   let index = start / 4;
   for (const a of plan.slice(start)) {
     $("#title").textContent = index + 1 + " / 3　" + captions[index];
-    if (a.pairFrame) {
+    if (a.sharedFrame) {
       yaw = rebaseYaw(yaw, a.token);
       c = c.turn(a.token);
       continue;
@@ -1666,7 +1713,7 @@ async function slotTurn(undo = false) {
   $("#finger").hidden = true;
   $("#toast").textContent = "";
   // The frame belongs to the action that made the pair, never a separate tap.
-  if (undo && batch.pairFrame) {
+  if (undo && batch.sharedFrame) {
     run.undo();
     yaw = batch.yaw;
   }
@@ -1706,21 +1753,23 @@ async function slotTurn(undo = false) {
     if (undo) run.undo();
     else run.move(turn);
   }
-  if (!undo && plan[run.count]?.pairFrame) {
+  if (!undo && plan[run.count]?.sharedFrame) {
     const token = plan[run.count].token;
-    batch.pairFrame = true;
+    batch.sharedFrame = true;
     run.move(token);
     yaw = rebaseYaw(yaw, token);
   }
   toast = "";
   done = run.count === plan.length;
   slot.phase = done ? "won" : "turn";
-  const prev = plan[run.count - (!undo && batch.pairFrame ? 2 : 1)],
+  const prev = plan[run.count - (!undo && batch.sharedFrame ? 2 : 1)],
     next = plan[run.count];
   const lastSet = prev?.j === 3;
   if (!undo && lastSet) {
     slot.score = countSlots(run.cube);
-    if (done || prev.gain) celebrate();
+    if (done || prev.gain || (slot.yellow && prev.lift)) celebrate();
+    if (slot.kind === "bringYellow" && !prev.lift && !done && !slot.repeat)
+      slot.phase = "received";
     if (!done && prev.gain) slot.phase = "gain";
     else if (
       prev.rule.startsWith("pair-") &&
@@ -1745,7 +1794,8 @@ async function slotTurn(undo = false) {
   if (
     !undo &&
     !grip &&
-    !batch.pairFrame &&
+    !batch.sharedFrame &&
+    !slot.yellow &&
     next &&
     !next.setup &&
     next.j === 0 &&
@@ -1769,6 +1819,7 @@ async function slotTurn(undo = false) {
   ) {
     await look(yaw, -0.43);
   }
+  if (done && slot.yellow) await look(yaw, 1.13);
   if (done) completedLessons.add(slot.kind);
   // Repeat attempts keep the hand choice, skipping only the observation buttons and grip.
   if (!undo && !singleTurns && slot.repeat && !done) {
@@ -1925,6 +1976,87 @@ async function playYellowDemo() {
   render();
 }
 
+function renderYellow({ slot, a, title, message, meterEl, again, resume }) {
+  const { kind, phase } = slot;
+  const live = kind === "yellowLive";
+  const nextYellow = () =>
+    beginSlot(yellowLessons[yellowLessons.indexOf(kind) + 1]);
+  const jump = () => beginSlot("yellowLive");
+  if (kind === "yellowGoal") {
+    document.body.dataset.scene = "goal";
+    title.textContent = t("黄色い辺を4つ上へ", "Four yellow edges on top");
+    meterEl.textContent = t("ゴールの見本", "Goal preview");
+    message.textContent = t(
+      "黄色センターの周りに十字を作ります。角と横の色は、まだ気にしなくて大丈夫。",
+      "Make a cross around the yellow center. Ignore corners and side colors for now.",
+    );
+    action(t("あと4手から始める", "Start four moves away"), nextYellow);
+    tool(t("実践へ", "Go to practice"), jump);
+  } else if (done) {
+    title.textContent = t("黄色十字、完成！", "Yellow cross complete!");
+    meterEl.textContent = live
+      ? t("STEP 05 達成", "STEP 05 complete")
+      : t("練習　", "Practice ") + yellowLessons.indexOf(kind) + " / 3";
+    message.textContent = live
+      ? plan.length
+        ? t(
+            "白十字と3組も無事です。次は黄色い辺の横の色をそろえます。",
+            "Your white cross and three pairs are safe. Next, match the side colors.",
+          )
+        : t(
+            "すでに黄色十字ができています。そのまま進めます。",
+            "Your yellow cross was already complete. You can move on.",
+          )
+      : [
+          null,
+          t(
+            "中段の黄色を上げられました。次は上にある黄色を守ります。",
+            "Yellow is up. Next, protect the yellow edges already there.",
+          ),
+          t(
+            "先に上を空ければ、黄色を減らさずに増やせます。",
+            "Making room keeps the yellow edges you already have.",
+          ),
+          t(
+            "中段に呼んで、上に戻す。自分の盤面でも試そう。",
+            "Bring it down, then lift it up. Try it on your cube.",
+          ),
+        ][yellowLessons.indexOf(kind)];
+    if (live) {
+      action(
+        t("辺の位置合わせのアニメへ", "Watch edge alignment"),
+        () => (location.href = "../learn/?scene=55"),
+      );
+      tool(t("別の盤面", "New cube"), () => {
+        yellowBoard = freshThree(yellowBoard);
+        jump();
+      });
+    } else
+      action(
+        t("次へ　", "Next · ") +
+          slotNames[yellowLessons[yellowLessons.indexOf(kind) + 1]],
+        nextYellow,
+      );
+    if (slot.history.length) addSlotUndo();
+    if (plan.length) tool(t("もう一度", "Retry"), again);
+  } else if (phase === "received") {
+    title.textContent = t("中段に黄色が来ました", "Yellow is in the middle");
+    meterEl.textContent =
+      t("上の黄色　", "Yellow on top · ") + plan[run.count].count + " / 4";
+    message.textContent = t(
+      "上の黄色の数はまだ同じ。今度はこの黄色を上に運ぼう。",
+      "The count is unchanged. Now lift that yellow sticker to the top.",
+    );
+    action(t("上に運ぶ", "Lift it up"), resume);
+    addSlotUndo();
+  } else {
+    slotControls(a, title, message, meterEl);
+    addSlotUndo();
+    if (!a.setup && !a.j) skillToggle();
+    tool(t("もう一度", "Restart"), again);
+  }
+}
+
 function renderSlot() {
   const { kind, phase } = slot,
     a = nextMove();
@@ -1941,7 +2073,11 @@ function renderSlot() {
   $("#tag").replaceChildren();
   const menu = button(
     "#tag",
-    (level === 12 ? "STEP 04 / 08" : "STEP 03 / 08") +
+    (level === 13
+      ? "STEP 05 / 08"
+      : level === 12
+        ? "STEP 04 / 08"
+        : "STEP 03 / 08") +
       "　·　" +
       t("練習一覧 ▾", "Lessons ▾"),
     lessonMenu,
@@ -1954,6 +2090,12 @@ function renderSlot() {
     render();
   };
   const again = () => beginSlot(kind, { target: slot.target });
+  if (slot.yellow) {
+    renderYellow({ slot, a, title, message, meterEl, again, resume });
+    paint();
+    showGesture();
+    return;
+  }
   if (
     renderSlotPanel({
       slot,
@@ -2239,21 +2381,22 @@ function renderSlot() {
       !current.j &&
       ["turn", "choose"].includes(phase)
     )
-      tool(
-        singleTurns
-          ? t("4手まとめて", "One tap")
-          : t("一手ずつ", "Step through"),
-        () => {
-          singleTurns = !singleTurns;
-          render();
-        },
-      ).dataset.mode = "toggle";
+      skillToggle();
     tool(t("もう一度", "Restart"), again);
   }
   paint();
   showGesture();
 }
 
+function skillToggle() {
+  tool(
+    singleTurns ? t("4手まとめて", "One tap") : t("一手ずつ", "Step through"),
+    () => {
+      singleTurns = !singleTurns;
+      render();
+    },
+  ).dataset.mode = "toggle";
+}
 function slotControls(a, title, message, meterEl) {
   const { kind } = slot;
   const remaining = setsLeft(plan, run.count);
@@ -2262,8 +2405,28 @@ function slotControls(a, title, message, meterEl) {
     kind !== "insert" &&
     (kind !== "pair" || slot.repeat);
   const choosing =
-    inserting || ["extract", "mirror", "first", "challenge"].includes(kind);
-  if (isLive(kind)) {
+    slot.yellow ||
+    inserting ||
+    ["extract", "mirror", "first", "challenge"].includes(kind);
+  if (slot.yellow) {
+    title.textContent = a.setup
+      ? a.token.startsWith("y")
+        ? t("作業場所を手前へ", "Bring the slot forward")
+        : t("上の黄色を守ろう", "Protect the top")
+      : a.lift
+        ? t("中段の黄色を上へ", "Lift yellow to the top")
+        : t("横向きの黄色を中段へ", "Bring yellow down");
+    message.textContent = yellowHint(t, a, colors, run.cube);
+    if (!run.count && countSlots(run.cube) === 4) {
+      const pair = [...a.id].map((x) => colors[x]).join(t("と", " and "));
+      message.textContent = t(
+        "4組完成済み。" + pair + "の間だけを使い、残りの3組を守ります。",
+        "All four fit. Use the slot between " +
+          pair +
+          " and keep the other three intact.",
+      );
+    }
+  } else if (isLive(kind)) {
     const pair = [...slot.target].map((c) => colors[c]).join(t("・", " / "));
     title.textContent =
       kind === "first"
@@ -2274,11 +2437,16 @@ function slotControls(a, title, message, meterEl) {
       "あと" + remaining + "回で、ひと組",
       remaining + (remaining === 1 ? " set left" : " sets left"),
     );
-  message.textContent = slotHint(a);
+  if (!slot.yellow) message.textContent = slotHint(a);
+  const progress = slot.yellow
+    ? t("上の黄色　", "Yellow on top · ") + a.count + " / 4"
+    : null;
   if (a.setup) {
-    meterEl.textContent = a.token.startsWith("y")
-      ? t("持ち替え", "Regrip")
-      : t("位置を合わせる", "Line up");
+    meterEl.textContent =
+      progress ??
+      (a.token.startsWith("y")
+        ? t("持ち替え", "Regrip")
+        : t("位置を合わせる", "Line up"));
     action(labels[a.token], () => move(a.token), "turn");
     return;
   }
@@ -2298,6 +2466,7 @@ function slotControls(a, title, message, meterEl) {
       : choosing
         ? t("使う技を選ぼう", "Choose a skill")
         : t("光っている技をタップ", "Tap the highlighted skill");
+  if (progress) meterEl.textContent = progress;
   if (choosing && a.rule.startsWith("pair-")) {
     const target = [...a.id].map((c) => colors[c]).join(t("・", " and "));
     message.textContent = t(
