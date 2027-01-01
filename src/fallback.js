@@ -117,7 +117,11 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.lineWidth = 1;
     ctx.stroke();
     const { position, face } = stickerGeometry[i];
-    if (b.overhead > 0.83 && face === "U" && position.length === 2) {
+    if (
+      (b.checkMatches || b.overhead > 0.83) &&
+      face === "U" &&
+      position.length === 2
+    ) {
       const side = position[1],
         color = b.before.sticker(position, side);
       if (

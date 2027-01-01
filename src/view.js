@@ -341,11 +341,13 @@ function studio() {
         color = b.before.sticker(position, face);
       mark.visible =
         !b.clean &&
-        b.overhead > 0.83 &&
+        (b.checkMatches || b.overhead > 0.83) &&
         (b.follow
           ? b.follow.includes(color)
           : color === b.before.center(face) && (!b.token || !t));
-      mark.scale.setScalar(Math.max(0, ((b.overhead || 0) - 0.83) / 0.17));
+      mark.scale.setScalar(
+        b.checkMatches ? 1 : Math.max(0, ((b.overhead || 0) - 0.83) / 0.17),
+      );
     }
     b.effects?.(scene, root, pieces, b);
     renderer.render(scene, camera);

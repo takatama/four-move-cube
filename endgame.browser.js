@@ -60,12 +60,20 @@ async function walk(n, c, lang) {
   const cards = endgame(c, n);
   assert.equal(await card(), "intro");
   await go();
-  if (n === 7 && cards.length) for (let i = 0; i < 7; i++) await go();
+
   for (const a of cards) {
     assert.equal(await card(), a.kind);
     await snap(lang + n + a.kind);
     const p = promptFor(a, (x) => x, {});
-    if (p.options) {
+    if (a.sets && a.kind !== "fetch-yellow") {
+      for (let i = 0; i < a.sets; i++) {
+        assert.equal(await page.locator("#actions button").count(), 1);
+        await go();
+        assert.equal(await card(), a.kind);
+      }
+      await snap(lang + n + a.kind + "fit");
+      await go();
+    } else if (p.options) {
       const b = page.locator("#actions button");
       await b.nth((p.correct + 1) % p.options.length).click();
       assert.equal(await card(), a.kind);
@@ -138,6 +146,30 @@ try {
     await walk(6, example(6), lang);
     await click("#tools button");
     await walk(6, example(6, true), lang + "opp");
+    for (const n of [6, 7, 8]) {
+      await map(n);
+      if (n === 7) {
+        await click("#tools button");
+        for (let i = 0; i < 7; i++) await go();
+        await map(n);
+      }
+      await click("#tag button");
+      assert.match(await page.innerText("#tag"), /PRACTICE/);
+      await go();
+      assert.notEqual(await card(), "complete");
+      if (n === 8) {
+        for (let i = 0; i < 10 && (await card()) !== "twist"; i++) await go();
+        assert.equal(await card(), "twist");
+        const finish = page.locator("#actions button").nth(1);
+        await finish.click();
+        assert.equal(await card(), "twist");
+        for (let i = 0; i < 4 && (await card()) === "twist"; i++) {
+          await go();
+          await finish.click();
+        }
+        assert.notEqual(await card(), "twist");
+      }
+    }
     await page.goto(url + "?cube=" + standard.key);
     await go();
     assert.equal(await card(), "complete");

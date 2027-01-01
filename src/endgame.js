@@ -29,6 +29,20 @@ export function example(n, variant = false) {
     history.slice(0, stop).flatMap((a) => a.operations.map((o) => o.token)),
   );
 }
+// Practice starts at a verified milestone of a freshly scrambled cube.
+export function practiceStage(n, previous) {
+  for (let i = 0; i < 40; i++) {
+    const c = board();
+    const h = solve(c).history;
+    const stop = h.findIndex((a) => a.step === STEPS[n - 2].id);
+    if (stop < 0) continue;
+    const initial = c.apply(
+      h.slice(0, stop).flatMap((a) => a.operations.map((o) => o.token)),
+    );
+    if (initial.key !== previous.key) return initial;
+  }
+  return example(n, true);
+}
 const offsets = ["", "U", "U2", "U'"];
 const shift = (c, i) => (i ? c.turn(offsets[i]) : c);
 // Split a solver action at the decision, retaining exactly its final permutation.

@@ -1,4 +1,4 @@
-import { entry, endgame, example } from "./endgame.js";
+import { entry, endgame, example, practiceStage } from "./endgame.js";
 import { promptFor } from "./endgame-copy.js";
 import { colors as swatches, validate } from "./board.js";
 import { createHandGuide } from "./hand-guide.js";
@@ -1459,7 +1459,10 @@ function lessonMenu() {
   $("#list .current")?.focus();
 }
 const seekingCorner = () => slot.kind === "corner" || slot.foundEdge;
-const sideYaw = (a) => (a?.side === "left" ? -0.58 : 0.58);
+const insertingPair = (a) =>
+  a?.rule?.startsWith("insert-pair-") && !a.setup && a.j === 0;
+const sideYaw = (a) =>
+  insertingPair(a) ? 0 : a?.side === "left" ? -0.58 : 0.58;
 function isLive(kind) {
   return kind === "first" || kind === "challenge";
 }
@@ -1573,7 +1576,10 @@ function slotBeat(b, a) {
     const current = a ?? plan[run.count - 1] ?? plan[0];
     b.focus = current?.focus ?? [];
     if (a) {
-      if (a.rule.startsWith("pair-") && !a.setup && a.j === 0) {
+      if (
+        insertingPair(a) ||
+        (a.rule.startsWith("pair-") && !a.setup && a.j === 0)
+      ) {
         b.step = 1;
         b.centers = [run.cube.center("F")];
       }
@@ -1810,6 +1816,8 @@ async function slotTurn(undo = false) {
       fromPitch = pitch;
     const toYaw = undo ? batch.yaw : sideYaw(plan[run.count + 1] ?? a);
     await animate(ms, (k) => {
+      if (!undo && insertingPair(a))
+        yaw = fromYaw + ((a.side === "left" ? -0.42 : 0.42) - fromYaw) * k;
       if (grip) {
         yaw = fromYaw + (toYaw - fromYaw) * k;
         pitch = fromPitch + ((undo ? batch.pitch : 0.47) - fromPitch) * k;
@@ -1861,12 +1869,11 @@ async function slotTurn(undo = false) {
   if (
     !undo &&
     !grip &&
-    !batch.sharedFrame &&
     !slot.yellow &&
     next &&
     !next.setup &&
     next.j === 0 &&
-    slot.phase === "turn"
+    (slot.phase === "turn" || insertingPair(next))
   ) {
     await look(sideYaw(next), 0.47);
   }
@@ -2687,17 +2694,18 @@ let late,
   through = false;
 const endColors = { ...colors, W: t("白", "white"), Y: t("黄", "yellow") };
 const endNames = milestones.slice(5);
-function launch(n, c = example(n)) {
+const alignmentPitch = 0.73;
+function launch(n, c = example(n), practice = false) {
   level = n + 8;
   slot = preview = selected = null;
   done = false;
   toast = "";
   plan = [];
   $("#stage").classList.remove("split");
-  late = { n, c, cards: endgame(c, n), index: 0, intro: true };
+  late = { n, c, practice, cards: endgame(c, n), index: 0, intro: true };
   run = new Attempt(c);
   yaw = 0.48;
-  pitch = 0.47;
+  pitch = n === 6 ? alignmentPitch : 0.47;
   render();
 }
 function lateBeat() {
@@ -2705,11 +2713,25 @@ function lateBeat() {
   const b = { before: run.cube, demo: true, focus: [] };
   if ((done && late.n !== 6) || late.demo) return b;
   if (late.n === 6) {
+    if (late.intro) b.before = late.cards.at(-1)?.after ?? late.c;
+    b.goal = 5;
+    b.checkMatches = true;
     b.overhead = Math.max(0, Math.min(1, (pitch - 0.48) / 1.06));
-    b.focus = ["UF", "UL", "UR", "UB"].map((p) => run.cube.piece(p));
-    b.centers = [..."FRBL"].map((f) => run.cube.center(f));
-    if (a?.kind === "park") b.follow = a.focus.map((id) => id.replace("Y", ""));
-  } else b.focus = a?.focus ?? [];
+    if (!late.intro && a?.kind === "park")
+      b.follow = a.focus.map((id) => id.replace("Y", ""));
+  } else if (!late.intro && a) {
+    b.focus = a.focus ?? [];
+    b.reference = [..."UDFRBL"].map((f) => run.cube.center(f));
+    const positions =
+      late.n === 7
+        ? ["DF", "DR", "DL", "DB", "DFR", "UFR"]
+        : a.kind === "find"
+          ? []
+          : ["DF", "DR", "DL", "DB", "DFR", "UFR"];
+    if (a.kind === "find" && a.common.length)
+      b.focus = [...b.focus, run.cube.center(a.common[0])];
+    b.reference.push(...positions.map((p) => run.cube.piece(p)));
+  }
   return b;
 }
 async function latePlay(a) {
@@ -2764,15 +2786,15 @@ async function showCard(index) {
   setBusy(true);
   late.intro = false;
   late.index = index;
+  late.reps = 0;
   const a = late.cards[index];
   done = !a;
   if (run.cube.key !== (a?.before ?? late.cards.at(-1)?.after ?? late.c).key)
     run = new Attempt(a?.before ?? late.cards.at(-1)?.after ?? late.c);
   render();
-  const top =
-    late.n === 6 &&
-    (done || ["pattern", "park", "reset", "match"].includes(a?.kind));
-  await look(top ? 0 : 0.48, top ? 1.56 : 0.48);
+  const top = late.n === 6 && ["park", "reset"].includes(a?.kind);
+  await look(top ? 0 : 0.48, top ? 1.56 : late.n === 6 ? alignmentPitch : 0.48);
+  if (late.n === 6) render();
   if (done) {
     celebrate();
     if (late.n === 8) await victory();
@@ -2785,7 +2807,21 @@ function renderLate() {
     title = $("#title"),
     meter = $("#meter"),
     msg = $("#message");
-  $("#tag").textContent = "STEP 0" + n + " / 08";
+  $("#tag").textContent =
+    (late.practice ? "PRACTICE 0" : "STEP 0") + n + " / 08";
+  const practice = () => launch(n, practiceStage(n, c), true);
+  if (intro || done)
+    button("#tag", t("別の盤面で練習", "New practice"), practice);
+  if (n === 6 && !late.demo && !done)
+    tool(
+      pitch > 1.3 ? t("斜めから", "Side view") : t("真上から", "Top view"),
+      async () => {
+        setBusy(true);
+        await look(pitch > 1.3 ? 0.48 : 0, pitch > 1.3 ? alignmentPitch : 1.56);
+        setBusy(false);
+        render();
+      },
+    );
   $("#stage").dataset.card = intro ? "intro" : done ? "complete" : a.kind;
   $("#actions").className = "end-actions";
   const name = endNames[n - 6];
@@ -2800,12 +2836,12 @@ function renderLate() {
         )
       : [
           t(
-            "黄色十字の辺の横色を、4つのセンターとそろえよう。",
-            "Match all four side colors of the yellow cross to their centers.",
+            "完成見本です。辺の横色と真ん中が合うと上に✓。ドラッグで奥も見よう。",
+            "Goal preview. Each check means the edge matches its center. Drag to see the back.",
           ),
           t(
-            "白を上にして、残りの角をあと2つまで減らそう。まずは6回で戻る秘密を体験。",
-            "White up. Leave at most two corners. First, discover why six sets bring everything back.",
+            "白を上にして角をそろえます。途中で上が崩れても、同じ持ち方で続けよう。",
+            "White on top. Keep your grip even when the top looks scrambled.",
           ),
           t(
             "向きが違う最後の2角を探し、同じ面に集めて6面を完成させよう。",
@@ -2813,21 +2849,15 @@ function renderLate() {
           ),
         ][n - 6];
     action(
-      !cards.length
-        ? t("達成を確認", "Check goal")
-        : n === 7
-          ? t("6回の秘密", "Try six sets")
-          : t("やってみる", "Try it"),
-      () => {
-        if (n === 7 && cards.length) {
-          late.intro = false;
-          late.demo = 1;
-          render();
-        } else showCard(0);
-      },
+      !cards.length ? t("達成を確認", "Check goal") : t("やってみる", "Try it"),
+      () => showCard(0),
     );
     if (n === 7 && cards.length)
-      tool(t("実践へ", "Skip to practice"), () => showCard(0));
+      tool(t("6回の秘密", "Try six sets"), () => {
+        late.intro = false;
+        late.demo = 1;
+        render();
+      });
   } else if (late.demo) {
     document.body.dataset.scene = "column";
     const k = late.demo - 1;
@@ -2913,7 +2943,72 @@ function renderLate() {
       await latePlay(a);
       await showCard(index + 1);
     };
-    if (p.options) {
+    if (a.sets && a.kind !== "fetch-yellow") {
+      const reps = late.reps || 0;
+      const complete = reps === a.sets;
+      const cycle = (a.cycle + reps) % 6;
+      meter.textContent =
+        t("右の4手　", "Right set · ") + reps + t("回", " sets");
+      $("#toast").textContent = cycle
+        ? cycle + "/6 · " + t("崩れても持ち替えない", "Keep your grip")
+        : "";
+      const selfCheck = late.practice && a.kind !== "restore-top";
+      if (complete && !selfCheck) {
+        title.textContent =
+          a.kind === "restore-top"
+            ? t("上が戻りました", "Top restored")
+            : t("角がそろいました", "Corner in place");
+        msg.textContent = t(
+          "ドラッグで下や横も確認できます。",
+          "Drag to check the sides and underneath.",
+        );
+        action(t("次へ", "Next"), () => showCard(index + 1));
+      } else {
+        if (late.practice && a.kind === "place")
+          msg.textContent = t(
+            "右下の角と、隣の辺を見比べよう。",
+            "Check the corner against its neighbors.",
+          );
+        action(t("右の4手", "Right set"), async () => {
+          if (complete) {
+            msg.textContent = t(
+              "もうそろっています。隣の辺と見比べて「そろった」を押そう。",
+              "Already aligned. Check the corner, then choose Done.",
+            );
+            return;
+          }
+          setBusy(true);
+          await latePlay({ tokens: IS, cycle, sets: 1 });
+          late.reps = reps + 1;
+          render();
+          if (!selfCheck && late.reps === a.sets) {
+            celebrate();
+          }
+          setBusy(false);
+        });
+        if (selfCheck) {
+          action(
+            t("そろった", "Done"),
+            () => {
+              if (!complete) {
+                msg.textContent = p.message;
+                return;
+              }
+              celebrate();
+              showCard(index + 1);
+            },
+            "decision",
+          );
+          tool(
+            t("ヒント", "Hint"),
+            () =>
+              (msg.textContent = complete
+                ? t("そろっています。", "It matches.")
+                : p.message),
+          );
+        }
+      }
+    } else if (p.options) {
       p.options.forEach((text, i) =>
         action(
           text,
@@ -2927,9 +3022,15 @@ function renderLate() {
       tool(t("ヒント", "Hint"), () => (msg.textContent = p.hint));
     } else action(p.label, advance);
   }
-  if (!intro && !late.demo && index)
-    tool(t("戻る", "Back"), () => showCard(index - 1));
-  if (!intro && !late.demo) tool(t("やり直す", "Restart"), () => launch(n, c));
+  if (!intro && !late.demo && (index || late.reps))
+    tool(t("戻る", "Back"), () => {
+      if (!late.reps) return showCard(index - 1);
+      late.reps--;
+      run = new Attempt(a.before.apply(a.tokens.slice(0, 4 * late.reps)));
+      render();
+    });
+  if (!intro && !late.demo)
+    tool(t("やり直す", "Restart"), () => launch(n, c, late.practice));
   paint();
 }
 function fullQuest(c = practiceBoard()) {

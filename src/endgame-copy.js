@@ -1,6 +1,6 @@
 // Decision prompts and recovery cues share the plan's physical references.
 export function promptFor(a, t, colors) {
-  const { kind: k, sets: n, face: f, common, opposite } = a;
+  const { kind: k, sets: n, common, opposite } = a;
   const where = t(
     { U: "上", F: "手前", R: "右", D: "下", L: "左", B: "奥" },
     { U: "top", F: "front", R: "right", D: "bottom", L: "left", B: "back" },
@@ -41,7 +41,7 @@ export function promptFor(a, t, colors) {
       return quiz(
         t("合った2辺の位置は？", "Where are the matches?"),
         t(
-          "真上から見よう。横の色とセンターが同じ2か所は？",
+          "✓のある辺は、横の色が真ん中と同じです。2つの✓の並びは？",
           "Compare each edge and center. Where do both colors match?",
         ),
         [t("隣り合う", "Adjacent"), t("向かい合う", "Opposite")],
@@ -116,18 +116,13 @@ export function promptFor(a, t, colors) {
         t("右下に呼ぶ", "Bring it here"),
       );
     case "place":
-      return quiz(
-        t("右上の黄色はどこ？", "Where is yellow?"),
+      return prompt(
+        t("右下の角をそろえよう", "Fit the corner below"),
         t(
-          "右手前の上の角を見よう。黄色が手前なら1回、上なら3回、右なら5回。",
-          "Check the top front right corner. Yellow in front → 1, on top → 3, on the right → 5.",
+          "右の4手を1回ずつ。右下の角の横2色が、隣の辺と両方そろうまで続けよう。",
+          "Use one right set at a time. Match both sides of the lower right corner to the edges beside it.",
         ),
-        [1, 3, 5].map(set),
-        (n - 1) / 2,
-        t(
-          "黄色は" + where[f] + "。" + n + "回です。",
-          "Yellow faces " + where[f] + ". Use " + n + ".",
-        ),
+        t("右の4手", "Right set"),
       );
     case "fetch-yellow":
       return prompt(
@@ -140,7 +135,7 @@ export function promptFor(a, t, colors) {
       );
     case "restore-top":
       return prompt(
-        t("周期を閉じよう", "Close the cycle"),
+        t("上を元に戻そう", "Close the cycle"),
         t(
           "あと" + n + "回で6回の区切り。作業中の角以外が元に戻ります。",
           n +
@@ -149,34 +144,28 @@ export function promptFor(a, t, colors) {
         set(n),
       );
     case "find": {
-      const choices = common.length
-        ? [
-            common[0],
-            ...[..."FRULBD"].filter((x) => !common.includes(x)).slice(0, 1),
-          ]
-        : ["F", "R"];
-      if (common.length && "URB".includes(common[0])) choices.reverse();
-      return quiz(
-        t("2つの角に共通する面は？", "Which face holds both?"),
-        t(
-          "光る2つの角をドラッグで見回そう。両方が乗る面を下にすると、一緒に直せます。",
-          "Drag to inspect both bright corners. Put a shared face underneath to fix them together.",
-        ),
-        [
-          ...choices.map((x) => colors[a.before.center(x)]),
-          t("共通なし", "None"),
-        ],
-        common.length ? choices.indexOf(common[0]) : 2,
-        common.length
-          ? t(
-              where[common[0]] + "の面に両方あります。",
-              "Look at the " + where[common[0]] + " face.",
-            )
-          : t(
-              "対角の位置です。共通の面はありません。",
-              "Opposite corners share no face.",
+      const color = colors[a.before.center(common[0] ?? "F")];
+      return common.length
+        ? prompt(
+            t("2つの角を見つけよう", "Find both corners"),
+            t(
+              "真ん中が" +
+                color +
+                "の面を見よう。光る2つの角が両方あります。ドラッグで確認できます。",
+              "Find the face with the " +
+                color +
+                " center. Drag to see both bright corners on that face.",
             ),
-      );
+            t("見つけた", "Found them"),
+          )
+        : prompt(
+            t("角が反対側にあります", "Opposite corners"),
+            t(
+              "ドラッグで裏側も見よう。光る2つの角を同じ面に集めます。",
+              "Drag to check the back. We’ll bring these two corners onto one face.",
+            ),
+            t("2つの角を確認", "I see both"),
+          );
     }
     case "corners-down":
       return prompt(
@@ -197,22 +186,17 @@ export function promptFor(a, t, colors) {
         t("半回転する", "Half turn"),
       );
     case "twist":
-      return quiz(
-        t("右下の角を直そう", "Twist the lower corner"),
+      return prompt(
+        t("右下の角を直そう", "Turn the lower corner"),
         t(
-          "右下で下を向けたい色は" +
+          "右下の角の" +
             colors[a.color] +
-            "。手前に見えたら2回、右なら4回。",
-          "At bottom right, turn " +
+            "が下を向くまで、右の4手を繰り返そう。ドラッグで下も見られます。",
+          "Repeat the right set until " +
             colors[a.color] +
-            " downward. Front → 2 sets, right → 4.",
+            " on this corner faces down. Drag to check underneath.",
         ),
-        [2, 4].map(set),
-        n / 2 - 1,
-        t(
-          colors[a.color] + "は" + where[f] + "。" + n + "回です。",
-          colors[a.color] + " faces " + where[f] + ". Use " + n + ".",
-        ),
+        t("右の4手", "Right set"),
       );
     case "restore-bottom":
     case "restore-bottom-alignment":
