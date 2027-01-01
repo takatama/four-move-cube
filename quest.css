@@ -659,3 +659,166 @@ body[data-page="quest"][data-scene="won"] {
   font-size: 13px;
   margin: 10px 0 3px;
 }
+
+#tag button + button {
+  margin-left: 6px;
+}
+#handGuide {
+  width: min(94vw, 480px);
+  padding: 16px;
+  background: radial-gradient(ellipse at top, #203446, #11141c 85%);
+  text-align: center;
+}
+.guideHeader,
+.guideControls,
+.guideTwins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guideHeader {
+  justify-content: space-between;
+}
+.guideHeader button {
+  font-size: 21px;
+  min-height: 34px;
+  border: none;
+  background: none;
+}
+#handGuide h2 {
+  margin: 0;
+  font-size: 18px;
+}
+#handGuide h3 {
+  margin: 14px 0 4px;
+  font-size: 18px;
+}
+#handGuide p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 6px 0;
+  text-wrap: pretty;
+}
+#handGuide .prep,
+#handGuide .outcome {
+  font-size: 13px;
+  color: #ccd2da;
+}
+#handGuide .criterion {
+  font-weight: 600;
+  color: #f3d49a;
+}
+.guideTabs:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+.guideTabs button {
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 3px;
+  min-height: 37px;
+  border-radius: 8px;
+}
+.guideTabs [aria-pressed="true"] {
+  color: #ffe2a4;
+  border-color: var(--gold);
+  background: #d6b3721c;
+}
+.guideTwins {
+  margin: 14px 0 10px;
+}
+.guideTwins div {
+  flex: 1;
+  min-width: 0;
+  color: var(--amber);
+  font-size: 14px;
+}
+.guideTwins div + div {
+  color: var(--ice);
+}
+.guideTwins canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: min(25dvh, 200px);
+  margin: 0;
+}
+.guideControls {
+  margin-top: 12px;
+}
+.guideControls button {
+  flex: 1;
+  font-size: 14px;
+  padding: 0 6px;
+}
+.guideControls .back {
+  background: #f6f3ea;
+  color: #15161a;
+}
+@media (max-height: 600px) {
+  #handGuide {
+    padding: 9px;
+  }
+  .guideTwins {
+    margin: 5px 0;
+  }
+  #handGuide h3 {
+    margin: 5px 0;
+  }
+  .guideTabs button {
+    min-height: 30px;
+  }
+  #handGuide p {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .guideControls {
+    margin-top: 6px;
+  }
+  .guideControls button {
+    min-height: 36px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #handGuide[open] {
+    width: min(96vw, 760px);
+    max-height: 96dvh;
+    padding-block: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+  .guideHeader {
+    grid-column: 1/-1;
+  }
+  .guideTabs,
+  #handGuide h3,
+  #handGuide .prep,
+  #handGuide .criterion {
+    grid-column: 1;
+  }
+  .guideTwins {
+    grid-column: 2;
+    grid-row: 2/6;
+  }
+  .guideTwins canvas {
+    height: 34dvh;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .guideTwins canvas {
+    height: 21dvh;
+  }
+  .guideTabs button {
+    font-size: 11px;
+    padding: 2px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #toast {
+    bottom: 5px;
+  }
+}

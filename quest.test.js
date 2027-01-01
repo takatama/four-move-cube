@@ -254,6 +254,17 @@ function verifyYellow(c) {
   for (const m of moves) {
     const before = c;
     seenYellow.add(m.rule);
+    if (!m.setup && m.j === 0) {
+      const left = m.side === "left",
+        middle = left ? "LF" : "FR",
+        edge = left ? "UL" : "UR";
+      assert.equal(
+        ruleFor(m),
+        c.sticker(middle, "F") === "Y" ? "lift" : "feed",
+      );
+      assert.notEqual(c.sticker(edge, "U"), "Y");
+      assert.equal(c.home(middle), m.id);
+    }
     assert(yellowFocus(c, m).includes("Y"));
     c = c.turn(m.token);
     if (m.sharedFrame) {
@@ -297,6 +308,20 @@ for (let seed = 0; seed < 300; seed++) {
     cursor += size;
   }
   for (const m of p.moves) {
+    if (!m.setup && m.j === 0 && m.set === 1) {
+      const key = ruleFor(m),
+        left = m.side === "left";
+      assert(key);
+      const up = left ? "ULF" : "UFR",
+        down = left ? "DLF" : "DFR";
+      if (key === "extract") assert.equal(c.locate(m.focus[0]), down);
+      else if (key === "edge")
+        assert.equal(c.locate(m.focus[0]), left ? "LF" : "FR");
+      else if (key !== "pair") {
+        assert.equal(c.locate(m.focus[0]), up);
+        assert.equal(c.sticker(up, key === "up" ? "U" : "F"), "W");
+      }
+    }
     if (!m.setup && m.j === 0 && m.rule.startsWith("pair-")) {
       assert.equal(c.locate(m.focus[0]), m.side === "left" ? "DLF" : "DFR");
       assert.equal(c.sticker("UF", "F"), c.center("F"));
@@ -386,3 +411,51 @@ for (const kind of ["liftYellow", "makeSpace", "bringYellow"]) {
   verifyYellow(route.initial);
   assert(yellowCrossDone(replaySlot(route), route.work));
 }
+
+// Check the actual sticker cues and outcomes of every side-by-side example.
+import { validate } from "./src/board.js";
+import { examplesFor, handRules, ruleFor } from "./src/hand-rules.js";
+import { MIRIS as leftSet } from "./src/engine/cube.js";
+for (const key of Object.keys(handRules((a) => a))) {
+  for (const { initial: c, side, tokens, focus } of examplesFor(key)) {
+    validate(c.center("F") === "B" ? c : c.turn("y'"));
+    const left = side === "left",
+      top = left ? "ULF" : "UFR",
+      bottom = left ? "DLF" : "DFR",
+      middle = left ? "LF" : "FR",
+      edge = left ? "UL" : "UR";
+    assert.deepEqual(
+      tokens,
+      Array(key === "up" ? 3 : 1)
+        .fill(left ? leftSet : rightSet)
+        .flat(),
+    );
+    const d = c.apply(tokens);
+    assert(whiteCrossDone(c) && whiteCrossDone(d));
+    if (["insert", "corner", "up"].includes(key)) {
+      assert.equal(c.sticker(top, key === "up" ? "U" : "F"), "W");
+      assert(d.isSolved(bottom));
+      if (key === "insert") assert(d.isSolved(middle));
+    } else if (key === "pair") {
+      assert.equal(c.locate(focus[0]), bottom);
+      assert.equal(c.sticker("UF", "F"), c.center("F"));
+      assert.equal(d.locate(focus[0]), top);
+      for (const f of ["U", "F"])
+        assert.equal(d.sticker(top, f), d.sticker("UF", f));
+    } else if (["extract", "edge"].includes(key)) {
+      assert.equal(c.locate(focus[0]), key === "edge" ? middle : bottom);
+      assert(d.locate(focus[0]).includes("U"));
+    } else {
+      assert.notEqual(c.sticker(edge, "U"), "Y");
+      if (key === "lift") {
+        assert.equal(c.sticker(middle, "F"), "Y");
+        assert.equal(yellowEdges(d).length, yellowEdges(c).length + 1);
+      } else {
+        assert.equal(c.locate(focus[0]), edge);
+        assert.equal(d.locate(focus[0]), middle);
+        assert(d.piece(middle).includes("Y"));
+      }
+    }
+  }
+}
+console.log("Eight hand decisions, left and right examples verified");

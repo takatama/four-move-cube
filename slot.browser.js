@@ -45,6 +45,18 @@ const snap = async (name) => {
     name,
   );
 };
+async function compare(key) {
+  await page.waitForSelector("#handGuide[open]");
+  assert.equal(
+    await page
+      .locator("#handGuide [aria-pressed=true]")
+      .getAttribute("data-rule"),
+    key,
+  );
+  await snap("column" + key);
+  await click("#handGuide .replay");
+  await click("#handGuide .back");
+}
 async function yellowWalkthrough(lang) {
   const main = () => click("#actions button");
   const check = async (name) => {
@@ -58,8 +70,7 @@ async function yellowWalkthrough(lang) {
   await check("goal");
   await main();
   await check("lift");
-  await right();
-  assert.match(await page.innerText("#toast"), /左|left/);
+  assert(await page.locator("[data-side=right]").isDisabled());
   await left();
   await won();
   await check("lifted");
@@ -67,12 +78,15 @@ async function yellowWalkthrough(lang) {
   await left();
   await won();
   await main();
+  await compare("lift");
   await check("space");
   await main();
   await right();
   await won();
   await main();
   await check("feed");
+  await left();
+  assert.match(await page.innerText("#toast"), /右|right/);
   await right();
   await check("middle");
   await main();
@@ -138,6 +152,7 @@ try {
   await remaining(1);
   await left();
   await go();
+  await compare("insert");
   await snap("find3");
   const tapPiece = async (point) => {
     const box = await page.locator("#stage > canvas").boundingBox();
@@ -167,6 +182,28 @@ try {
   };
   await right();
   await snap("meet3");
+  const startTitle = await title();
+  await click(".hand-help");
+  for (const key of [
+    "insert",
+    "corner",
+    "pair",
+    "edge",
+    "extract",
+    "up",
+    "lift",
+    "feed",
+  ]) {
+    await click('#handGuide [data-rule="' + key + '"]');
+    await click("#handGuide .replay");
+    if (key === "up") {
+      await click("#handGuide .replay");
+      await click("#handGuide .replay");
+    }
+    if (key === "feed") await snap("handGuide");
+  }
+  await click("#handGuide .back");
+  assert.equal(await title(), startTitle);
   await undo();
   await remaining(2);
   await finishPair(true);
@@ -183,6 +220,7 @@ try {
   await go();
   await finishPair();
   await go();
+  await compare("corner");
   assert.match(await title(), /おさらい/);
   await go();
   assert.match(await title(), /角を入れる/);

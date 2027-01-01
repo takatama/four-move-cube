@@ -1,3 +1,5 @@
+import { createHandGuide } from "./hand-guide.js";
+import { ruleFor } from "./hand-rules.js";
 import {
   yellowLessons,
   yellowPlan,
@@ -246,6 +248,18 @@ async function selectEdge(id) {
 }
 const cross = () => level === 6 || level === 9;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const handGuide = createHandGuide(t, reduced, playSnap);
+const compared = new Set();
+function compareThen(key, after) {
+  if (compared.has(key)) {
+    after();
+    return;
+  }
+  handGuide.open(key, () => {
+    compared.add(key);
+    after();
+  });
+}
 const isTurn = () =>
   slot?.phase === "turn" || level < 3 || [5, 6, 8, 9].includes(level);
 function start(i, c, lesson = "skills") {
@@ -2033,9 +2047,13 @@ function renderYellow({ slot, a, title, message, meterEl, again, resume }) {
       });
     } else
       action(
-        t("次へ　", "Next · ") +
-          slotNames[yellowLessons[yellowLessons.indexOf(kind) + 1]],
-        nextYellow,
+        kind === "liftYellow" && !compared.has("lift")
+          ? t("黄色の上げ方を見比べる", "Compare yellow lifts")
+          : t("次へ　", "Next · ") +
+              slotNames[yellowLessons[yellowLessons.indexOf(kind) + 1]],
+        kind === "liftYellow"
+          ? () => compareThen("lift", nextYellow)
+          : nextYellow,
       );
     if (slot.history.length) addSlotUndo();
     if (plan.length) tool(t("もう一度", "Retry"), again);
@@ -2083,6 +2101,17 @@ function renderSlot() {
     lessonMenu,
   );
   menu.setAttribute("aria-haspopup", "dialog");
+  const topic =
+    done && handGuide.rules[kind]
+      ? kind
+      : (ruleFor(plan[run.count] ?? plan.at(-1)) ??
+        (slot.yellow || kind === "yellowDemo" ? "lift" : "pair"));
+  button(
+    "#tag",
+    t("4手の使い分け", "Which set?"),
+    () => handGuide.open(topic),
+    "hand-help",
+  ).setAttribute("aria-haspopup", "dialog");
   title.textContent = slotNames[kind];
   const next = () => beginSlot(lessons[lessons.indexOf(kind) + 1]);
   const resume = () => {
@@ -2193,8 +2222,8 @@ function renderSlot() {
     tool(t("自分の白十字へ", "My cross"), () => beginSlot("first"));
   } else if (kind === "compare") {
     message.textContent = t(
-      "辺の横色を真ん中に合わせたら、下の角がある側の4手で迎えます。",
-      "Match the edge to the center, then use the set on the corner’s side.",
+      "辺の横色をセンターに合わせます。角が左下なら左の4手、右下なら右の4手。",
+      "Match the edge to its center. Lower left corner? Left set. Lower right? Right set.",
     );
     action(t("反対側で試す", "Try the other side"), next);
     tool(t("もう一度見る", "Replay"), playComparison);
@@ -2206,7 +2235,7 @@ function renderSlot() {
       mirror: t("左右どちらでもできた！", "Both sides mastered!"),
       corner: t("技を3回、つなげた！", "Three sets together!"),
       edge: t("辺が上に出ました！", "Edge lifted!"),
-      up: t("3組で、白が下に！", "Three sets, white below!"),
+      up: t("3回で、白が下に！", "Three sets, white below!"),
       extract: t("技を4回、つなげた！", "Four sets together!"),
     };
     title.textContent = titles[kind];
@@ -2243,13 +2272,22 @@ function renderSlot() {
     if (["insert", "pair"].includes(kind)) {
       const target = lessons[lessons.indexOf(kind) + 1];
       const n = setsLeft(slotPlan(target).moves) * 4;
-      action(t(n + "手前に巻き戻す", "Rewind " + n + " moves"), () =>
-        rewind(target),
+      action(
+        kind === "insert" && !compared.has("insert")
+          ? t("左右を見比べて8手前へ", "Compare, then rewind 8 moves")
+          : t(n + "手前に巻き戻す", "Rewind " + n + " moves"),
+        () =>
+          kind === "insert"
+            ? compareThen("insert", () => rewind(target))
+            : rewind(target),
       );
     } else
       action(
-        t("次へ　", "Next · ") + slotNames[lessons[lessons.indexOf(kind) + 1]],
-        next,
+        kind === "corner" && !compared.has("corner")
+          ? t("角の入れ方を見比べる", "Compare corner moves")
+          : t("次へ　", "Next · ") +
+              slotNames[lessons[lessons.indexOf(kind) + 1]],
+        kind === "corner" ? () => compareThen("corner", next) : next,
       );
   } else if (phase === "beforePick") {
     title.textContent = t("12手前に戻りました", "Twelve moves back");
@@ -2404,8 +2442,11 @@ function slotControls(a, title, message, meterEl) {
     a.rule.startsWith("insert-pair-") &&
     kind !== "insert" &&
     (kind !== "pair" || slot.repeat);
+  const key = ruleFor(a);
+  const rule = handGuide.rules[key];
   const choosing =
-    slot.yellow ||
+    (slot.yellow && (kind !== "liftYellow" || slot.repeat)) ||
+    slot.repeat ||
     inserting ||
     ["extract", "mirror", "first", "challenge"].includes(kind);
   if (slot.yellow) {
@@ -2462,35 +2503,95 @@ function slotControls(a, title, message, meterEl) {
   }
   meterEl.textContent =
     a.sets > 1
-      ? t("右の4手　", "Right set ") + a.set + " / " + a.sets
+      ? (a.side === "left"
+          ? t("左の4手　", "Left set ")
+          : t("右の4手　", "Right set ")) +
+        a.set +
+        " / " +
+        a.sets
       : choosing
         ? t("使う技を選ぼう", "Choose a skill")
         : t("光っている技をタップ", "Tap the highlighted skill");
   if (progress) meterEl.textContent = progress;
-  if (choosing && a.rule.startsWith("pair-")) {
-    const target = [...a.id].map((c) => colors[c]).join(t("・", " and "));
-    message.textContent = t(
-      "白・" +
+  const front = colors[run.cube.center("F")];
+  const target = [...a.id].map((c) => colors[c]).join(t("・", " / "));
+  const practice = isLive(kind) || kind === "yellowLive" || slot.repeat;
+  const cue = {
+    pair: t(
+      target + "の相手の角は、" + front + "のセンターから見て左右どちらの下？",
+      "Where is the matching " +
         target +
-        "の角は、正面のセンターから見てどちら側？ その側の技を使おう。",
-      "Which side is the white, " + target + " corner on? Use that side’s set.",
-    );
-  }
-  if (inserting) {
-    const front = colors[run.cube.center("F")];
-    message.textContent = t(
-      "ペアができました。" + front + "のセンターから見て、白い角はどちら側？",
-      "Pair made! Which side of the " +
+        " corner below the " +
         front +
-        " center is the white corner on?",
+        " center?",
+    ),
+    corner: t(
+      "白を手前に。" + front + "のセンターから見て、白は左上？ 右上？",
+      "Is white above and to the left or right of the " + front + " center?",
+    ),
+    insert: t(
+      "ペアができました。" + front + "のセンターから見て、白は左上？ 右上？",
+      "Pair made. Is white above and to the left or right of the " +
+        front +
+        " center?",
+    ),
+    extract: t(
+      target + "の白い角を出します。角がある側の4手を選ぼう。",
+      "Free the white " + target + " corner. Which side is it on?",
+    ),
+    edge: t(
+      target + "の辺を取り出します。辺がある側の4手を選ぼう。",
+      "Free the " + target + " edge. Which side is it on?",
+    ),
+    lift: t(
+      front + "のセンターから見て、中段の黄色は左右どちら？",
+      "Which side of the " + front + " center shows yellow in the middle row?",
+    ),
+    feed: t(
+      "横向きの黄色を呼びます。" + target + "の作業場所は左右どちら？",
+      "Bring yellow down. Which side holds the " + target + " slot?",
+    ),
+    up: t(
+      "白が真上。角を入れる側の4手を変えずに3回。",
+      "White is on top. Use the slot’s side three times.",
+    ),
+  }[key];
+  if (key === "lift" && !choosing)
+    message.textContent = t(
+      "左の4手で、中段の黄色を上げてみよう。",
+      "Try the left set to lift yellow to the top.",
     );
+  else if (choosing && rule) {
+    if (practice && key !== "up") {
+      const piece =
+        key === "feed" || key === "extract" || key === "edge" || key === "pair"
+          ? target + " · "
+          : "";
+      message.textContent =
+        piece +
+        t(
+          rule.name + "。" + front + "のセンターを見て、どちらの4手？",
+          rule.name + ". Look at the " + front + " center. Which set?",
+        );
+    } else message.textContent = cue;
   }
+  if (slot.yellow && !run.count && countSlots(run.cube) === 4)
+    message.textContent = t(
+      "4組そろっています。" + target + "の間を使うなら、どちらの4手？",
+      "All four fit. Which set uses the " + target + " slot?",
+    );
+  if (key === "up" && a.set > 1)
+    message.textContent = t(
+      "持ち替えず、同じ側でもう一度。",
+      "Keep your grip and repeat the same set.",
+    );
   $("#actions").className = "sides";
   for (const side of ["left", "right"]) {
     const button = action(
       side === "left" ? t("左の4手", "Left set") : t("右の4手", "Right set"),
       () => {
         if (side !== a.side) {
+          if (rule) message.textContent = rule.what;
           $("#toast").textContent =
             a.side === "left"
               ? t("左の技を試そう", "Try the left set")
