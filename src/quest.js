@@ -1371,7 +1371,7 @@ $("#map").onclick = () => {
         start(11, undefined, "first");
       },
     );
-    $("#list").children[order.indexOf(11)].before(jump);
+    $("#list").children[order.indexOf(11)].after(jump);
   }
   milestones.slice(3).forEach((name, i) => {
     const link = document.createElement("a");
