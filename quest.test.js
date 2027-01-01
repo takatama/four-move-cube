@@ -63,8 +63,8 @@ for (const [w, h] of [
     assert.equal(choose(front(-1, y), 0, -50, "daisy"), "L'");
     assert.equal(choose(front(1, y), 0, -50, "cross"), "F2");
   }
-  assert.equal(choose(hit(...screen([0, 1.51, 1])), 50, 0, "daisy"), "F");
-  assert.equal(choose(hit(...screen([1.51, 0, 1])), 0, -50, "daisy"), "F'");
+  assert.equal(choose(hit(...screen([0, 1.51, 1])), 50, 0, "daisy"), "U'");
+  assert.equal(choose(hit(...screen([1.51, 0, 1])), 0, -50, "daisy"), "R");
 }
 import { candidates, lift, crossMove } from "./src/quest-model.js";
 for (let seed = 0; seed < 300; seed++) {
@@ -76,6 +76,7 @@ for (let seed = 0; seed < 300; seed++) {
     for (let j = 0; candidates(c).includes(id); j++) {
       assert(j < 7);
       const { token } = lift(c, id);
+      assert.match(token, /^[ULRy][2\x27]?$/);
       const next = c.turn(token);
       assert(petals(next) >= petals(c));
       c = next;
@@ -101,7 +102,7 @@ for (let seed = 0; seed < 300; seed++) {
     r.regrip(token);
     assert.equal(r.count, n);
     const p = r.cube.locate(id);
-    assert(p.includes("F"));
+    assert(/[UD]/.test(p) ? /[LR]/.test(p) : p.includes("F"));
     if (!/[UD]/.test(p)) assert.equal(r.cube.sticker(p, "F"), "W");
     while (candidates(r.cube).includes(id)) r.move(lift(r.cube, id).token);
   }
@@ -118,8 +119,8 @@ for (let seed = 0; seed < 300; seed++) {
 }
 console.log("Auto-grip and undo passed");
 const leftSide = projection(350, 390, -0.48, 0.48);
-assert.equal(leftSide.choose([-1.51, 0, 1], 0, -40, "daisy"), "F");
-assert.equal(leftSide.choose([-1.51, 0, 1], 0, 40, "daisy"), "F'");
+assert.equal(leftSide.choose([-1.51, 0, 1], 0, -40, "daisy"), "L'");
+assert.equal(leftSide.choose([-1.51, 0, 1], 0, 40, "daisy"), "L");
 
 import { attention, lit } from "./src/direction.js";
 import { Cube, stickerGeometry } from "./src/engine/cube.js";
@@ -414,10 +415,21 @@ for (const kind of ["liftYellow", "makeSpace", "bringYellow"]) {
 
 // Check the actual sticker cues and outcomes of every side-by-side example.
 import { validate } from "./src/board.js";
-import { examplesFor, handRules, ruleFor } from "./src/hand-rules.js";
+import {
+  examplesFor,
+  handRules,
+  ruleFor,
+  comparisonCue,
+} from "./src/hand-rules.js";
 import { MIRIS as leftSet } from "./src/engine/cube.js";
 for (const key of Object.keys(handRules((a) => a))) {
   for (const { initial: c, side, tokens, focus } of examplesFor(key)) {
+    const cue = comparisonCue(key, c, side);
+    assert.equal(cue.center, c.center("F"));
+    assert.equal(
+      c.locate(cue.piece).includes(side === "left" ? "L" : "R"),
+      true,
+    );
     validate(c.center("F") === "B" ? c : c.turn("y'"));
     const left = side === "left",
       top = left ? "ULF" : "UFR",

@@ -63,7 +63,7 @@ try {
   assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
-  for (const i of [0, 1, 2, 3, 4, 10, 5, 8, 6, 7, 9]) {
+  for (const i of [0, 1, 2, 3, 4, 10, 5, 8, 6, 9]) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
@@ -97,7 +97,10 @@ try {
         await page.getByText("選び直す", { exact: true }).click();
         assert.equal(await mode(), "explore");
         await click('[data-color="O"]');
-        await click("#actions .turn");
+        for (let step = 0; step < 7 && (await mode()) === "turn"; step++) {
+          assert(!/^F/.test(await stage.getAttribute("data-turn")));
+          await click("#actions .turn");
+        }
         assert.equal(await mode(), "explore");
         await click("#tools button");
         assert.equal(await mode(), "explore");
@@ -123,7 +126,7 @@ try {
       await click("#actions .primary");
       await snap("blue");
     }
-    if ([3, 4, 10, 7].includes(i)) {
+    if ([3, 4, 10].includes(i)) {
       await click("#actions button");
       await click(
         i === 10

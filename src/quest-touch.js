@@ -54,18 +54,13 @@ export function projection(w, h, yaw, pitch) {
     const [x, y, z] = p.map((v) => Math.round(v / gap));
     const face = p.map(Math.abs).indexOf(Math.max(...p.map(Math.abs)));
     const horizontal = Math.abs(dx) > Math.abs(dy);
-    const top =
-      y === 1
-        ? "U"
-        : mode === "cross"
-          ? "Dw"
-          : mode === "daisy"
-            ? y === -1
-              ? "D"
-              : "y"
-            : y === -1
-              ? "D"
-              : null;
+    if (mode === "daisy") {
+      if (horizontal) return y === 1 ? (dx < 0 ? "U" : "U'") : undefined;
+      if (x === 1) return dy < 0 ? "R" : "R'";
+      if (x === -1) return dy < 0 ? "L'" : "L";
+      return;
+    }
+    const top = y === 1 ? "U" : mode === "cross" ? "Dw" : y === -1 ? "D" : null;
     const column = x === 1 ? "R" : x === -1 ? "L" : null;
     const rim = z === 1 ? "F" : z === -1 && mode === "explore" ? "B" : null;
     function direction(token, forward) {
@@ -79,7 +74,7 @@ export function projection(w, h, yaw, pitch) {
       return direction(rim, rim === "F" ? x * dy > 0 : x * dy < 0);
     if (face === 1 && horizontal)
       return direction(rim, rim === "F" ? dx > 0 : dx < 0);
-    if (mode === "cross") return column ? "F2" : undefined;
+    if (mode === "cross") return z === 1 || column ? "F2" : undefined;
     return direction(column, column === "R" ? dy < 0 : dy > 0);
   }
   return { screen, hit, arrow, score, choose, hasArrow };

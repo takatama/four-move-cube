@@ -65,16 +65,8 @@ export function daisyAction(c, id) {
   return { moves, rule };
 }
 
-// Interactive lessons show one turn, then recompute from the actual board.
-export function lift(c, id) {
-  const action = daisyAction(c, id);
-  if (!action) return;
-  const [token, risk] = action.moves;
-  return { token, id, rule: risk ? "lift-with-space" : action.rule, risk };
-}
-
-// Move a white edge to the working face without changing its layer.
-// Middle edges can face two ways. Put white on F for a vertical lift.
+// Interactive play uses the gestures of the four-move sets. Preserve the
+// recorded movie's face-turn choreography in daisyAction above.
 export function workingGrip(c, id) {
   if (!candidates(c).includes(id))
     throw new RangeError("Select an unfinished white edge");
@@ -82,11 +74,34 @@ export function workingGrip(c, id) {
     const next = token ? c.turn(token) : c;
     const p = next.locate(id);
     if (
-      p === "UF" ||
-      p === "DF" ||
-      (p.includes("F") && next.sticker(p, "F") === "W")
+      /[UD]/.test(p)
+        ? /[LR]/.test(p)
+        : p.includes("F") && next.sticker(p, "F") === "W"
     )
       return token;
   }
-  throw new Error("No working pose");
+  throw Error("No working pose");
+}
+export function lift(c, id) {
+  if (!candidates(c).includes(id)) return;
+  const grip = workingGrip(c, id);
+  if (grip)
+    return { token: grip === "y2" ? "y" : grip, id, rule: "bring-front" };
+  const p = c.locate(id),
+    right = p.includes("R");
+  if (p.includes("U"))
+    return { token: right ? "R'" : "L", id, rule: "lower-flipped-top" };
+  const token = right ? "R" : "L'",
+    slot = right ? "UR" : "UL";
+  if (isPetal(c, slot)) {
+    const setup = ["U", "U'"].find((m) => !isPetal(c.turn(m), slot)) ?? "U";
+    return {
+      token: setup,
+      id,
+      rule: "lift-with-space",
+      risk:
+        p.includes("D") && c.sticker(p, "D") === "W" ? token[0] + "2" : token,
+    };
+  }
+  return { token, id, rule: p.includes("D") ? "raise-from-bottom" : "lift" };
 }

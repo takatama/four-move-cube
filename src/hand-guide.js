@@ -1,4 +1,4 @@
-import { examplesFor, handRules } from "./hand-rules.js";
+import { examplesFor, handRules, comparisonCue } from "./hand-rules.js";
 import { draw } from "./view.js";
 
 export function createHandGuide(t, reduced, playSnap) {
@@ -16,7 +16,12 @@ export function createHandGuide(t, reduced, playSnap) {
   get(".dismiss").ariaLabel = t("閉じる", "Close");
   get(".dismiss").onclick = () => panel.close();
   const twins = [...panel.querySelectorAll(".guideTwins div")];
-  let frame, boards, key, index, continuation;
+  let frame,
+    boards,
+    key,
+    index,
+    continuation,
+    angle = 0;
   function stop() {
     cancelAnimationFrame(frame);
     frame = null;
@@ -27,19 +32,27 @@ export function createHandGuide(t, reduced, playSnap) {
     panel.close();
     continuation?.();
   };
-  function paint(progress = 0, moving = false) {
-    boards.forEach(({ initial, focus, side, tokens }, i) => {
+  function paint(progress = 0, moving = false, cuePhase = "piece", pulse = 0) {
+    boards.forEach(({ initial, focus, side, tokens, cue }, i) => {
       const token = moving ? tokens[index] : undefined;
       draw(
         twins[i].querySelector("canvas"),
         {
           before: initial,
           token,
-          focus,
+          focus:
+            moving || index
+              ? focus
+              : cuePhase === "center"
+                ? [cue.center]
+                : [cue.piece, cue.center],
+          pulse,
+          reference: cuePhase === "piece" ? focus : [],
+          noArrow: !moving,
           demo: true,
           hand: side === "left" ? t("左", "Left") : t("右", "Right"),
         },
-        i ? 0.45 : -0.45,
+        cue.yaw * angle,
         key === "lift" || key === "feed" ? 0.58 : 0.39,
         progress,
       );
@@ -61,16 +74,42 @@ export function createHandGuide(t, reduced, playSnap) {
       if (reduced.matches) return;
     }
     if (reduced.matches) {
+      angle = 1;
       for (let j = 0; j < 4; j++) advance();
       if (index < boards[0].tokens.length)
         get(".outcome").textContent = index / 4 + " / 3";
       return;
     }
+    panel.classList.remove("show-choice");
     get(".replay").textContent = t("最初から", "Restart");
-    let start = performance.now() + 800;
+    const begin = performance.now();
+    let start = begin + 2800;
+    get(".outcome").textContent = t(
+      "まず、正面の真ん中を見よう",
+      "Start at the front center",
+    );
+
     const tick = (now) => {
       if (!panel.open) return;
+      if (!index && now < start) {
+        const ms = now - begin;
+        const k = Math.min(1, Math.max(0, (ms - 2100) / 460));
+        angle = k * k * (3 - 2 * k);
+        const center = ms < 750;
+        if (!center) {
+          get(".outcome").textContent = t(
+            "左なら左の4手、右なら右の4手",
+            "Left side → left set · Right side → right set",
+          );
+          panel.classList.add("show-choice");
+        }
+        const pulse = Math.sin(
+          Math.PI * Math.min(1, center ? ms / 750 : (ms - 750) / 1050),
+        );
+        paint(0, false, center ? "center" : "piece", pulse * 0.88);
+      }
       if (now >= start) {
+        angle = 1;
         const k = Math.min(1, (now - start) / 480);
         paint(k * k * (3 - 2 * k), true);
         get(".outcome").textContent =
@@ -90,7 +129,16 @@ export function createHandGuide(t, reduced, playSnap) {
     stop();
     key = id;
     index = 0;
-    boards = examplesFor(key);
+    angle = 0;
+    panel.classList.toggle("show-choice", reduced.matches || !auto);
+    boards = examplesFor(key).map((b) => ({
+      ...b,
+      cue: comparisonCue(key, b.initial, b.side),
+    }));
+    get("h2").textContent = continuation
+      ? t("左右の見分け方", "How to choose")
+      : t("4手の使い分け", "Which set?");
+
     const r = rules[key];
     for (const b of get(".guideTabs").children)
       b.setAttribute("aria-pressed", String(b.dataset.rule === key));

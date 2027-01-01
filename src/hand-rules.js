@@ -37,8 +37,8 @@ export function handRules(t) {
     corner: rule(
       t("角を入れる", "Place corner"),
       t(
-        "角を入れたい場所の真上へ。白を手前にします。",
-        "Put the corner above its slot with white facing you.",
+        "ペアのときと同じです。角を真上に置き、白を手前にします。",
+        "As with a pair, put the corner over its slot, white facing you.",
       ),
       watch,
       white,
@@ -105,8 +105,8 @@ export function handRules(t) {
         "Put the corner directly above its slot, white up.",
       ),
       t(
-        "入れる側の4手を、持ち替えずに3回。",
-        "Use the set on the slot’s side three times without regripping.",
+        "1回目で下へ、2回目で上へ。3回目で白が下を向きます。",
+        "Use the same side three times. Down, up, then white faces down.",
       ),
       t("左の枠に3回", "Left slot ×3"),
       t("右の枠に3回", "Right slot ×3"),
@@ -186,4 +186,24 @@ export function examplesFor(key) {
         .flat(),
     };
   });
+}
+
+// Describe the observation separately from the motion for both lesson and reference.
+export function comparisonCue(key, initial, side) {
+  const left = side === "left";
+  const positions = {
+    insert: left ? "ULF" : "UFR",
+    corner: left ? "ULF" : "UFR",
+    up: left ? "ULF" : "UFR",
+    pair: left ? "DLF" : "DFR",
+    extract: left ? "DLF" : "DFR",
+    edge: left ? "LF" : "FR",
+    lift: left ? "LF" : "FR",
+    feed: left ? "LF" : "FR",
+  };
+  return {
+    center: initial.center("F"),
+    piece: initial.piece(positions[key]),
+    yaw: left ? -0.48 : 0.48,
+  };
 }

@@ -95,6 +95,7 @@ async function yellowWalkthrough(lang) {
   await left();
   await won();
   await main();
+  await compare("feed");
   await check("live");
   for (
     let i = 0;
@@ -209,6 +210,7 @@ try {
   await finishPair(true);
   assert.match(await page.innerText("#actions"), /12手/);
   await go();
+  await compare("pair");
   await snap("pause12");
   assert.match(await page.innerText("#actions"), /角を探す/);
   await go();
@@ -258,15 +260,18 @@ try {
   await finishPair();
   await snap("out3");
   await go();
+  await compare("extract");
   await right();
   await right();
   await right();
   await snap("up3");
   await go();
+  await compare("up");
   await snap("middleEdge");
   await left();
   assert.match(await title(), /辺が上/);
   await go();
+  await compare("edge");
   await click("#tag button");
   await snap("lessons");
   await click('[data-lesson="pair"]');
