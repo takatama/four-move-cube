@@ -80,21 +80,11 @@ try {
   const example = scenes.find((s) => s.id === "76");
   await page.selectOption("#scene", String(example.index));
   await page.click("#study");
-  // The shared stylesheet can delay the inline script that builds the scene list.
-  await page.waitForURL("**/ja/practice/?scene=76", {
-    waitUntil: "domcontentloaded",
-  });
-  assert.equal(await page.inputValue("#scene"), "76");
-  assert.equal(await page.inputValue("#seek"), "132");
+  await page.waitForURL("**/ja/practice/");
+  assert.equal(await page.locator("#book, #reader, #scene").count(), 0);
   await page.click("a.over");
-  await page.waitForURL("**/ja/learn/?scene=76", {
-    waitUntil: "domcontentloaded",
-  });
-  await page.waitForFunction(
-    (i) => document.getElementById("scene").value === String(i),
-    example.index,
-  );
-  assert.equal(await page.textContent("#title"), example.title);
+  await page.waitForURL("**/ja/learn/");
+  assert.equal(await page.locator("#scene option").count(), scenes.length);
   assert.deepEqual(errors, []);
   console.log("movie controls, 91 scenes, 171 turns and four layouts passed");
 } finally {

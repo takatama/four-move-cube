@@ -174,14 +174,14 @@ export function createHandGuide(t, reduced, playSnap) {
   }).observe(twins[0].querySelector("canvas"));
   return {
     rules,
-    open(id, after) {
+    open(id, after, autoplay = false) {
       continuation = after;
       get(".guideTabs").hidden = !!after;
       get(".back").textContent = after
         ? t("次へ進む", "Continue")
         : t("練習に戻る", "Resume");
       panel.showModal();
-      select(id, !!after);
+      select(id, autoplay || !!after);
       panel.scrollTop = 0;
     },
   };

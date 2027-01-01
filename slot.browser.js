@@ -1,3 +1,4 @@
+import { yellowPlan } from "./src/yellow-lessons.js";
 import { projection } from "./src/quest-touch.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -34,6 +35,12 @@ await page.route("https://**/*", (r) =>
 const click = async (selector) =>
   page.locator(selector).first().click({ timeout: 15000 });
 const snap = async (name) => {
+  if (page.url().includes("/en/quest/"))
+    assert.doesNotMatch(
+      await page.locator("body").innerText(),
+      /[ぁ-ヺ一-龯]/,
+      name,
+    );
   if (process.env.QUEST_SHOTS)
     await page.screenshot({ path: "/tmp/q" + name + ".png" });
   assert(
@@ -56,6 +63,21 @@ async function compare(key) {
   await snap("column" + key);
   await click("#handGuide .replay");
   await click("#handGuide .back");
+}
+async function checkYellowFeed(lang) {
+  const message = await page.innerText("#message");
+  assert.match(
+    message,
+    lang === "ja"
+      ? /センターの真上にある横向きの黄色い辺/
+      : /sideways yellow edge directly above the .+ center/,
+  );
+  assert.match(
+    message,
+    lang === "ja" ? /作業場所は左右どちら/ : /Which side of the front center/,
+  );
+  assert.doesNotMatch(message, /右の4手|left set|right set/i);
+  assert.equal(await page.locator("[data-side]:enabled").count(), 2);
 }
 async function yellowWalkthrough(lang) {
   const main = () => click("#actions button");
@@ -85,6 +107,7 @@ async function yellowWalkthrough(lang) {
   await won();
   await main();
   await check("feed");
+  await checkYellowFeed(lang);
   await left();
   assert.match(await page.innerText("#toast"), /右|right/);
   await right();
@@ -183,6 +206,7 @@ try {
   };
   await right();
   await snap("meet3");
+  assert.match(await page.innerText("#toast"), /手前/);
   const startTitle = await title();
   await click(".hand-help");
   for (const key of [
@@ -346,6 +370,7 @@ try {
   assert.match(await title(), /[34]か所、完成/);
   await page.getByText("黄色十字へ", { exact: true }).click();
   await yellowWalkthrough("ja");
+  await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
   await page.goto("http://localhost/en/quest/");
   await page.setViewportSize({ width: 320, height: 510 });
   await click("#map");
@@ -355,6 +380,7 @@ try {
   await snap("landscapeYellow");
   await page.setViewportSize({ width: 375, height: 740 });
   for (const lang of ["ja", "en"]) {
+    await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
     await page.goto("http://localhost/" + lang + "/quest/");
     await click("#map");
     await page
@@ -409,6 +435,40 @@ try {
       await page.setViewportSize({ width: 390, height: 720 });
     }
   }
+  for (const lang of ["ja", "en"]) {
+    const { initial } = yellowPlan("bringYellow");
+    await page.goto("http://localhost/" + lang + "/quest/?cube=" + initial.key);
+    assert.match(await page.innerText("#tag"), /05 \/ 08/);
+    await checkYellowFeed(lang);
+    await snap(lang + "liveFeed");
+  }
+  const state = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("four.quest.v1")));
+  await click("[data-side=right]");
+  const saved = await state();
+  assert(saved.slot.history.length > 0);
+  await page.reload();
+  assert.deepEqual(await state(), saved);
+  const setup = yellowPlan("makeSpace").initial;
+  await page.goto("http://localhost/en/quest/?cube=" + setup.key);
+  await click('[data-mode="setup"]');
+  await click('[data-top="U\'"]');
+  await click("[data-help]");
+  assert.match(await page.innerText("#message"), /center/);
+  await click("[data-help]");
+  assert.match(await page.innerText("#message"), /Top/);
+  await click("#tools button");
+  assert.equal((await state()).cube, setup.key);
+  await click('[data-top="U"]');
+  await click('[data-side="left"]');
+  await click(".hand-help.suggested");
+  assert.equal(
+    await page.getAttribute("#handGuide [aria-pressed=true]", "data-rule"),
+    "lift",
+  );
+  await click("#handGuide .back");
+  await click('[data-side="right"]');
+  assert.match(await page.innerText("h1"), /complete/i);
   assert.deepEqual(errors, []);
   console.log("Slot quests passed");
 } finally {

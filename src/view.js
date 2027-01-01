@@ -263,7 +263,7 @@ function studio() {
       }
     }
   }
-  let last, routeKey;
+  let last, routeKey, effects;
   return (canvas, b, yaw, pitch, t, guide) => {
     const w = canvas.logicalSize || canvas.clientWidth,
       h = canvas.logicalSize || canvas.clientHeight;
@@ -296,6 +296,7 @@ function studio() {
       b.centers,
       b.built,
       JSON.stringify(b.spots),
+      Boolean(b.effects),
       guide,
     ].join(";");
     if (last !== key) {
@@ -323,7 +324,11 @@ function studio() {
       );
     const focus = mode?.id && b.before.locate(mode.id);
     for (const [position, { obj, point }] of pieces) {
-      const lift = position === focus ? b.pulse || 0 : 0;
+      const lift =
+        position === focus ||
+        (b.pulseGroup && b.focus.includes(b.before.piece(position)))
+          ? b.pulse || 0
+          : 0;
       obj.scale.setScalar(1 + 0.095 * lift);
       obj.position
         .set(...point)
@@ -349,7 +354,10 @@ function studio() {
         b.checkMatches ? 1 : Math.max(0, ((b.overhead || 0) - 0.83) / 0.17),
       );
     }
-    b.effects?.(scene, root, pieces, b);
+    // A guide or a comparison may be drawn right after the Quest canvas.
+    // Reuse the effect instance so its meshes and materials can be restored.
+    if (b.effects) effects = b.effects;
+    effects?.(scene, root, pieces, b.effects ? b : undefined);
     renderer.render(scene, camera);
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;

@@ -1,4 +1,58 @@
-import { isPetal } from "./conditions.js";
+import { D_EDGES, isPetal } from "./conditions.js";
+
+const rescueTurns = [..."UFRLB"].flatMap((face) => [
+  face,
+  face + "'",
+  face + "2",
+]);
+
+// Search by white edge position and orientation. The other pieces do not
+// contribute to cross recovery, and the centers stay fixed during these turns.
+export function rescuePetals(cube) {
+  const protectedEdges = D_EDGES.filter((pos) => cube.isSolved(pos));
+  const ids = D_EDGES.map((pos) => cube.home(pos));
+  const petalsOf = (c) => ids.filter((id) => isPetal(c, c.locate(id)));
+  const edgeState = (c, id) => {
+    const pos = c.locate(id);
+    return pos + c.sticker(pos, pos[0]);
+  };
+  const key = (c) => ids.map((id) => edgeState(c, id)).join("");
+  const queue = [{ cube, moves: [], petals: petalsOf(cube) }];
+  const seen = new Set([key(cube)]);
+  for (const from of queue) {
+    if (from.petals.length + protectedEdges.length === 4) return from.moves;
+    for (const token of rescueTurns) {
+      const next = from.cube.turn(token);
+      if (!protectedEdges.every((pos) => next.isSolved(pos))) continue;
+      if (!from.petals.every((id) => isPetal(next, next.locate(id)))) continue;
+      const k = key(next);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const nextPetals = petalsOf(next);
+      const id =
+        nextPetals.find((id) => !from.petals.includes(id)) ??
+        ids.find(
+          (id) =>
+            !from.petals.includes(id) &&
+            edgeState(from.cube, id) !== edgeState(next, id),
+        );
+      queue.push({
+        cube: next,
+        petals: nextPetals,
+        moves: [
+          ...from.moves,
+          {
+            token,
+            id,
+            rule: token.startsWith("U") ? "lift-with-space" : "rescue-edge",
+            recover: true,
+          },
+        ],
+      });
+    }
+  }
+  return [];
+}
 
 // The learner chooses the edge. Follow its two colors through regrips and
 // recalculate after each turn, including a detour or an undo.

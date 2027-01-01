@@ -36,7 +36,7 @@ export function projection(w, h, yaw, pitch) {
         ? [token[0] === "L" ? -gap : gap, 0, 1.76]
         : axis === 1
           ? [0, token[0] === "U" ? gap : token[0] === "y" ? 0 : -gap / 2, 1.76]
-          : [0, 1.62, gap];
+          : [0, 1.62, token[0] === "B" ? -1.76 : 1.76];
     return [-0.32, 0, 0.32].map((a) =>
       screen(rot(p, axis, a * Math.sign(turns))),
     );
@@ -54,28 +54,34 @@ export function projection(w, h, yaw, pitch) {
     const [x, y, z] = p.map((v) => Math.round(v / gap));
     const face = p.map(Math.abs).indexOf(Math.max(...p.map(Math.abs)));
     const horizontal = Math.abs(dx) > Math.abs(dy);
-    if (mode === "daisy") {
-      if (horizontal) return y === 1 ? (dx < 0 ? "U" : "U'") : undefined;
-      if (x === 1) return dy < 0 ? "R" : "R'";
-      if (x === -1) return dy < 0 ? "L'" : "L";
-      return;
-    }
-    const top = y === 1 ? "U" : mode === "cross" ? "Dw" : y === -1 ? "D" : null;
-    const column = x === 1 ? "R" : x === -1 ? "L" : null;
-    const rim = z === 1 ? "F" : z === -1 && mode === "explore" ? "B" : null;
-    function direction(token, forward) {
+    function direction(token) {
       if (!token) return;
       if (mode === "cross" && token === "F") return "F2";
-      return forward ? token : token + "'";
+      return score(p, token, dx, dy) >= 0 ? token : token + "'";
     }
-    if (face !== 1 && horizontal)
-      return direction(top, top === "D" || top === "Dw" ? dx > 0 : dx < 0);
-    if (face === 0)
-      return direction(rim, rim === "F" ? x * dy > 0 : x * dy < 0);
-    if (face === 1 && horizontal)
-      return direction(rim, rim === "F" ? dx > 0 : dx < 0);
+    const column = x === 1 ? "R" : x === -1 ? "L" : null;
+    if (mode === "daisy")
+      return direction(horizontal ? (y === 1 ? "U" : null) : column);
+
+    const top =
+      y === 1
+        ? "U"
+        : ["cross", "recover"].includes(mode)
+          ? "Dw"
+          : y === -1
+            ? "D"
+            : null;
+    const rim = z === 1 ? "F" : z === -1 && mode !== "cross" ? "B" : null;
+    if (face !== 1 && horizontal) return direction(top);
+    if (face === 0 || (face === 1 && horizontal)) return direction(rim);
     if (mode === "cross") return z === 1 || column ? "F2" : undefined;
-    return direction(column, column === "R" ? dy < 0 : dy > 0);
+    return direction(column);
   }
-  return { screen, hit, arrow, score, choose, hasArrow };
+  function matchesSwipe(p, token, dx, dy) {
+    const move = moveGeometry(token);
+    if (!move.includes(p.map((v) => Math.round(v / gap)))) return false;
+    const alignment = score(p, token, dx, dy);
+    return (token.endsWith("2") ? Math.abs(alignment) : alignment) > 0.67;
+  }
+  return { screen, hit, arrow, score, choose, hasArrow, matchesSwipe };
 }

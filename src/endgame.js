@@ -21,7 +21,7 @@ export function entry(c) {
   return 8;
 }
 export function example(n, variant = false) {
-  const c = board(n === 6 && variant ? 11 : n === 8 && variant ? 4 : 1);
+  const c = board(n === 6 && variant ? 25 : n === 8 && variant ? 4 : 1);
   const { history } = solve(c);
   const stop = history.findIndex((a) => a.step === STEPS[n - 2].id);
   if (stop < 0) throw Error("Missing endgame example");
@@ -45,8 +45,8 @@ export function practiceStage(n, previous) {
 }
 const offsets = ["", "U", "U2", "U'"];
 const shift = (c, i) => (i ? c.turn(offsets[i]) : c);
-// Split a solver action at the decision, retaining exactly its final permutation.
-export function endgame(initial, n) {
+// Split solver actions into the decisions the learner can see.
+export function endgame(initial, n, searches = {}) {
   const cards = [];
   let c = initial,
     cycle = 0;
@@ -63,27 +63,41 @@ export function endgame(initial, n) {
     add("find", [], { common, focus: bad.map((p) => c.piece(p)) });
   }
   if (n === 8 && !STEPS[6].end(c)) find();
-  for (const a of planStep(c, STEPS[n - 2].id, work)) {
+  const step = STEPS[n - 2];
+  let actions = planStep(c, step.id, work);
+  while (actions.length) {
+    const a = actions.shift();
     const tokens = a.operations.map((o) => o.token);
     const focus = a.focus.map((f) => f.piece);
     const rule = a.rule;
     if (rule.startsWith("exchange-")) {
       const opposite = rule.endsWith("opposite");
-      const k = offsets.findIndex(
-        (_, i) => matchFaces(shift(c, i)).length === 2,
-      );
+      const k =
+        searches[cards.length] ??
+        offsets.findIndex((_, i) => {
+          const next = shift(c, i);
+          const matches = matchFaces(next);
+          return (
+            matches.length === 2 &&
+            (opposite ||
+              matches.every((f) => focus.includes(next.piece("U" + f))))
+          );
+        });
       if (k < 0) throw Error("Missing matching edges");
-      if (k) add("match", [offsets[k]]);
+      if (k || cards.length in searches) add("match", k ? [offsets[k]] : []);
       const faces = matchFaces(c);
       const pair = faces.map((f) => c.piece("U" + f));
       add("pattern", [], { opposite, faces, focus: pair });
-      const j =
-        (offsets.indexOf(tokens.length === 10 ? tokens[0] : "") - k + 4) % 4;
-      if (j) add(opposite ? "reset" : "park", [offsets[j]], { focus: pair });
+      if (!opposite) {
+        const setup = tokens.length > 9 ? tokens[0] : "";
+        const j = (offsets.indexOf(setup) - k + 4) % 4;
+        if (j) add("park", [offsets[j]], { focus: pair });
+      }
       add("swap", tokens.slice(-9), {
         opposite,
         focus: ["UF", "UR"].map((p) => c.piece(p)),
       });
+      if (opposite) actions = planStep(c, step.id, work);
     } else if (/^(fetch-yellow|place-yellow|restore-top|twist-)/.test(rule)) {
       if (tokens[0]?.startsWith("D"))
         add("bring", [tokens.shift()], { focus, rule });
@@ -94,7 +108,17 @@ export function endgame(initial, n) {
       if (rule.startsWith("twist")) {
         const color = c.apply(tokens).sticker("DFR", "D");
         const face = [..."FR"].find((f) => c.sticker("DFR", f) === color);
-        add("twist", tokens, { sets, color, face, focus: [c.piece("DFR")] });
+        add("twist", tokens, {
+          sets,
+          color,
+          face,
+          focus: [c.piece("DFR")],
+          fromTop: cards.some(
+            (card) =>
+              card.kind === "diagonal-setup" &&
+              card.before.locate(c.piece("DFR")).includes("U"),
+          ),
+        });
       } else if (rule.startsWith("place")) {
         const face = [..."FUR"].find((f) => c.sticker("UFR", f) === "Y");
         add("place", tokens, {
@@ -108,7 +132,36 @@ export function endgame(initial, n) {
       if (rule === "diagonal-setup") find(focus);
     }
   }
-  if (!STEPS[n - 2].end(c, work) || cycle)
+  if (!step.end(c, work) || cycle)
     throw Error("Unfinished stage " + n + " cycle " + cycle);
   return cards;
+}
+
+// A second valid opposite pair changes the board for the rest of the stage.
+export function confirmSearch(late, cube) {
+  const card = late.cards[late.index];
+  const matches = matchFaces(cube).length;
+  if (card.kind === "align-top") return matches === 4;
+  if (matches !== 2) return false;
+  const offset = offsets.findIndex(
+    (_, i) => shift(card.before, i).key === cube.key,
+  );
+  if (offset < 0) return false;
+  const earlier = Object.entries(late.searches ?? {}).filter(
+    ([i]) => +i < late.index,
+  );
+  late.searches = { ...Object.fromEntries(earlier), [late.index]: offset };
+  late.cards = endgame(late.c, 6, late.searches);
+  return true;
+}
+
+export function wrongYellowCorner(a, cube) {
+  return (
+    a.kind === "place" &&
+    cube.sticker("DFR", "D") === "Y" &&
+    cube.piece("UFR") === a.before.piece("UFR") &&
+    ["F", "R"].some(
+      (side) => cube.sticker("DFR", side) !== cube.sticker("D" + side, side),
+    )
+  );
 }

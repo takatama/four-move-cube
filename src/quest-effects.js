@@ -62,7 +62,7 @@ export function createEffects() {
     mesh.material = ghosts.get(base);
     mesh.material.opacity = opacity;
   }
-  return function effect(scene, root, pieces, b) {
+  return function effect(scene, root, pieces, b = {}) {
     if (!axle.parent) {
       root.add(axle);
       scene.add(paper);

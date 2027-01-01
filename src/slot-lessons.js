@@ -64,8 +64,8 @@ export function rewindTo(cube, kind) {
 // A grip or alignment is a separate action, even when the next set starts with U.
 export function actionLength(plan, index, single) {
   const a = plan[index];
-  if (!a || a.setup || single || a.j !== 0) return 1;
-  return 4;
+  if (!a || a.setup || single) return 1;
+  return 4 - a.j;
 }
 // Track by color, including during the two turns when a cross edge leaves D.
 export function slotReferences(cube) {
@@ -136,4 +136,15 @@ export function slotPlan(kind, cross, target) {
   )
     throw Error("Slot goal missed");
   return { initial, moves };
+}
+
+// Keep the lesson's target while accepting either direction and extra turns.
+export function tryTopTurn(plan, index, token) {
+  const offsets = ["", "U", "U2", "U'"];
+  const setup = plan[index];
+  const rest = (offsets.indexOf(setup.token) - offsets.indexOf(token) + 4) % 4;
+  const moves = [{ ...setup, token }];
+  if (rest) moves.push({ ...setup, token: offsets[rest] });
+  plan.splice(index, 1, ...moves);
+  return { setup, length: moves.length };
 }

@@ -110,8 +110,17 @@ export function yellowHint(t, move, colors, c) {
       "Bring the slot between " + pair + " to the front.",
     );
   }
+  const center = colors[c.center(right ? "R" : "L")];
   if (move.setup) {
-    const center = colors[c.center(right ? "R" : "L")];
+    if (c.sticker(right ? "UR" : "UL", "U") !== "Y")
+      return t(
+        "上段の光る辺を" +
+          center +
+          "センターの真上へ。黄色が上を向く辺はよけよう。",
+        "Move the bright top edge above the " +
+          center +
+          " center. Keep yellow-facing edges clear.",
+      );
     return t(
       center +
         "センターの上の黄色を守ろう。上段を回して、そこに黄色以外を置きます。",
@@ -122,10 +131,11 @@ export function yellowHint(t, move, colors, c) {
   }
   if (!move.lift)
     return t(
-      "中段に黄色がありません。" +
-        colors[move.front] +
-        "の右上にある黄色を、右の4手で中段へ。",
-      "No yellow in the slot. Use the right set to bring the sideways yellow edge down.",
+      center +
+        "センターの真上にある横向きの黄色い辺を、作業場所へ。手前のセンターから見て、作業場所は左右どちら？",
+      "Bring the sideways yellow edge directly above the " +
+        center +
+        " center down into the working slot. Which side of the front center holds that slot?",
     );
   return t(
     "手前の" +

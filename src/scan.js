@@ -1,6 +1,7 @@
+import { unlock, playSnap, playShimmer } from "./sfx.js";
 import {colors as matte} from "./board.js"
 import {draw} from "./view.js"
-import {fromScan,scanDisplay} from "./scan-bridge.js"
+import { fromScan, scanDisplay, scanSlot } from "./scan-bridge.js";
     // =========================================================================
     // 1. ベクトル演算 & 定数・配色・3D面基底定義
     // =========================================================================
@@ -36,13 +37,13 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
 
     const COLOR_CODES = ['W', 'Y', 'G', 'B', 'R', 'O'];
     const COLOR_META = {
-      W: { ja: '白', hex: matte.W, text: '#0f172a' },
-      Y: { ja: '黄', hex: matte.Y, text: '#0f172a' },
+      W: { ja: '白', hex: matte.W, text: '#111215' },
+      Y: { ja: '黄', hex: matte.Y, text: '#111215' },
       G: { ja: '緑', hex: matte.G, text: '#052e16' },
       B: { ja: '青', hex: matte.B, text: '#eff6ff' },
       R: { ja: '赤', hex: matte.R, text: '#fef2f2' },
-      O: { ja: '橙', hex: matte.O, text: '#431407' },
-      '?': { ja: '未', hex: '#1e293b', text: '#64748b' }
+      O: { ja: 'オレンジ', hex: matte.O, text: '#431407' },
+      '?': { ja: '未', hex: '#30333a', text: '#64748b' }
     };
 
     const COLOR_SCHEMES = {
@@ -351,15 +352,9 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
-      const palette =
-        type === 'error'
-          ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
-          : type === 'success'
-          ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100'
-          : 'bg-slate-900/95 border-sky-500/50 text-slate-100';
-      el.className = `px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${palette}`;
+      el.className = type;
       el.textContent = msg;
-      container.appendChild(el);
+      container.replaceChildren(el);
       setTimeout(() => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(6px)';
@@ -723,7 +718,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
             ready: false,
             isDuplicate: true,
             estOri: liveEstOri,
-            reason: '🔄 キューブを裏返してください（1枚目から回転待機中…）'
+            reason: 'キューブ全体を裏返しましょう。'
           };
         }
 
@@ -733,7 +728,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
             ready: false,
             isDuplicate: true,
             estOri: liveEstOri,
-            reason: '⚠ 1枚目の面がまだ含まれています。反対側の角(裏の3面)を向けてください'
+            reason: '1枚目と同じ面が見えています。'
           };
         }
 
@@ -750,7 +745,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           ready: true,
           isDuplicate: false,
           estOri: bestDisjointO2,
-          reason: '✓ 反対3面を認識！静止で自動確定します'
+          reason: 'そのまま動かさずに持ちましょう。'
         };
       }
 
@@ -766,7 +761,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           ready: false,
           isDuplicate: false,
           estOri: liveEstOri,
-          reason: 'ガイド枠の内側にキューブの3面全体を収めてください'
+          reason: '3面の境目を枠の中のY字に合わせましょう。'
         };
       }
 
@@ -774,7 +769,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         ready: true,
         isDuplicate: false,
         estOri: liveEstOri,
-        reason: '✓ 3面認識中 (静止で自動確定)'
+        reason: 'そのまま動かさずに持ちましょう。'
       };
     }
 
@@ -1303,6 +1298,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     // 11. スキャン確定・やり直し・リセット制御
     // =========================================================================
     function executeCapture() {
+      if (state.step === 3) return;
       if (!latestLiveRaw27) {
         showToast('まだ映像フレームが読み込まれていません', 'error');
         return;
@@ -1316,7 +1312,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         rawLab: p.rawLab.slice()
       }));
 
-      if (state.step === 1 || state.step === 3) {
+      if (state.step === 1) {
         state.step1Capture = { raw27: snapshot };
         state.step2Capture = null;
         state.step2Armed = false;
@@ -1344,12 +1340,15 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         updateStepUI();
         render2DNet();
         updateValidityAndSolverUI();
-        showToast('Step 1 (表の3面) を記録しました。裏返して反対側の3面を向けてください', 'info');
+        playSnap({});
       } else if (state.step === 2) {
         state.step2Capture = { raw27: snapshot };
         solveFullCubeCalibration();
 
         state.step = 3;
+        state.twinRot = { yaw: 0.48, pitch: 0.46 };
+        if (state.mode === 'camera') stopCameraStream();
+        latestLiveRaw27 = null;
         state.stabilityScore = 0;
         state.rawFrameHistory = [];
         state.cooldownUntil = performance.now() + 1000;
@@ -1357,19 +1356,16 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         updateStepUI();
         render2DNet();
         updateValidityAndSolverUI();
-        document.getElementById('handoff').scrollIntoView({block:'start',behavior:'smooth'});
-        showToast(
-          state.repairedSlots.length > 0
-            ? `全6面統合完了！パーツ整合性から ${state.repairedSlots.length} マスを自動修復しました`
-            : '全6面スキャン完了！物理整合100%クリア',
-          'success'
-        );
+        playShimmer();
+        document.getElementById('toastContainer').replaceChildren();
+        window.scrollTo(0, 0);
       }
     }
 
-    function retakeStep2Only() {
+    function retakeStep2Only(restartCamera = true) {
       if (!state.step1Capture) return;
       state.step2Capture = null;
+      if (restartCamera && state.mode === 'camera' && !state.cameraActive) startCamera();
       state.step = 2;
       state.step2Armed = true;
       state.manualEdits = {};
@@ -1396,6 +1392,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function resetAllScan() {
+      if (state.step === 3 && state.mode === 'camera' && !state.cameraActive) startCamera();
       state.step = 1;
       state.step1Capture = null;
       state.step2Capture = null;
@@ -1482,7 +1479,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function renderSimulatorToCanvas(ctx, size) {
-      ctx.fillStyle = '#090f1d';
+      ctx.fillStyle = '#111215';
       ctx.fillRect(0, 0, size, size);
 
       const baseOrient =
@@ -1586,7 +1583,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         ctx.beginPath();
         poly.tile2D.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
         ctx.closePath();
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#111215';
         ctx.fill();
 
         ctx.beginPath();
@@ -1627,11 +1624,9 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       hexPts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.closePath();
       ctx.lineWidth = 2.6;
-      ctx.strokeStyle = state.duplicateCenterWarning
-        ? 'rgba(251, 191, 36, 0.92)'
-        : gateReady
-        ? 'rgba(52, 211, 153, 0.95)'
-        : 'rgba(56, 189, 248, 0.9)';
+      const warn = state.duplicateCenterWarning;
+      const accent = warn ? '#eba86c' : gateReady ? '#d6b372' : '#7dc3f0';
+      ctx.strokeStyle = accent;
       ctx.stroke();
 
       ctx.lineWidth = 1;
@@ -1654,7 +1649,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       }
 
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = gateReady ? 'rgba(52, 211, 153, 0.95)' : 'rgba(56, 189, 248, 0.95)';
+      ctx.strokeStyle = warn ? accent : gateReady ? '#a1ceac' : '#faf4e8';
       for (const target of [vTopLeft, vTopRight, vBotCenter]) {
         ctx.beginPath();
         ctx.moveTo(vCenter.x, vCenter.y);
@@ -1673,22 +1668,29 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
           ctx.fill();
           ctx.lineWidth = p.isCenter ? 2 : 1.2;
-          ctx.strokeStyle = p.isCenter ? (gateReady ? '#34d399' : '#38bdf8') : '#0f172a';
+          ctx.strokeStyle = p.isCenter ? accent : '#111215';
           ctx.stroke();
 
-          if (p.isCenter && sample.logoDetected) {
-            ctx.font = 'bold 10px Inter, sans-serif';
-            ctx.fillStyle = '#fde047';
-            ctx.textAlign = 'center';
-            ctx.fillText('ロゴ除去OK', p.center2D.x, p.center2D.y - 12);
-          }
         });
       }
 
       ctx.beginPath();
       ctx.arc(vCenter.x, vCenter.y, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = gateReady ? '#34d399' : '#38bdf8';
+      ctx.fillStyle = accent;
       ctx.fill();
+      if (state.autoCapture && state.mode !== 'photo') {
+        const start = -Math.PI / 2;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(vCenter.x, vCenter.y, 17, 0, Math.PI * 2);
+        ctx.strokeStyle = '#111215bb';
+        ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(vCenter.x, vCenter.y, 17, start, start + Math.PI * 2 * state.stabilityScore / 100);
+        ctx.strokeStyle = accent;
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -1700,9 +1702,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
         btn.type = 'button';
         btn.dataset.col = col;
         btn.title = `${COLOR_META[col].ja} (${col}) でタップ修正`;
-        btn.className = `w-6 h-6 rounded-lg text-[10px] font-bold transition flex items-center justify-center ${
-          state.selectedBrushColor === col ? 'ring-2 ring-sky-400 scale-105' : 'opacity-75 hover:opacity-100'
-        }`;
+        btn.setAttribute('aria-pressed', state.selectedBrushColor === col);
         btn.style.backgroundColor = COLOR_META[col].hex;
         btn.style.color = COLOR_META[col].text;
         btn.textContent = COLOR_META[col].ja;
@@ -1715,6 +1715,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function render2DNet() {
+      if (state.step !== 3) return;
       const container = document.getElementById('netContainer');
       const repairedSet = new Set(
         state.useCubieSolver ? state.repairedSlots.map((r) => r.slot) : []
@@ -1727,33 +1728,31 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       ];
 
       const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-4 gap-2 select-none';
+      grid.className = 'netGrid';
 
       for (const row of layout) {
         for (const face of row) {
           const faceBox = document.createElement('div');
           if (!face) {
-            faceBox.className = 'w-[74px] h-[74px]';
             grid.appendChild(faceBox);
             continue;
           }
 
-          faceBox.className = 'w-[74px] h-[74px] grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-950 border border-slate-800';
-          const base = FACE_OFFSET[face];
+          faceBox.className = 'netFace';
 
           for (let k = 0; k < 9; k++) {
-            const slot = base + k;
+            const slot = scanSlot(face, k);
             const col = state.detectedColors[slot] || '?';
             const meta = COLOR_META[col] || COLOR_META['?'];
             const isCenter = k === 4;
             const isEdited = state.manualEdits[slot] !== undefined;
             const isRepaired = !isEdited && repairedSet.has(slot);
 
-            const ringClass = isRepaired ? 'ring-2 ring-sky-400' : '';
-
             const cell = document.createElement('button');
             cell.type = 'button';
-            cell.className = `rounded-[4px] flex items-center justify-center text-[9px] leading-none font-bold transition relative ${ringClass}`;
+            cell.disabled = isCenter;
+            cell.dataset.color = col;
+            cell.setAttribute('aria-label', face + (k + 1) + ' ' + meta.ja);
             cell.style.backgroundColor = meta.hex;
             cell.style.color = meta.text;
 
@@ -1762,6 +1761,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
               cell.title = `${face}センター`;
             } else if (isRepaired) {
               cell.textContent = '✦';
+              cell.classList.add('corrected');
               const rep = state.repairedSlots.find((r) => r.slot === slot);
               cell.title = rep ? `パーツ整合修復: ${rep.from} → ${rep.to}` : '修復済';
             } else if (col === '?') {
@@ -1788,6 +1788,8 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
 
       container.innerHTML = '';
       container.appendChild(grid);
+      document.getElementById('repairNote').hidden = ![...repairedSet].some(slot => state.manualEdits[slot] === undefined);
+      render3DTwin();
     }
 
     function checkPhysicalBoardValidity(colors) {
@@ -1833,23 +1835,27 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function updateValidityAndSolverUI() {
-      const complete=state.step===3
-      const begin=document.getElementById('begin'),note=document.getElementById('scanNote')
-      document.getElementById('results').hidden=!complete
-      document.getElementById('handoff').hidden=!complete
-      begin.hidden=true
-      const quest=document.getElementById("scanQuest");quest.hidden=true;quest.removeAttribute("href")
-      begin.removeAttribute("href")
-      if(complete){
-        try{
-          const cube=fromScan(state.detectedColors,state.schemeName)
-          begin.textContent='このキューブの解き方を始める'
-          begin.href='../practice/?cube='+cube.key
-          begin.hidden=false
-          quest.href="../quest/?cube="+cube.key;quest.textContent=document.documentElement.lang==="en"?"Full quest with this cube":"このキューブで通しクエスト";quest.hidden=false
-          note.textContent='展開図と実物を確認して、黄色を上、青を手前に持ってください。'
-        }catch{
-          note.textContent=state.schemeName!=='western'?'レッスンは世界標準配色専用です。':'展開図の色を直すか、撮り直してください。'
+      const complete = state.step === 3;
+      const begin = document.getElementById('begin');
+      const quest = document.getElementById('scanQuest');
+      const note = document.getElementById('scanNote');
+      const handoff = document.getElementById('handoff');
+      handoff.hidden = true;
+      for (const link of [begin, quest]) {
+        link.hidden = true;
+        link.removeAttribute('href');
+      }
+      if (complete) {
+        try {
+          const cube = fromScan(state.detectedColors, state.schemeName);
+          begin.href = '../practice/?cube=' + cube.key;
+          quest.href = '../quest/?cube=' + cube.key;
+          begin.hidden = quest.hidden = handoff.hidden = false;
+          note.textContent = '黄色を上、青を手前に持ちましょう。';
+        } catch {
+          note.textContent = state.schemeName !== 'western'
+            ? 'レッスンは世界標準配色専用です。'
+            : '展開図の色を直すか、撮り直してください。';
         }
       }
       const badge = document.getElementById('validityBadge');
@@ -1858,23 +1864,14 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       const simBadge = document.getElementById('simAccuracyBadge');
 
       btnSolver.textContent = `パーツ再計算: ${state.useCubieSolver ? 'ON' : 'OFF'}`;
-      btnSolver.className = state.useCubieSolver
-        ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 border border-sky-400/50 text-sky-200 transition'
-        : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-400 transition';
-
+      btnSolver.setAttribute('aria-pressed', state.useCubieSolver);
       const check = checkPhysicalBoardValidity(state.detectedColors);
-      if (check.scanned < 54) {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
-        badge.textContent = check.msg;
-      } else if (check.ok) {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        badge.textContent = `✓ ${check.msg}`;
-      } else {
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40';
-        badge.textContent = `⚠ ${check.msg}`;
-      }
+      badge.textContent = check.msg;
+      badge.dataset.valid = check.ok;
 
-      if (state.stage2Colors) {
+      if (!summary.dataset.initial) summary.dataset.initial = summary.textContent;
+      if (!state.stage2Colors) summary.textContent = summary.dataset.initial;
+      else {
         if (state.useCubieSolver) {
           summary.textContent =
             state.repairedSlots.length > 0
@@ -1902,30 +1899,33 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function updateStepUI() {
-      const b1 = document.getElementById('badgeStep1');
-      const b2 = document.getElementById('badgeStep2');
+      const step = state.step;
+      document.getElementById('scanner').dataset.step = step;
+      document.getElementById('results').hidden = step !== 3;
+      if (step !== 3) document.getElementById('netContainer').replaceChildren();
       const inst = document.getElementById('stepInstructionText');
-      const btnCap = document.getElementById('btnManualCapture');
-      const btnRetake2 = document.getElementById('btnRetakeStep2');
-
-      if (state.step === 1) {
-        b1.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950';
-        b2.className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700';
-        btnCap.textContent = '📸 この3面を確定 (1/2)';
-        btnRetake2.classList.add('hidden');
-        inst.textContent = '任意の角(3面)を六角形・Y字ガイドに合わせてください';
-      } else if (state.step === 2) {
-        b1.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        b2.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950';
-        btnCap.textContent = '📸 反対の3面を確定 (2/2)';
-        btnRetake2.classList.add('hidden');
-        inst.textContent = 'キューブを裏返し、反対側の角(裏の3面)を向けて静止してください';
+      const chips = document.getElementById('nextCenters');
+      chips.replaceChildren();
+      document.getElementById('btnPickPhoto').textContent =
+        step === 2 ? '2枚目の写真を選ぶ' : '写真を選択 / 差し替え';
+      document.getElementById('btnManualCapture').textContent =
+        step === 1 ? '1枚目を確定' : '2枚目を確定';
+      if (step === 2) {
+        const raw = state.step1Capture.raw27;
+        const first = estimateSingleStepOrientation(raw, estimateWhiteBalanceFromPatches(raw));
+        const scheme = COLOR_SCHEMES[state.schemeName];
+        const seen = Object.values(first).map(face => scheme[face]);
+        const next = COLOR_CODES.filter(code => !seen.includes(code));
+        inst.textContent = 'この3色のセンターが見える角を向けましょう';
+        for (const code of next) {
+          const chip = document.createElement('span');
+          chip.dataset.color = code;
+          chip.style.setProperty('--dot', COLOR_META[code].hex);
+          chip.textContent = COLOR_META[code].ja;
+          chips.append(chip);
+        }
       } else {
-        b1.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        b2.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-        btnCap.textContent = '📸 新規1枚目として再撮';
-        btnRetake2.classList.remove('hidden');
-        inst.textContent = '全6面統合完了！「2枚目だけ再撮」または展開図タップで微調整できます';
+        inst.textContent = '3面ずつ、2回で撮影';
       }
     }
 
@@ -1949,7 +1949,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       const cx = w * 0.5, cy = h * 0.52;
       const scale = Math.min(w, h) / 210;
 
-      ctx.strokeStyle = '#1e293b';
+      ctx.strokeStyle = '#30333a';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(10, cy); ctx.lineTo(w - 10, cy);
@@ -1975,7 +1975,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           ctx.arc(x, y, 3.2, 0, Math.PI * 2);
           ctx.fillStyle = (COLOR_META[col] || COLOR_META['?']).hex;
           ctx.fill();
-          ctx.strokeStyle = '#020617';
+          ctx.strokeStyle = '#111215';
           ctx.lineWidth = 0.8;
           ctx.stroke();
         });
@@ -2049,6 +2049,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     function switchMode(newMode) {
       latestLiveRaw27 = null;
       state.mode = newMode;
+      if (state.step === 3) retakeStep2Only(false);
       state.rawFrameHistory = [];
       state.stabilityScore = 0;
 
@@ -2085,36 +2086,29 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       ];
       for (const [id, m] of pairs) {
         const el = document.getElementById(id);
-        el.className =
-          state.mode === m
-            ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950'
-            : 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white';
+        el.setAttribute('aria-pressed', state.mode === m);
       }
     }
 
     function syncAutoButtonUI() {
       const btn = document.getElementById('btnToggleAuto');
-      const dot = document.getElementById('autoDot');
       const txt = document.getElementById('autoBtnText');
       const pill = document.getElementById('autoLockPill');
       const effectiveAuto = state.autoCapture && state.mode !== 'photo';
 
-      if (effectiveAuto) {
-        btn.className = 'px-3 py-2 rounded-xl bg-slate-950 border border-emerald-500/40 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-        txt.textContent = '自動取込: ON';
-        pill.textContent = '自動取込待機';
-        pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0';
-      } else {
-        btn.className = 'px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-400 flex items-center gap-1.5 transition';
-        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-        txt.textContent = state.mode === 'photo' ? '写真: 手動確定' : '自動取込: OFF';
-        pill.textContent = '手動シャッター';
-        pill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium shrink-0';
-      }
+      btn.setAttribute('aria-pressed', effectiveAuto);
+      btn.disabled = state.mode === 'photo';
+      txt.textContent = effectiveAuto ? '自動撮影: ON' : state.mode === 'photo' ? '写真: 手動確定' : '自動撮影: OFF';
+      pill.textContent = effectiveAuto ? '静止で撮影' : '手動シャッター';
     }
 
     function mainLoop(now) {
+      if (state.step === 3) {
+        render3DTwin();
+        if (document.getElementById('advanced').open) renderLabPlot();
+        requestAnimationFrame(mainLoop);
+        return;
+      }
       const canvas = document.getElementById('scanCanvas');
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const size = canvas.width;
@@ -2131,11 +2125,11 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           ctx.drawImage(video, sx, sy, side, side, 0, 0, size, size);
           hasValidSource = true;
         } else {
-          ctx.fillStyle = '#020617';
+          ctx.fillStyle = '#111215';
           ctx.fillRect(0, 0, size, size);
         }
       } else if (state.mode === 'photo') {
-        ctx.fillStyle = '#020617';
+        ctx.fillStyle = '#111215';
         ctx.fillRect(0, 0, size, size);
         if (state.photo.img) {
           const img = state.photo.img;
@@ -2192,21 +2186,13 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           const c2 = COLOR_META[scheme[gate.estOri.fL]].ja;
           const c3 = COLOR_META[scheme[gate.estOri.fR]].ja;
           oriBadge.textContent = `推定: ${c1}·${c2}·${c3}`;
-          oriBadge.className = gate.ready
-            ? 'px-2.5 py-1.5 rounded-xl bg-emerald-950/85 backdrop-blur-md border border-emerald-400/50 text-[11px] font-semibold text-emerald-300 mono'
-            : 'px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[11px] font-semibold text-slate-300 mono';
         }
 
-        const warnOverlay = document.getElementById('duplicateWarnOverlay');
-        const warnText = document.getElementById('duplicateWarnText');
-        if (state.step === 2 && gate.isDuplicate) {
-          warnOverlay.classList.remove('hidden');
-          warnText.textContent = gate.reason;
-        } else {
-          warnOverlay.classList.add('hidden');
-        }
-
-        document.getElementById('stabilityLabel').textContent = gate.reason;
+        const status = document.getElementById('stabilityLabel');
+        status.dataset.warning = gate.isDuplicate;
+        const message = gate.ready && (!state.autoCapture || state.mode === 'photo')
+          ? '3面が見えました。確定してください。' : gate.reason;
+        if (status.textContent !== message) status.textContent = message;
         document.getElementById('deltaELabel').textContent =
           trimmedDeltaE < 90 ? `ΔE: ${trimmedDeltaE.toFixed(1)}` : 'ΔE: --';
 
@@ -2222,13 +2208,11 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           state.stabilityScore = Math.max(0, state.stabilityScore - 3.0);
         }
 
-        document.getElementById('stabilityBar').style.width = `${Math.round(state.stabilityScore)}%`;
         drawARGuideOverlay(ctx, size, guide, raw27, gate.ready);
       } else {
         drawARGuideOverlay(ctx, size, guide, null, false);
       }
 
-      if(state.step===3){render3DTwin();renderLabPlot();}
       requestAnimationFrame(mainLoop);
     }
 
@@ -2245,7 +2229,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           state.photo.offsetX = 0;
           state.photo.offsetY = 0;
           switchMode('photo');
-          document.getElementById('sourceLabel').textContent = `写真読込済: ${file.name}`;
+          document.getElementById('sourceLabel').textContent = `写真を読み込みました`;
           showToast('写真を読み込みました。ドラッグ＆ズームでガイドに合わせて確定してください', 'success');
         };
         img.src = ev.target.result;
@@ -2254,6 +2238,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     }
 
     function bindEvents() {
+      document.getElementById('scanner').addEventListener('click', unlock, true);
       document.getElementById('btnOverlayStartCam').addEventListener('click', () => switchMode('camera'));
       document.getElementById('btnOverlayLoadPhoto').addEventListener('click', () => {
         document.getElementById('photoFileInput').click();
@@ -2261,6 +2246,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       document.getElementById('btnOverlayStartSim').addEventListener('click', () => {
         scrambleSimCube();
         switchMode('sim');
+        resetAllScan();
       });
 
       document.getElementById('btnModeCamera').addEventListener('click', () => switchMode('camera'));
@@ -2292,16 +2278,12 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       });
 
       document.getElementById('btnManualCapture').addEventListener('click', () => executeCapture());
-      document.getElementById('btnRetakeStep2').addEventListener('click', retakeStep2Only);
+      document.getElementById('btnRetakeStep2').addEventListener('click', () => retakeStep2Only());
       document.getElementById('btnResetScan').addEventListener('click', () => {
         resetAllScan();
         showToast('スキャン状態をリセットしました (0/54)', 'info');
       });
       document.getElementById('btnToggleAuto').addEventListener('click', () => {
-        if (state.mode === 'photo') {
-          showToast('写真読込モードでは位置合わせ後に手動確定ボタンを押してください', 'info');
-          return;
-        }
         state.autoCapture = !state.autoCapture;
         state.stabilityScore = 0;
         syncAutoButtonUI();
@@ -2322,6 +2304,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
 
       document.getElementById('selectScheme').addEventListener('change', (e) => {
         state.schemeName = e.target.value;
+        updateStepUI();
         if(state.schemeName !== 'western') showToast('レッスンは世界標準配色専用です。','info');
         initSolvedSimCube();
         if (state.step1Capture && state.step2Capture) {
@@ -2356,7 +2339,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       });
       document.getElementById('btnSimToggleLogo').addEventListener('click', (e) => {
         state.sim.whiteLogo = !state.sim.whiteLogo;
-        e.currentTarget.textContent = `🏷️ 白センター飾りロゴ: ${state.sim.whiteLogo ? 'ON' : 'OFF'}`;
+        e.currentTarget.textContent = `白センター飾りロゴ: ${state.sim.whiteLogo ? 'ON' : 'OFF'}`;
       });
 
       document.getElementById('sliderScale').addEventListener('input', (e) => {
@@ -2482,6 +2465,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
     initSolvedSimCube();
     scrambleSimCube();
     initManualPalette();
+    syncModeButtonsUI();
     updateStepUI();
     render2DNet();
     updateValidityAndSolverUI();

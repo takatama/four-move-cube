@@ -1,3 +1,4 @@
+import { Cube, inverse, stickerGeometry } from "./src/engine/cube.js";
 import assert from "node:assert/strict";
 import {
   Attempt,
@@ -7,11 +8,15 @@ import {
   trialBoard,
   petals,
   matches,
+  needsCrossRecovery,
 } from "./src/quest-model.js";
 import {
   finalCornersDone,
   daisyDone,
   whiteCrossDone,
+  D_EDGES,
+  U_EDGES,
+  isPetal,
 } from "./src/engine/conditions.js";
 for (const [i, moves] of trials.entries()) {
   const run = new Attempt(trialBoard(i));
@@ -66,6 +71,69 @@ for (const [w, h] of [
   assert.equal(choose(hit(...screen([0, 1.51, 1])), 50, 0, "daisy"), "U'");
   assert.equal(choose(hit(...screen([1.51, 0, 1])), 0, -50, "daisy"), "R");
 }
+for (const { yaw, pitch, point, mode, swipe, token } of [
+  {
+    yaw: Math.PI,
+    pitch: 0,
+    point: [0, 1, -1.51],
+    mode: "daisy",
+    swipe: [50, 0],
+    token: "U'",
+  },
+  {
+    yaw: Math.PI,
+    pitch: 0,
+    point: [1, 0, -1.51],
+    mode: "daisy",
+    swipe: [0, -50],
+    token: "R'",
+  },
+  {
+    yaw: Math.PI,
+    pitch: 0,
+    point: [-1, 0, -1.51],
+    mode: "explore",
+    swipe: [0, -50],
+    token: "L",
+  },
+  {
+    yaw: Math.PI,
+    pitch: 0,
+    point: [0, -1, -1.51],
+    mode: "explore",
+    swipe: [50, 0],
+    token: "D",
+  },
+  {
+    yaw: 0,
+    pitch: -Math.PI / 2,
+    point: [0, -1.51, 1],
+    mode: "explore",
+    swipe: [50, 0],
+    token: "F'",
+  },
+  {
+    yaw: 0,
+    pitch: -Math.PI / 2,
+    point: [0, -1.51, -1],
+    mode: "explore",
+    swipe: [50, 0],
+    token: "B",
+  },
+  {
+    yaw: 0.48,
+    pitch: 0.48,
+    point: [1, 0, 1.51],
+    mode: "recover",
+    swipe: [0, -50],
+    token: "R",
+  },
+]) {
+  const cam = projection(320, 255, yaw, pitch);
+  const p = cam.hit(...cam.screen(point));
+  assert.equal(cam.choose(p, ...swipe, mode), token);
+  assert(cam.score(p, token, ...swipe) > 0);
+}
 import { candidates, lift, crossMove } from "./src/quest-model.js";
 for (let seed = 0; seed < 300; seed++) {
   let c = board(seed);
@@ -87,10 +155,77 @@ for (let seed = 0; seed < 300; seed++) {
     c = c.turn(crossMove(c).token);
   }
 }
+const solvedCross = new Cube().turn("x2");
+function checkRecovery(start, count) {
+  assert.equal(matches(start), count);
+  assert(needsCrossRecovery(start));
+  const protectedEdges = D_EDGES.filter((p) => start.isSolved(p)).map((p) =>
+    start.piece(p),
+  );
+  const protectedPetals = U_EDGES.filter((p) => isPetal(start, p)).map((p) =>
+    start.piece(p),
+  );
+  const assertProtected = (c, recovering) => {
+    assert(protectedEdges.every((id) => c.isSolved(c.locate(id))));
+    if (recovering)
+      assert(protectedPetals.every((id) => isPetal(c, c.locate(id))));
+  };
+  let c = start;
+  for (const a of guide(start, true)) {
+    c = c.turn(a.token);
+    assertProtected(c, a.recover);
+  }
+  assert(whiteCrossDone(c));
+  c = start;
+  for (let i = 0; !whiteCrossDone(c); i++) {
+    assert(i < 20);
+    const a = crossMove(c);
+    c = c.turn(a.token);
+    assertProtected(c, a.recover);
+  }
+}
+for (const token of ["F", "R'", "B", "L'"]) {
+  const middle = solvedCross.turn(token);
+  const loose = D_EDGES.find((p) => !middle.isSolved(p));
+  assert(!/[UD]/.test(middle.locate(middle.home(loose))));
+  checkRecovery(middle, 3);
+}
+// With three edges solved, the last white edge can be in its own bottom
+// position with the wrong orientation. Also flip a yellow edge for parity.
+const flipped = Cube.fromKey(
+  [...solvedCross.key]
+    .map((color, i, key) =>
+      ["DF", "UB"].includes(stickerGeometry[i].position)
+        ? key[
+            stickerGeometry.findIndex(
+              (s, j) => i !== j && s.position === stickerGeometry[i].position,
+            )
+          ]
+        : color,
+    )
+    .join(""),
+);
+assert.equal(flipped.piece("DF"), flipped.home("DF"));
+assert.notEqual(flipped.sticker("DF", "D"), "W");
+assert.equal(matches(flipped), 3);
+assert.deepEqual(guide(flipped, true), []);
+assert.equal(crossMove(flipped), undefined);
+
+const misplaced = solvedCross.apply(["F", "R", "F"]);
+assert(
+  D_EDGES.some(
+    (p) =>
+      misplaced.piece(p).includes("W") &&
+      misplaced.piece(p) !== misplaced.home(p),
+  ),
+);
+assert(petals(misplaced) > 0);
+assert.match(guide(misplaced, true)[0].token, /^U/);
+checkRecovery(misplaced, 2);
 console.log("Choice-dependent routes and aligned petals passed");
 
 import { workingGrip } from "./src/quest-model.js";
-import { inverse } from "./src/engine/cube.js";
+
 for (let seed = 0; seed < 300; seed++) {
   const r = new Attempt(board(seed));
   for (let i = 0; !daisyDone(r.cube); i++) {
@@ -123,7 +258,7 @@ assert.equal(leftSide.choose([-1.51, 0, 1], 0, -40, "daisy"), "L'");
 assert.equal(leftSide.choose([-1.51, 0, 1], 0, 40, "daisy"), "L");
 
 import { attention, lit } from "./src/direction.js";
-import { Cube, stickerGeometry } from "./src/engine/cube.js";
+
 // Preserve the flower on top, without turning the side of a completed
 // petal into another tap target. Test both quest and movie focus policies.
 const flower = new Cube().turn("x2").turn("F2");
@@ -471,3 +606,96 @@ for (const key of Object.keys(handRules((a) => a))) {
   }
 }
 console.log("Eight hand decisions, left and right examples verified");
+
+const { createEffects } = await import("./src/quest-effects.js");
+const { Group, Mesh, MeshBasicMaterial, Scene } = await import("three");
+const scene = new Scene();
+const root = new Group();
+scene.add(root);
+const base = new MeshBasicMaterial();
+const piece = new Mesh(undefined, base);
+const sticker = new Mesh(undefined, base);
+piece.add(sticker);
+root.add(piece);
+const pieces = new Map([["UF", { obj: piece }]]);
+const effect = createEffects();
+effect(scene, root, pieces, { spread: 1, ghost: 0.3, party: 0.5 });
+const axle = root.children[1];
+const paper = scene.children[1];
+assert(axle.visible && paper.visible);
+assert.equal(piece.visible, false);
+assert.notEqual(piece.material, base);
+effect(scene, root, pieces);
+assert.equal(axle.visible, false);
+assert.equal(paper.visible, false);
+assert(piece.visible);
+assert.equal(piece.material, base);
+assert.equal(sticker.material, base);
+
+const { draw: drawFallback } = await import("./src/fallback.js");
+const shafts = [];
+const context = {
+  setTransform() {},
+  clearRect() {},
+  beginPath() {},
+  moveTo() {},
+  lineTo() {},
+  quadraticCurveTo() {},
+  closePath() {},
+  fill() {},
+  arc() {},
+  createLinearGradient: () => ({ addColorStop() {} }),
+  stroke() {
+    if (this.strokeStyle === "#e4c391") shafts.push(this.globalAlpha);
+  },
+};
+const canvas = {
+  clientWidth: 320,
+  clientHeight: 240,
+  getContext: () => context,
+};
+globalThis.devicePixelRatio = 1;
+for (const b of [{ spread: 1 }, { ghost: 0.31 }, {}]) {
+  shafts.length = 0;
+  drawFallback(canvas, { before: solvedCross, ...b }, 0.48, 0.48);
+  assert.deepEqual(shafts, Array(b.spread || b.ghost ? 6 : 0).fill(1));
+}
+delete globalThis.devicePixelRatio;
+
+const { playSnap, playShimmer, unlock } = await import("./src/sfx.js");
+const buffers = [];
+const played = [];
+globalThis.window = {
+  AudioContext: class {
+    currentTime = 1;
+    baseLatency = 0.01;
+    createBuffer(channels, length, rate) {
+      assert.equal(channels, 1);
+      assert.equal(rate, 24000);
+      const samples = new Float32Array(length);
+      const buffer = { getChannelData: () => samples };
+      buffers.push(buffer);
+      return buffer;
+    }
+    createBufferSource() {
+      return {
+        connect() {},
+        start(when) {
+          played.push({ buffer: this.buffer, when });
+        },
+      };
+    }
+  },
+};
+unlock();
+for (let i = 0; i < 2; i++) {
+  for (let j = 0; j < 4; j++) playSnap({ j }, 400);
+  playSnap({ grip: true, j: i });
+  playShimmer(true);
+  playShimmer(false);
+}
+assert.equal(buffers.length, 7);
+assert.deepEqual(played.slice(0, 7), played.slice(7));
+assert.equal(played[0].when, 1.355);
+delete globalThis.window;
+console.log("Effect reset, fallback shafts and cached sound variants passed");

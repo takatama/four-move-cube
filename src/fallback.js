@@ -47,8 +47,8 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   const list = [];
   for (const { point, normal, u, v, sticker } of tiles) {
     const outer = point.filter(Boolean).length > 1;
-    const spread = outer ? b.spread || 0 : 0;
-    if (spread === 1) continue;
+    const spread = b.spread || 0;
+    if (outer && spread === 1) continue;
     const on = move?.includes(point);
     const cv = (p) => view(spin(p, on));
     const n = cv(normal);
@@ -60,7 +60,9 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     )
       continue;
     const center = add(
-      point.map((x) => x * CUBIE_SPACING * (1 + 0.82 * spread)),
+      point.map(
+        (x) => x * CUBIE_SPACING * (1 + (outer ? 0.82 : 0.65) * spread),
+      ),
       normal,
       SURFACE,
     );
@@ -79,6 +81,14 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
       sticker,
     });
   }
+  if (b.spread > 0 || (b.ghost ?? 1) < 1) {
+    const length = 0.775 * (1 + 0.82 * (b.spread ?? 0));
+    for (const normal of dirs) {
+      const end = view(normal.map((v) => v * length));
+      list.push({ z: end[2] / 2, shaft: project(end) });
+    }
+    list.push({ z: 0, hub: (0.36 * length) / 0.775 });
+  }
   function path(pts, r) {
     ctx.beginPath();
     const mid = (p, q) => p.map((v, i) => (v + q[i]) / 2);
@@ -94,10 +104,36 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   }
   const mode = guide ? attention(b) : null;
 
-  for (const { square, n, opacity, sticker: i } of list.sort(
+  for (const { square, n, opacity, sticker: i, shaft, hub } of list.sort(
     (a, b) => a.z - b.z,
   )) {
+    if (shaft || hub) {
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      if (shaft) {
+        ctx.moveTo(0, 0);
+        ctx.lineTo(...shaft);
+        ctx.strokeStyle = "#e4c391";
+        ctx.lineWidth = 0.26 * scale;
+        ctx.stroke();
+      } else {
+        ctx.arc(0, 0, hub * scale, 0, 2 * Math.PI);
+        ctx.fillStyle = "#c59f6a";
+        ctx.fill();
+      }
+      continue;
+    }
     ctx.globalAlpha = opacity;
+    if (
+      b.pulseGroup &&
+      i >= 0 &&
+      b.focus.includes(b.before.piece(stickerGeometry[i].position))
+    ) {
+      path(square(0.49), scale * 0.08);
+      ctx.lineWidth = 1 + 5 * b.pulse;
+      ctx.strokeStyle = "#ffdb91";
+      ctx.stroke();
+    }
     path(square(0.485), scale * 0.08);
     ctx.fillStyle = "#141519";
     ctx.fill();
