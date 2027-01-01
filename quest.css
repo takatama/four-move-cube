@@ -190,6 +190,10 @@ canvas,
   font-size: 17px;
   min-height: 54px;
 }
+/* Keep the cube still when confirmation gives way to the skill buttons. */
+#actions .primary.pair-confirm {
+  min-height: 48px;
+}
 #actions.free {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

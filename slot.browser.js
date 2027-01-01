@@ -99,10 +99,16 @@ try {
   assert.match(await page.innerText("#toast"), /白/);
   await tapPiece([1.02, -1.02, 1.51]);
   await remaining(2);
-  const finishPair = async () => {
+  const finishPair = async (intro = false) => {
     await right();
-    assert.match(await title(), /何が変わった/);
-    await go(2);
+    if (intro) {
+      assert.match(await title(), /何が変わった/);
+      const stage = page.locator("#stage > canvas");
+      const bounds = await stage.boundingBox();
+      await go();
+      await snap("afterPairConfirm");
+      assert.deepEqual(await stage.boundingBox(), bounds);
+    } else assert.equal(await page.locator(".skill:enabled").count(), 2);
     await remaining(1);
     await left();
   };
@@ -110,7 +116,7 @@ try {
   await snap("meet3");
   await undo();
   await remaining(2);
-  await finishPair();
+  await finishPair(true);
   assert.match(await page.innerText("#actions"), /12手/);
   await go();
   await snap("pause12");
@@ -138,7 +144,12 @@ try {
   await go();
   await remaining(2);
   await left();
-  await go(2);
+  await remaining(1);
+  assert.equal(await page.locator(".skill:enabled").count(), 2);
+  await snap("mirrorPaired");
+  await undo();
+  await remaining(2);
+  await left();
   await right();
   await snap("mirror3");
   await go();
@@ -173,7 +184,10 @@ try {
   await right();
   await ready();
   await remaining(1);
-  assert.equal(await page.locator(".skill:enabled").count(), 1);
+  assert.equal(await page.locator(".skill:enabled").count(), 2);
+  await undo();
+  await remaining(2);
+  await right();
   await left();
   await click("#tag button");
   await click('[data-lesson="first"]');

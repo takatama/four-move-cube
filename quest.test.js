@@ -161,6 +161,7 @@ import {
   countSlots,
   lessons,
   setsLeft,
+  rebaseYaw,
   rewindTo,
   actionLength,
 } from "./src/slot-lessons.js";
@@ -171,6 +172,32 @@ const replaySlot = (p, n = p.moves.length) =>
 assert.equal(replaySlot(pair, 5).key, insert.initial.key);
 assert.equal(replaySlot(insert).key, replaySlot(pair).key);
 assert.equal(countSlots(replaySlot(pair)), 1);
+// Compare the projected centers of all 54 colored stickers across the silent change of front.
+function projectedStickers(c, yaw) {
+  const view = projection(375, 410, yaw, 0.47);
+  return stickerGeometry
+    .map(({ point, normal, position, face }) => {
+      const pixel = view.screen(
+        point.map((v, i) => v * 1.02 + normal[i] * 0.49),
+      );
+      return [
+        c.sticker(position, face),
+        ...pixel.map((n) => Math.round(n * 1e6)),
+      ].join("/");
+    })
+    .sort();
+}
+for (const name of ["pair", "corner", "mirror", "extract", "recap"]) {
+  const drill = slotPlan(name);
+  const i = drill.moves.findIndex((a) => a.pairFrame);
+  assert(i > 0);
+  const { token } = drill.moves[i];
+  const yaw = drill.moves[i - 1].side === "right" ? 0.58 : -0.58;
+  assert.deepEqual(
+    projectedStickers(replaySlot(drill, i), yaw),
+    projectedStickers(replaySlot(drill, i + 1), rebaseYaw(yaw, token)),
+  );
+}
 const endPair = replaySlot(insert);
 for (const id of ["BW", "GW", "OW", "RW", "B", "R", "BR", "BRW"])
   assert(slotReferences(endPair).includes(id));
@@ -213,6 +240,12 @@ for (let seed = 0; seed < 300; seed++) {
   for (const cross of [false, true])
     c = c.apply(guide(c, cross).map((a) => a.token));
   const p = slotPlan("challenge", c);
+  for (const [i, m] of p.moves.entries()) {
+    if (m.rule.startsWith("pair-") && m.j === 3) {
+      assert(p.moves[i + 1].pairFrame);
+      assert(!p.moves[i + 2].setup && p.moves[i + 2].side !== m.side);
+    }
+  }
   for (let cursor = 0; cursor < p.moves.length;) {
     const size = actionLength(p.moves, cursor, false);
     assert.equal(actionLength(p.moves, cursor, true), 1);

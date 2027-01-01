@@ -12,6 +12,7 @@ import {
   slotPlan,
   slotReferences,
   countSlots,
+  rebaseYaw,
   rewindTo,
   setsLeft,
   actionLength,
@@ -1509,11 +1510,15 @@ async function rewind(kind) {
   );
   $("#message").textContent = "";
   $("#meter").textContent = "↶ 0 / " + turns;
-  await look(-0.58, 0.47);
+  await look(rebaseYaw(0.58, "y"), 0.47);
   let c = run.cube,
     n = 0;
   for (const token of tokens) {
-    const grip = token.startsWith("y");
+    if (token.startsWith("y")) {
+      yaw = rebaseYaw(yaw, token);
+      c = c.turn(token);
+      continue;
+    }
     const b = {
       before: c,
       focus: ["BRW", "BR"],
@@ -1521,16 +1526,11 @@ async function rewind(kind) {
       demo: true,
       token,
       noArrow: true,
-      grip,
     };
-    if (!grip) $("#meter").textContent = "↶ " + ++n + " / " + turns;
-    const y = yaw;
-    await animate(grip ? 650 : n <= turns - 4 ? 165 : 360, (k) => {
-      if (grip) yaw = y + (0.58 - y) * k;
-      paint(b, k);
-    });
+    $("#meter").textContent = "↶ " + ++n + " / " + turns;
+    await animate(n <= turns - 4 ? 165 : 360, (k) => paint(b, k));
     c = c.turn(token);
-    if (!grip && n === turns - 4) {
+    if (n === turns - 4) {
       await animate(850, () => {});
       $("#title").textContent = t(turns + "手前へ", "Back " + turns + " moves");
     }
@@ -1548,27 +1548,26 @@ async function playRecap() {
   const start =
     reduced.matches && slot.checkpoint < plan.length ? slot.checkpoint : 0;
   let c = start ? slot.example : run.cube;
-  yaw = sideYaw(plan[start]);
+  if (!start) yaw = sideYaw(plan[0]);
   pitch = 0.47;
   let index = start / 4;
   for (const a of plan.slice(start)) {
     $("#title").textContent = index + 1 + " / 3　" + captions[index];
-    const grip = a.token.startsWith("y"),
-      from = yaw;
+    if (a.pairFrame) {
+      yaw = rebaseYaw(yaw, a.token);
+      c = c.turn(a.token);
+      continue;
+    }
     const b = {
       before: c,
       reference: slotReferences(c),
       focus: a.focus,
       token: a.token,
-      grip,
       demo: true,
       noArrow: true,
     };
-    if (!reduced.matches) playSnap(b, grip ? 600 : 330);
-    await animate(grip ? 650 : 360, (k) => {
-      if (grip) yaw = from + (sideYaw(a) - from) * k;
-      paint(b, k);
-    });
+    if (!reduced.matches) playSnap(b, 330);
+    await animate(360, (k) => paint(b, k));
     c = c.turn(a.token);
     if (a.j === 3) {
       index++;
@@ -1666,6 +1665,11 @@ async function slotTurn(undo = false) {
   clearTimeout(nudge);
   $("#finger").hidden = true;
   $("#toast").textContent = "";
+  // The frame belongs to the action that made the pair, never a separate tap.
+  if (undo && batch.pairFrame) {
+    run.undo();
+    yaw = batch.yaw;
+  }
   const grip = plan[run.count - (undo ? 1 : 0)].token.startsWith("y");
   if (undo && !grip) await look(batch.yaw, batch.pitch);
   for (let i = 0; i < batch.size; i++) {
@@ -1702,17 +1706,28 @@ async function slotTurn(undo = false) {
     if (undo) run.undo();
     else run.move(turn);
   }
+  if (!undo && plan[run.count]?.pairFrame) {
+    const token = plan[run.count].token;
+    batch.pairFrame = true;
+    run.move(token);
+    yaw = rebaseYaw(yaw, token);
+  }
   toast = "";
   done = run.count === plan.length;
   slot.phase = done ? "won" : "turn";
-  const prev = plan[run.count - 1],
+  const prev = plan[run.count - (!undo && batch.pairFrame ? 2 : 1)],
     next = plan[run.count];
   const lastSet = prev?.j === 3;
   if (!undo && lastSet) {
     slot.score = countSlots(run.cube);
     if (done || prev.gain) celebrate();
     if (!done && prev.gain) slot.phase = "gain";
-    else if (prev.rule.startsWith("pair-")) slot.phase = "paired";
+    else if (
+      prev.rule.startsWith("pair-") &&
+      slot.kind === "pair" &&
+      !slot.repeat
+    )
+      slot.phase = "paired";
     else if (
       !done &&
       prev.rule === "insert-corner-right" &&
@@ -1730,6 +1745,7 @@ async function slotTurn(undo = false) {
   if (
     !undo &&
     !grip &&
+    !batch.pairFrame &&
     next &&
     !next.setup &&
     next.j === 0 &&
@@ -1756,7 +1772,7 @@ async function slotTurn(undo = false) {
   if (done) completedLessons.add(slot.kind);
   // Repeat attempts keep the hand choice, skipping only the observation buttons and grip.
   if (!undo && !singleTurns && slot.repeat && !done) {
-    if (["paired", "ready", "lifted"].includes(slot.phase)) {
+    if (["ready", "lifted"].includes(slot.phase)) {
       paint();
       await animate(750, () => {});
       slot.phase = "turn";
@@ -1773,11 +1789,6 @@ function slotHint(a) {
   const { rule, token, side, setup } = a;
   const target = [...a.id].map((c) => colors[c]).join(t("・", " / "));
   if (setup) {
-    if (slot.kind === "pair" && token === "y")
-      return t(
-        "ペアを見ながら、赤を手前に持ち替えよう。",
-        "Keep the pair in sight. Bring red to the front.",
-      );
     if (token.startsWith("y"))
       return t(
         "キューブ全体を持ち替えます。手数には入りません。",
@@ -2187,6 +2198,7 @@ function renderSlot() {
   } else if (phase !== "turn" && phase !== "choose") {
     const paired = phase === "paired",
       gain = phase === "gain";
+    if (paired) meterEl.textContent = t("ペアを確認", "Check the pair");
     title.textContent = gain
       ? t(slot.score + "か所、完成！", slot.score + " / 3 complete")
       : paired
@@ -2213,6 +2225,7 @@ function renderSlot() {
           ? t("ペアを入れよう", "Insert the pair")
           : t("角を入れよう", "Place the corner"),
       resume,
+      paired ? "primary pair-confirm" : "primary",
     );
   } else {
     slotControls(a ?? plan[run.count], title, message, meterEl);
@@ -2244,7 +2257,12 @@ function renderSlot() {
 function slotControls(a, title, message, meterEl) {
   const { kind } = slot;
   const remaining = setsLeft(plan, run.count);
-  const choosing = ["extract", "mirror", "first", "challenge"].includes(kind);
+  const inserting =
+    a.rule.startsWith("insert-pair-") &&
+    kind !== "insert" &&
+    (kind !== "pair" || slot.repeat);
+  const choosing =
+    inserting || ["extract", "mirror", "first", "challenge"].includes(kind);
   if (isLive(kind)) {
     const pair = [...slot.target].map((c) => colors[c]).join(t("・", " / "));
     title.textContent =
@@ -2289,11 +2307,15 @@ function slotControls(a, title, message, meterEl) {
       "Which side is the white, " + target + " corner on? Use that side’s set.",
     );
   }
-  if (choosing && a.rule.includes("insert-pair"))
+  if (inserting) {
+    const front = colors[run.cube.center("F")];
     message.textContent = t(
-      "白が手前に見えます。ペアのある側の技で入れよう。",
-      "White faces you. Use the set on the pair’s side.",
+      "ペアができました。" + front + "のセンターから見て、白い角はどちら側？",
+      "Pair made! Which side of the " +
+        front +
+        " center is the white corner on?",
     );
+  }
   $("#actions").className = "sides";
   for (const side of ["left", "right"]) {
     const button = action(

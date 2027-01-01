@@ -1,4 +1,11 @@
-import { Cube, IS, MIRIS, inverse, pieceKey } from "./engine/cube.js";
+import {
+  Cube,
+  IS,
+  MIRIS,
+  inverse,
+  pieceKey,
+  moveGeometry,
+} from "./engine/cube.js";
 import {
   whiteCrossDone,
   workSlots,
@@ -49,6 +56,11 @@ const drill = {
     ],
   ],
 };
+// Rebase the viewer when the solver changes front faces between two sets.
+// The physical cube keeps the same projected pose, including on undo.
+export function rebaseYaw(yaw, token) {
+  return yaw - (moveGeometry(token).turns * Math.PI) / 2;
+}
 export function setsLeft(plan, cursor = 0) {
   return plan.slice(cursor).filter((m) => !m.setup && m.j === 3).length;
 }
@@ -124,7 +136,13 @@ export function slotPlan(kind, cross, target) {
         throw Error("Unexpected four-move set");
       const after = cube.turn(token);
       const gain = j === 3 && countSlots(after) > countSlots(cubeAtSet);
+      const pairFrame =
+        setup &&
+        token.startsWith("y") &&
+        rule.startsWith("insert-pair-") &&
+        moves.at(-1)?.rule.startsWith("pair-");
       moves.push({
+        pairFrame,
         token,
         rule,
         id,
