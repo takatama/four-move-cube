@@ -1,6 +1,7 @@
 {
   "name": "four-move-cube",
   "compatibility_date": "2025-11-01",
+  "previews": {},
   "assets": {
     "directory": "./web",
     "html_handling": "auto-trailing-slash"
