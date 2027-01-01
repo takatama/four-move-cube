@@ -1838,6 +1838,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
       document.getElementById('results').hidden=!complete
       document.getElementById('handoff').hidden=!complete
       begin.hidden=true
+      const quest=document.getElementById("scanQuest");quest.hidden=true;quest.removeAttribute("href")
       begin.removeAttribute("href")
       if(complete){
         try{
@@ -1845,6 +1846,7 @@ import {fromScan,scanDisplay} from "./scan-bridge.js"
           begin.textContent='このキューブの解き方を始める'
           begin.href='../practice/?cube='+cube.key
           begin.hidden=false
+          quest.href="../quest/?cube="+cube.key;quest.textContent=document.documentElement.lang==="en"?"Full quest with this cube":"このキューブで通しクエスト";quest.hidden=false
           note.textContent='展開図と実物を確認して、黄色を上、青を手前に持ってください。'
         }catch{
           note.textContent=state.schemeName!=='western'?'レッスンは世界標準配色専用です。':'展開図の色を直すか、撮り直してください。'

@@ -1,3 +1,6 @@
+import { entry, endgame, example } from "./endgame.js";
+import { promptFor } from "./endgame-copy.js";
+import { colors as swatches, validate } from "./board.js";
 import { createHandGuide } from "./hand-guide.js";
 import { ruleFor } from "./hand-rules.js";
 import {
@@ -263,7 +266,10 @@ function compareThen(key, after) {
 const isTurn = () =>
   slot?.phase === "turn" || level < 3 || [5, 6, 8, 9].includes(level);
 function start(i, c, lesson = "skills") {
+  if (!c) through = false;
   preview = null;
+  late = null;
+  delete $("#stage").dataset.card;
   level = i;
   slot = null;
   $("#stage").classList.remove("split");
@@ -356,6 +362,7 @@ function nextMove() {
   return plan[run.count];
 }
 function beat(a) {
+  if (late) return lateBeat();
   if (preview)
     return {
       before: preview.cube,
@@ -572,6 +579,7 @@ function paint(b = beat(nextMove()), progress = 0) {
   frame = [b, progress];
   b = { ...b, effects, spread, ghost, party };
   draw(canvas, b, yaw, pitch, progress);
+  compass(b, progress);
 }
 new ResizeObserver(() => {
   if (frame) paint(...frame);
@@ -1181,6 +1189,22 @@ function success() {
       "See all eight goals on the map",
     );
   }
+  if (through && free()) {
+    message.textContent =
+      level === 8
+        ? t(
+            "同じ盤面で白十字を作ろう。",
+            "Keep this cube and make the white cross.",
+          )
+        : t(
+            "白十字が完成。今の盤面の続きから進みます。",
+            "Cross complete. Continue from here.",
+          );
+    action(t("次へ　", "Next · ") + milestones[entry(run.cube) - 1], () =>
+      fullQuest(run.cube),
+    );
+    return;
+  }
   const next = order[order.indexOf(level) + 1];
   action(t("次へ　", "Next · ") + names[next], () =>
     start(
@@ -1192,6 +1216,10 @@ function success() {
           : undefined,
     ),
   );
+  if (level === 8)
+    tool(t("白十字の実践", "Cross practice"), () => start(9, run.cube));
+  if (level === 9)
+    tool(t("実践へ", "Practice slot"), () => fullQuest(run.cube));
   if (level === 9) tool(t("別の配置", "New board"), () => start(8));
   if (level === 5) tool(t("白十字へ", "Cross"), () => start(6, run.cube));
   if ([5, 6, 7, 8, 9].includes(level))
@@ -1238,6 +1266,7 @@ function render() {
             "  ·  0" +
             (cross() ? 2 : 1) +
             " / 08";
+  if (late) return renderLate();
   if (preview) {
     $("#toast").textContent = preview.intro
       ? t("今回のゴール", "Your goal")
@@ -1308,6 +1337,30 @@ $("#map").onclick = () => {
       i === level ? "current" : "",
     ),
   );
+  for (const n of [6, 7, 8])
+    button(
+      "#list",
+      "0" + n + "　" + milestones[n - 1],
+      () => {
+        dialog.close();
+        launch(n);
+      },
+      late?.n === n ? "current" : "",
+    );
+  button(
+    "#list",
+    t("通しクエスト · 6面に挑戦", "Full quest · All six faces"),
+    () => {
+      dialog.close();
+      fullQuest();
+    },
+    "full-run",
+  );
+  button(
+    "#list",
+    t("自分のキューブをスキャン", "Scan my cube"),
+    () => (location.href = "../scan/"),
+  );
   if (slot) addLessonLinks();
   else {
     const jump = button(
@@ -1318,7 +1371,7 @@ $("#map").onclick = () => {
         start(11, undefined, "first");
       },
     );
-    $("#list button:nth-last-child(3)").before(jump);
+    $("#list").children[order.indexOf(11)].before(jump);
   }
   milestones.slice(3).forEach((name, i) => {
     const link = document.createElement("a");
@@ -2037,9 +2090,8 @@ function renderYellow({ slot, a, title, message, meterEl, again, resume }) {
           ),
         ][yellowLessons.indexOf(kind)];
     if (live) {
-      action(
-        t("辺の位置合わせのアニメへ", "Watch edge alignment"),
-        () => (location.href = "../learn/?scene=55"),
+      action(t("次へ　辺の位置合わせ", "Next · Align edges"), () =>
+        launch(6, run.cube),
       );
       tool(t("別の盤面", "New cube"), () => {
         yellowBoard = freshThree(yellowBoard);
@@ -2123,6 +2175,30 @@ function renderSlot() {
     renderYellow({ slot, a, title, message, meterEl, again, resume });
     paint();
     showGesture();
+    return;
+  }
+  if (through && done && isLive(kind)) {
+    const count = countSlots(run.cube);
+    const next = count < 3 ? 4 : 5;
+    title.textContent = t(count + "か所、完成！", count + " slots complete!");
+    meterEl.textContent = t("白十字もそのまま", "White cross protected");
+    message.textContent =
+      count < 3
+        ? t(
+            "同じ技で、あと" + (3 - count) + "組そろえよう。",
+            "Use the same skills for " + (3 - count) + " more.",
+          )
+        : t(
+            "次は黄色い辺を上に集めます。",
+            "Next, bring the yellow edges to the top.",
+          );
+    action(t("次へ　", "Next · ") + milestones[next - 1], () => {
+      savedCross = run.cube;
+      if (next === 5) yellowBoard = run.cube;
+      beginSlot(next === 4 ? "challenge" : "yellowLive", { keep: true });
+    });
+    if (slot.history.length) addSlotUndo();
+    paint();
     return;
   }
   if (
@@ -2607,4 +2683,316 @@ function slotControls(a, title, message, meterEl) {
   }
 }
 
-start(0);
+let late,
+  through = false;
+const endColors = { ...colors, W: t("白", "white"), Y: t("黄", "yellow") };
+const endNames = milestones.slice(5);
+function launch(n, c = example(n)) {
+  level = n + 8;
+  slot = preview = selected = null;
+  done = false;
+  toast = "";
+  plan = [];
+  $("#stage").classList.remove("split");
+  late = { n, c, cards: endgame(c, n), index: 0, intro: true };
+  run = new Attempt(c);
+  yaw = 0.48;
+  pitch = 0.47;
+  render();
+}
+function lateBeat() {
+  const a = late.cards[late.index];
+  const b = { before: run.cube, demo: true, focus: [] };
+  if ((done && late.n !== 6) || late.demo) return b;
+  if (late.n === 6) {
+    b.overhead = Math.max(0, Math.min(1, (pitch - 0.48) / 1.06));
+    b.focus = ["UF", "UL", "UR", "UB"].map((p) => run.cube.piece(p));
+    b.centers = [..."FRBL"].map((f) => run.cube.center(f));
+    if (a?.kind === "park") b.follow = a.focus.map((id) => id.replace("Y", ""));
+  } else b.focus = a?.focus ?? [];
+  return b;
+}
+async function latePlay(a) {
+  const swap = a.kind === "swap";
+  for (let i = 0; i < a.tokens.length; i++) {
+    const token = a.tokens[i],
+      j = swap && i >= 5 ? i - 5 : i % 4;
+    const b = {
+      ...lateBeat(),
+      token,
+      j,
+      grip: /^[xyz]/.test(token),
+      hand: a.sets || (swap && i !== 4) ? right : undefined,
+    };
+    if (swap)
+      $("#meter").textContent = [
+        t("右の4手", "Right set"),
+        t("上段 ←", "Top ←"),
+        t("右の4手", "Right set"),
+      ]
+        .map((x, p) =>
+          p === (i < 4 ? 0 : i === 4 ? 1 : 2) ? "【" + x + "】" : x,
+        )
+        .join("  ");
+    if (a.sets)
+      $("#meter").textContent =
+        t("右の4手　", "Right set ") +
+        (1 + Math.floor(i / 4)) +
+        " / " +
+        a.sets +
+        "  ·  " +
+        (j + 1) +
+        " / 4";
+    const ms = b.grip ? 670 : token.endsWith("2") ? 580 : i < 4 ? 350 : 260;
+    playSnap(b, reduced.matches ? 0 : ms * 0.93);
+    await animate(ms, (k) => paint(b, k));
+    run.move(token);
+    if (a.sets && j === 3) {
+      const mod = (a.cycle + Math.floor(i / 4) + 1) % 6;
+      $("#toast").textContent = mod
+        ? mod + "/6 · " + t("崩れてもそのまま", "Keep your grip")
+        : t("6/6 · 一周しました", "6/6 · Cycle complete");
+    }
+    if (
+      !reduced.matches &&
+      ((swap && [3, 4].includes(i)) || (a.sets && j === 3))
+    )
+      await new Promise((r) => setTimeout(r, swap ? 370 : 190));
+  }
+}
+async function showCard(index) {
+  setBusy(true);
+  late.intro = false;
+  late.index = index;
+  const a = late.cards[index];
+  done = !a;
+  if (run.cube.key !== (a?.before ?? late.cards.at(-1)?.after ?? late.c).key)
+    run = new Attempt(a?.before ?? late.cards.at(-1)?.after ?? late.c);
+  render();
+  const top =
+    late.n === 6 &&
+    (done || ["pattern", "park", "reset", "match"].includes(a?.kind));
+  await look(top ? 0 : 0.48, top ? 1.56 : 0.48);
+  if (done) {
+    celebrate();
+    if (late.n === 8) await victory();
+  }
+  setBusy(false);
+}
+function renderLate() {
+  const { n, index, cards, intro, c } = late;
+  const a = cards[index],
+    title = $("#title"),
+    meter = $("#meter"),
+    msg = $("#message");
+  $("#tag").textContent = "STEP 0" + n + " / 08";
+  $("#stage").dataset.card = intro ? "intro" : done ? "complete" : a.kind;
+  $("#actions").className = "end-actions";
+  const name = endNames[n - 6];
+  title.textContent = name;
+  if (intro) {
+    document.body.dataset.scene = "goal";
+    meter.textContent = t("今回のゴール", "Your goal");
+    msg.textContent = !cards.length
+      ? t(
+          "このゴールは達成済みです。今のまま進めます。",
+          "Already there! Keep your cube as it is.",
+        )
+      : [
+          t(
+            "黄色十字の辺の横色を、4つのセンターとそろえよう。",
+            "Match all four side colors of the yellow cross to their centers.",
+          ),
+          t(
+            "白を上にして、残りの角をあと2つまで減らそう。まずは6回で戻る秘密を体験。",
+            "White up. Leave at most two corners. First, discover why six sets bring everything back.",
+          ),
+          t(
+            "向きが違う最後の2角を探し、同じ面に集めて6面を完成させよう。",
+            "Find the two twisted corners, bring them to one face and finish the cube.",
+          ),
+        ][n - 6];
+    action(
+      !cards.length
+        ? t("達成を確認", "Check goal")
+        : n === 7
+          ? t("6回の秘密", "Try six sets")
+          : t("やってみる", "Try it"),
+      () => {
+        if (n === 7 && cards.length) {
+          late.intro = false;
+          late.demo = 1;
+          render();
+        } else showCard(0);
+      },
+    );
+    if (n === 7 && cards.length)
+      tool(t("実践へ", "Skip to practice"), () => showCard(0));
+  } else if (late.demo) {
+    document.body.dataset.scene = "column";
+    const k = late.demo - 1;
+    title.textContent = t("6回で元通り", "Six sets, full circle");
+    meter.textContent = k + " / 6";
+    msg.textContent =
+      k === 6
+        ? t(
+            "全部戻りました！本番では、合間に下段だけ回して別の角を直します。",
+            "Back to the start! In practice, turn only the bottom between sets to change corners.",
+          )
+        : t(
+            "同じ持ち方で右の4手を繰り返そう。練習の盤面は保存中です。",
+            "Repeat the right set without changing grip. Your starting position is safe.",
+          );
+    if (k < 6)
+      action(t("右の4手", "Right set"), async () => {
+        setBusy(true);
+        await latePlay({ tokens: IS, cycle: k, sets: 1 });
+        late.demo++;
+        render();
+        if (k === 5) celebrate();
+        setBusy(false);
+      });
+    if (k < 6)
+      tool(t("実践へ", "Skip"), () => {
+        late.demo = 0;
+        showCard(0);
+      });
+    else
+      action(t("角をそろえよう", "Place corners"), () => {
+        late.demo = 0;
+        showCard(0);
+      });
+  } else if (done) {
+    title.textContent =
+      n === 8
+        ? t("6面完成！", "All six sides!")
+        : t(name + "、達成！", name + " complete!");
+    meter.textContent =
+      n === 8
+        ? t("8つのゴール達成", "All eight goals reached")
+        : t("STEP 0" + n + " 達成", "STEP 0" + n + " complete");
+    msg.textContent =
+      n === 8
+        ? t(
+            "ドラッグで裏も下も見てみよう。どの面も自分のセンターと同じ色です。",
+            "Drag to see the back and bottom. Every face matches its center.",
+          )
+        : n === 6
+          ? t(
+              "辺はすべて完成。次は角をそろえます。",
+              "All edges match. Next, place the corners.",
+            )
+          : t(
+              "残りは最大2角。最後に向きをそろえます。",
+              "At most two corners left. Time to finish.",
+            );
+    if (n < 8)
+      action(t("次へ　", "Next · ") + endNames[n - 5], () =>
+        launch(n + 1, run.cube),
+      );
+    else action(t("通しクエストへ", "Full quest"), () => fullQuest());
+    if (n !== 7)
+      tool(
+        n === 6 ? t("向かい合い", "Opposite") : t("対角の練習", "Diagonal"),
+        () => launch(n, example(n, true)),
+      );
+  } else {
+    const p = promptFor(a, t, endColors);
+    title.textContent = p.title;
+    msg.textContent = p.message;
+    meter.textContent = index + 1 + " / " + cards.length;
+    if (n === 6 && a.kind === "pattern")
+      meter.textContent = a.faces
+        .map((f) => endColors[run.cube.center(f)])
+        .join(" + ");
+    if (a.cycle)
+      $("#toast").textContent =
+        a.cycle + "/6 · " + t("崩れても持ち替えない", "Keep this grip");
+    const advance = async () => {
+      setBusy(true);
+      await latePlay(a);
+      await showCard(index + 1);
+    };
+    if (p.options) {
+      p.options.forEach((text, i) =>
+        action(
+          text,
+          () => {
+            if (i === p.correct) return advance();
+            msg.textContent = p.hint;
+          },
+          "decision",
+        ),
+      );
+      tool(t("ヒント", "Hint"), () => (msg.textContent = p.hint));
+    } else action(p.label, advance);
+  }
+  if (!intro && !late.demo && index)
+    tool(t("戻る", "Back"), () => showCard(index - 1));
+  if (!intro && !late.demo) tool(t("やり直す", "Restart"), () => launch(n, c));
+  paint();
+}
+function fullQuest(c = practiceBoard()) {
+  through = true;
+  late = null;
+  preview = null;
+  delete $("#stage").dataset.card;
+  const n = entry(c);
+  if (n < 3) return start(n === 1 ? 8 : 9, c);
+  if (n <= 4) {
+    savedCross = c;
+    return beginSlot(n === 3 ? "first" : "challenge");
+  }
+  if (n === 5) {
+    savedCross = yellowBoard = c;
+    return beginSlot("yellowLive");
+  }
+  launch(n, c);
+}
+const edgeLegend = [..."FRBL"].map((f) => {
+  const el = document.createElement("div");
+  el.className = "edge-legend";
+  el.hidden = true;
+  el.setAttribute("aria-hidden", "true");
+  el.append(document.createElement("b"), document.createElement("b"));
+  $("#stage").append(el);
+  return { f, el };
+});
+function compass(b, progress) {
+  const show =
+    late?.n === 6 && b.overhead > 0.86 && Math.abs(yaw) < 0.12 && !progress;
+  for (const { f, el } of edgeLegend) {
+    el.hidden = !show;
+    if (!show) continue;
+    const [x, y] = camera().screen([
+      f === "L" ? -2 : f === "R" ? 2 : 0,
+      1.5,
+      f === "F" ? 2 : f === "B" ? -2 : 0,
+    ]);
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.firstChild.style.background = swatches[b.before.sticker("U" + f, f)];
+    el.lastChild.style.background = swatches[b.before.center(f)];
+  }
+}
+function boot() {
+  const raw = new URLSearchParams(location.search).get("cube");
+  if (raw !== null) {
+    let c;
+    try {
+      c = validate(Cube.fromKey(raw));
+    } catch {
+      start(0);
+      $("#title").textContent = t("盤面を確認してください", "Check your cube");
+      $("#message").textContent = t(
+        "色と向きを確認して、もう一度スキャンしてください。",
+        "Check the colors and orientation and scan again.",
+      );
+      $("#actions").replaceChildren();
+      action(t("再スキャン", "Scan again"), () => (location.href = "../scan/"));
+      return;
+    }
+    fullQuest(c);
+  } else start(0);
+}
+boot();

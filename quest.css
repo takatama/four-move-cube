@@ -822,3 +822,32 @@ body[data-page="quest"][data-scene="won"] {
     bottom: 5px;
   }
 }
+#list .full-run {
+  color: var(--gold);
+  border: 1px solid #d6b37277;
+}
+#actions.end-actions button {
+  font-size: clamp(12px, 3.7vw, 16px);
+  padding: 4px;
+  min-height: 46px;
+}
+#actions.end-actions .decision {
+  color: var(--ice);
+  border-color: #7dc3f060;
+}
+.edge-legend:not([hidden]) {
+  display: flex;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  gap: 2px;
+  padding: 2px;
+  background: #15161a;
+  border: 1px solid #ffffff30;
+  border-radius: 6px;
+}
+.edge-legend b {
+  width: clamp(9px, 1.65vmin, 14px);
+  height: clamp(9px, 1.65vmin, 14px);
+  border-radius: 2px;
+}

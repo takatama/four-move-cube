@@ -129,8 +129,17 @@ try {
   const href = await page.getAttribute("#begin", "href");
   assert(href);
   const key = href.split("cube=")[1];
+  assert.equal(
+    await page.getAttribute("#scanQuest", "href"),
+    "../quest/?cube=" + key,
+  );
   validate(Cube.fromKey(key));
-  await click("begin");
+  await click("scanQuest");
+  await page.waitForURL(/quest\/\?cube=/);
+  assert.equal(new URL(page.url()).searchParams.get("cube"), key);
+  await page.waitForSelector("#actions button");
+  assert.deepEqual(errors, []);
+  await goto("/ja/practice/?cube=" + key);
   await page.waitForURL(/practice\//);
   assert.equal(
     await page.evaluate(

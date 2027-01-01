@@ -484,3 +484,4 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
   background: var(--matte);
   touch-action: none;
 }
+#scanQuest[hidden]{display:none} #scanQuest{margin-top:8px;background:var(--ice)}

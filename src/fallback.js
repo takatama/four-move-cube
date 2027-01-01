@@ -116,6 +116,35 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     ctx.strokeStyle = "#ffffff55";
     ctx.lineWidth = 1;
     ctx.stroke();
+    const { position, face } = stickerGeometry[i];
+    if (b.overhead > 0.83 && face === "U" && position.length === 2) {
+      const side = position[1],
+        color = b.before.sticker(position, side);
+      if (
+        b.follow
+          ? b.follow.includes(color)
+          : !t && color === b.before.center(side)
+      ) {
+        const [x, y] = square(0)[0];
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.beginPath();
+        ctx.arc(0, 0, 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = "white";
+        ctx.fill();
+        ctx.strokeStyle = "#15161a";
+        ctx.lineWidth = 0.035;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-0.13, 0);
+        ctx.lineTo(-0.04, 0.09);
+        ctx.lineTo(0.13, -0.1);
+        ctx.lineWidth = 0.065;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     if (mode) {
       if (
         !lit(mode, b, stickerGeometry[i]) &&
