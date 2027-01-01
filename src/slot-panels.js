@@ -41,8 +41,12 @@ export function renderSlotPanel(ui) {
       );
     else score();
     message.textContent = t(
-      "隣り合うセンターの間がスロット。ドラッグで見回して、場所か下の2色をタップ。",
-      "Drag to look around. Tap a slot between two centers or choose its colors below.",
+      kind === "first"
+        ? "隣り合うセンターの間がスロット。ドラッグで見回して、場所か下の2色をタップ。"
+        : "ゴールは3か所。そろえる場所か、下の2色をタップ。",
+      kind === "first"
+        ? "Drag to look around. Tap a slot between two centers or choose its colors below."
+        : "Aim for three slots. Tap a slot or choose its colors below.",
     );
     const grid = document.querySelector("#actions");
     grid.className = "slot-options";
@@ -66,12 +70,12 @@ export function renderSlotPanel(ui) {
     score();
     message.textContent = ready
       ? t(
-          "もう次へ進めます。どこまでそろえばいいか、見本で確認しよう。",
-          "You already have enough. Try spotting when to stop.",
+          "ゴールは3か所。もう達成しています！ 4か所そろっていても大丈夫。",
+          "The goal is three slots. You’re there! Four is fine too.",
         )
       : t(
-          "必要な技はもう全部知っています。この盤面で続ける前に、どこで止めるか見てみよう。",
-          "You know all the moves. Before continuing on this cube, learn when to stop.",
+          "ゴールは4か所のうち3か所。残りの1か所は黄色十字を作る作業場所です。",
+          "Fill three of the four slots. Use the last one to build the yellow cross.",
         );
     action(t("見分ける練習へ", "When can I stop?"), () => enter("check"));
     tool(t("このまま進む", "Continue on my cube"), () => enter("challenge"));

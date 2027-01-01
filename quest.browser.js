@@ -1,3 +1,4 @@
+import { Cube } from "./src/engine/cube.js";
 import { projection } from "./src/quest-touch.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -73,6 +74,11 @@ try {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
+      if (i === 8 || i === 9) {
+        assert.match(await page.innerText("#tag"), /練習モード/);
+        assert.match(await page.innerText("h1"), /練習/);
+        assert.match(await page.innerText("#message"), /クリア/);
+      }
       await click("#actions button");
       if (i === 5) {
         const stage = page.locator("#stage");
@@ -110,6 +116,19 @@ try {
         assert.equal(await mode(), "explore");
         await click("#tools button");
         assert.equal(await mode(), "explore");
+      }
+      if (i === 8 || i === 9) {
+        const state = () =>
+          page.evaluate(() => JSON.parse(localStorage["four.quest.v1"]));
+        const before = await state();
+        await click(".grip-control.left");
+        assert.equal(
+          (await state()).cube,
+          Cube.fromKey(before.cube).turn("y").key,
+        );
+        await click(".grip-control.right");
+        assert.equal((await state()).cube, before.cube);
+        assert.deepEqual((await state()).tokens, before.tokens);
       }
       if (i === 8) {
         await click(".swatch");
@@ -153,6 +172,12 @@ try {
           await page.getByText("一手ヒント", { exact: true }).click();
         await click("#actions button");
       }
+    }
+    if (i === 3) {
+      const view = await page.evaluate(() =>
+        JSON.parse(localStorage["four.quest.v1"]),
+      );
+      assert(view.yaw > 0.4 && view.pitch > 0.4);
     }
     await snap(i + "end");
     await click("#actions button");

@@ -59,12 +59,21 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
       (!move || !t || on === move.includes(add(point, normal, 1)))
     )
       continue;
+    const lift =
+      b.fullLight &&
+      sticker >= 0 &&
+      b.focus.includes(b.before.piece(stickerGeometry[sticker].position))
+        ? b.pulse
+        : 0;
     const center = add(
       point.map(
-        (x) => x * CUBIE_SPACING * (1 + (outer ? 0.82 : 0.65) * spread),
+        (x) =>
+          x *
+          CUBIE_SPACING *
+          (1 + (outer ? 0.82 : 0.65) * spread + 0.087 * lift),
       ),
       normal,
-      SURFACE,
+      SURFACE * (1 + 0.095 * lift),
     );
     const square = (d) =>
       [
@@ -72,7 +81,17 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
         [1, -1],
         [-1, -1],
         [-1, 1],
-      ].map(([i, j]) => project(cv(add(add(center, u, i * d), v, j * d))));
+      ].map(([i, j]) =>
+        project(
+          cv(
+            add(
+              add(center, u, i * d * (1 + 0.095 * lift)),
+              v,
+              j * d * (1 + 0.095 * lift),
+            ),
+          ),
+        ),
+      );
     list.push({
       opacity: outer ? (1 - spread) * (b.ghost ?? 1) : 1,
       z: cv(center)[2],
@@ -187,6 +206,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     }
     if (mode) {
       if (
+        !b.fullLight &&
         !lit(mode, b, stickerGeometry[i]) &&
         !b.reference?.includes(b.before.piece(stickerGeometry[i].position))
       ) {
@@ -198,7 +218,13 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   }
   ctx.globalAlpha = 1;
   if (b.showPath && b.preview?.blocked && !t)
-    return drawPreview(ctx, b.preview, (p) => project(view(p)), scale);
+    return drawPreview(
+      ctx,
+      b.preview,
+      (p) => project(view(p)),
+      scale,
+      b.pathStage,
+    );
   if (!move || t >= 0.28 || !guide || b.noArrow) return;
   const { axis, turns } = move;
   const p =

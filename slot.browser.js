@@ -348,6 +348,7 @@ try {
       "あと" + Math.max(0, 3 - completed) + "か所",
     ),
   );
+  assert.match(await page.innerText("#message"), /3か所/);
   await snap("extend");
   await go();
   for (const [index, answer] of [false, true, false, true].entries()) {
@@ -451,7 +452,9 @@ try {
   assert.deepEqual(await state(), saved);
   const setup = yellowPlan("makeSpace").initial;
   await page.goto("http://localhost/en/quest/?cube=" + setup.key);
+  assert.equal(await page.getAttribute("#stage", "data-warning"), "space");
   await click('[data-mode="setup"]');
+  assert.equal(await page.getAttribute("#stage", "data-warning"), null);
   await click('[data-top="U\'"]');
   await click("[data-help]");
   assert.match(await page.innerText("#message"), /center/);

@@ -134,6 +134,17 @@ export function endgame(initial, n, searches = {}) {
   }
   if (!step.end(c, work) || cycle)
     throw Error("Unfinished stage " + n + " cycle " + cycle);
+  // Follow the same three physical pieces during setup, extraction and placement.
+  // The two lower edges travel with D, unlike the fixed face centers.
+  if (n === 7) {
+    let target;
+    for (const card of cards.slice().reverse()) {
+      if (card.kind === "place") target = card.focus;
+      else if (!["bring", "fetch-yellow"].includes(card.kind))
+        target = undefined;
+      if (target) card.tracked = target;
+    }
+  }
   return cards;
 }
 

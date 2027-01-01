@@ -65,12 +65,12 @@ export function promptFor(a, t, colors) {
           : t("手前と右を交換", "Swap front and right"),
         opposite
           ? t(
-              "1回使うと、隣り合う2辺を合わせられる形になります。",
-              "One swap lets you find an adjacent pair.",
+              "右の4手 → 上段を左に1回 → 右の4手。次は隣り合う2辺を合わせられます。",
+              "Right set, top left once, right set. Then look for an adjacent pair.",
             )
           : t(
-              "左と奥に置いた2辺の並びを保ちます。真ん中の上段左回しも技の一部です。",
-              "Keep the left and back in order. The top turn between the sets is part of the skill.",
+              "右の4手 → 上段を左に1回 → 右の4手。これで辺が正しい順に並びます。",
+              "Right set, top left once, right set. This puts the edges in order.",
             ),
         t("右の4手 ・ 上段← ・ 右の4手", "Right set · Top ← · Right set"),
       );
@@ -110,8 +110,8 @@ export function promptFor(a, t, colors) {
       return prompt(
         t("右下の角をそろえよう", "Fit the corner below"),
         t(
-          "右の4手を1回ずつ。右下の角の横2色が、隣の辺と両方そろうまで続けよう。",
-          "Use one right set at a time. Match both sides of the lower right corner to the edges beside it.",
+          "大きな角を追い、右の4手を1回ずつ。右下で両隣の辺と色が合うまで続けよう。",
+          "Follow the marked corner. Repeat the right set until it matches both marked edges at bottom right.",
         ),
         t("右の4手", "Right set"),
       );

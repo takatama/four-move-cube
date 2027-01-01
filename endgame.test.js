@@ -56,6 +56,16 @@ for (let i = 0; i < 300; i++) {
         assert(pair.includes(a.before.piece("UB")));
         assert(pair.includes(a.before.piece("UL")));
       }
+      if (a.tracked) {
+        const place = cards.slice(index).find((card) => card.kind === "place");
+        assert.deepEqual(
+          a.tracked,
+          ["UFR", "DF", "DR"].map((p) => place.before.piece(p)),
+        );
+        assert(
+          a.tracked.every((id) => a.before.locate(id) && a.after.locate(id)),
+        );
+      }
       if (a.kind === "find") {
         assert.equal(a.focus.length, 2);
         for (const f of a.common)

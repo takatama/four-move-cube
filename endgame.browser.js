@@ -279,6 +279,11 @@ try {
         await page.getAttribute("#actions button", "data-beat"),
         String(i),
       );
+      assert.equal(await page.locator(".swap-beat").count(), 3);
+      assert.equal(
+        await page.locator(".swap-beat").nth(i).getAttribute("aria-current"),
+        "step",
+      );
       if (i === 1) assert.match(await page.innerText("#actions"), /←/);
       await go();
     }
@@ -286,16 +291,29 @@ try {
     await page.goto(url + "?cube=" + standardGrip(example(7)).key);
     for (let i = 0; i < 5; i++) await go();
     assert.equal(await card(), "place");
+    const group = await page.getAttribute("#stage", "data-tracked");
+    assert.deepEqual(
+      group.split(",").map((x) => x.length),
+      [3, 2, 2],
+    );
     const finish = page.locator("#actions button").nth(1);
     await finish.click();
     assert.match(await page.innerText("#message"), /別の角|still on top/);
     await snap(lang + "trap");
-    for (let i = 0; i < 4; i++) await go();
+    for (let i = 0; i < 4; i++) {
+      await go();
+      assert.equal(await page.getAttribute("#stage", "data-tracked"), group);
+    }
     await finish.click();
     assert.equal(await card(), "place");
     await page.getByRole("button", { name: /^(戻る|Back)$/ }).click();
     await finish.click();
     assert.equal(await card(), "bring");
+    await page.goto(url + "?cube=" + standard.key);
+    await snap(lang + "earlySolve");
+    await click("[data-example='8']");
+    await go();
+    assert.equal(await card(), "find");
     await page.goto(url + "?cube=" + standard.key);
     await go();
     assert.equal(await card(), "complete");

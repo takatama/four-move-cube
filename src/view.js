@@ -138,7 +138,7 @@ function studio() {
         ? ""
         : lit(mode, b, s)
           ? "+"
-          : b.reference?.includes(b.before.piece(s.position))
+          : b.fullLight || b.reference?.includes(b.before.piece(s.position))
             ? ""
             : b.effects
               ? "~"
@@ -285,6 +285,7 @@ function studio() {
       mode?.centers,
       mode?.daisy,
       b.reference,
+      b.fullLight,
       b.goal,
       b.follow,
       b.before.key,
