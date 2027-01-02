@@ -91,6 +91,20 @@ try {
   assert(compass.Front[1] > 0 && compass.Back[1] < 0);
   await goto("/en/practice/");
   await snap("practice");
+  assert.equal(await page.locator("#book, #reader, #scene").count(), 0);
+  for (const index of [27, 32]) {
+    await page.locator("#seek").evaluate((el, i) => {
+      el.value = i;
+      el.dispatchEvent(new Event("input"));
+    }, index);
+    await page.click("#prompt button:first-child");
+    await snap("mirrored hands");
+    assert.deepEqual(await page.locator(".panes strong").allTextContents(), [
+      "Left four",
+      "Right four",
+    ]);
+    await click("ack");
+  }
   await click("new");
   await snap("menu");
   await page.click(".scanLink");
@@ -101,12 +115,28 @@ try {
     Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   });
   await page.click("#advanced summary");
+  for (const id of [
+    "deltaELabel",
+    "liveOrientBadge",
+    "btnToggleCubieSolver",
+    "cubieSolverSummary",
+    "labCanvas",
+    "wbShiftLabel",
+  ])
+    assert.equal(await page.locator("#advanced #" + id).count(), 1);
+  assert.doesNotMatch(await page.textContent("#scanner"), /[ぁ-ヺ一-龯\uFFFD]/);
   await click("btnOverlayStartSim");
   await click("btnSimScramble");
   if ((await page.textContent("#autoBtnText")).includes("ON"))
     await click("btnToggleAuto");
   await page.waitForTimeout(450);
   await click("btnManualCapture");
+  assert.deepEqual(await page.locator("#nextCenters span").allTextContents(), [
+    "Yellow",
+    "Blue",
+    "Orange",
+  ]);
+  await snap("second view");
   await click("btnManualCapture");
   assert.equal(await page.getAttribute("#begin", "href"), null);
   await click("btnSimPose2");
@@ -134,11 +164,66 @@ try {
     "../quest/?cube=" + key,
   );
   validate(Cube.fromKey(key));
+  assert.equal(await page.isVisible("#scanCanvas"), false);
+  for (const [width, height] of [
+    [320, 510],
+    [390, 720],
+    [667, 320],
+    [844, 390],
+    [375, 740],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await snap("scan result " + width);
+    for (const id of ["begin", "scanQuest", "netContainer", "twinCanvas"]) {
+      const box = await page.locator("#" + id).boundingBox();
+      assert(box && box.y >= 0 && box.y + box.height <= height, id);
+    }
+  }
+  const front = page.locator(".netFace").nth(2);
+  const cell = front.locator("button").first();
+  const original = await cell.getAttribute("data-color");
+  const twin = () =>
+    page.locator("#twinCanvas").evaluate((el) => el.toDataURL());
+  const before = await twin();
+  await page.click('#manualPalette button:not([data-col="' + original + '"])');
+  await cell.click();
+  assert.notEqual(await twin(), before);
+  assert.equal(await page.getAttribute("#begin", "href"), null);
+  await page.click('#manualPalette [data-col="' + original + '"]');
+  await cell.click();
+  assert.equal(await page.getAttribute("#begin", "href"), href);
   await click("scanQuest");
-  await page.waitForURL(/quest\/\?cube=/);
-  assert.equal(new URL(page.url()).searchParams.get("cube"), key);
+  await page.waitForURL("**/en/quest/");
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem("four.quest.v1")).cube,
+    ),
+    key,
+  );
   await page.waitForSelector("#actions button");
+  await click("grip");
+  await page.waitForSelector("#cubeCheck[open]");
+  await snap("cube net");
+  await click("fixColors");
+  await page.waitForURL("**/en/practice/?edit=1&cube=*");
+  await page.waitForSelector("#paint");
+  await snap("color editor");
   assert.deepEqual(errors, []);
+  await goto("/ja/scan/");
+  await page.click("#advanced summary");
+  await click("btnOverlayStartSim");
+  await page.waitForSelector("#scanner[data-step='2']");
+  assert.deepEqual(await page.locator("#nextCenters span").allTextContents(), [
+    "黄",
+    "青",
+    "オレンジ",
+  ]);
+  await click("btnSimPose2");
+  await page.waitForSelector("#scanner[data-step='3']");
+  await snap("Japanese auto capture");
+  await click("btnRetakeStep2");
+  assert.equal(await page.getAttribute("#begin", "href"), null);
+  assert.equal(await page.isVisible("#scanCanvas"), true);
   await goto("/ja/practice/?cube=" + key);
   await page.waitForURL(/practice\//);
   assert.equal(
@@ -179,6 +264,10 @@ try {
   await click("btnAutoFinishSet");
   await page.waitForSelector("#panelComplete", { timeout: 30000 });
   await snap("complete");
+  const quest = page.locator('#panelComplete a[href="./quest/"]');
+  await quest.click();
+  await page.waitForURL("**/ja/quest/");
+  await snap("quest entry");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

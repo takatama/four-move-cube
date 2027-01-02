@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fromScan } from "./src/scan-bridge.js";
+import { fromScan, scanSlot } from "./src/scan-bridge.js";
 import { standard, grids } from "./src/board.js";
 import { scramble } from "./src/engine/scramble.js";
 import { IS, MIRIS } from "./src/engine/cube.js";
@@ -10,6 +10,10 @@ for (let seed = 0; seed < 120; seed++) {
   const scan = cube.turn("x2");
   const input = [..."URFDLB"].flatMap((f) => grids[f].map((i) => scan.key[i]));
   assert.equal(fromScan(input).key, cube.key);
+  for (const [face, indices] of Object.entries(grids))
+    indices.forEach((index, k) =>
+      assert.equal(input[scanSlot(face, k)], cube.key[index]),
+    );
 }
 assert.throws(() => fromScan(solved, "japanese"));
 assert.throws(() => fromScan(solved.slice(1)));

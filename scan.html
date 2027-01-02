@@ -1,286 +1,200 @@
-<!DOCTYPE html>
-<html lang="ja" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>３面ずつ撮影｜４手メソッド</title>
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #020617;
-      color: #f1f5f9;
-      overscroll-behavior: none;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    canvas {
-      touch-action: none;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col selection:bg-sky-500/30">
-
-
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
-
-
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-
-    <section class="lg:col-span-7 flex flex-col gap-3.5">
-
-
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="badgeStep1" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950">Step 1: 表の3面</span>
-          <span class="text-slate-600 text-xs">➔</span>
-          <span id="badgeStep2" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-400 border border-slate-700">Step 2: 裏の3面</span>
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>３面ずつ撮影｜４手メソッド</title>
+  </head>
+  <body>
+    <div id="toastContainer" role="status"></div>
+    <main id="scanner">
+      <section id="capture">
+        <div class="scanSteps">
+          <span id="badgeStep1">01　最初の3面</span>
+          <span id="badgeStep2">02　反対の3面</span>
+          <span>03　確認</span>
         </div>
-        <div id="stepInstructionText" class="text-xs text-slate-300 font-medium">
-          任意の角(3面)を六角形・Y字ガイドに合わせてください
-        </div>
-      </div>
-
-
-      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl aspect-square w-full max-w-[530px] mx-auto">
-        <video id="cameraVideo" playsinline muted autoplay class="hidden"></video>
-        <canvas id="scanCanvas" width="540" height="540" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
-
-
-        <div id="cameraStartOverlay" class="absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-6 text-center z-20">
-          <div class="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-2xl">📷</div>
-          <div>
-            <div class="text-sm font-bold text-white">３面ずつ、２回で撮影</div>
-            <p class="text-xs text-slate-400 mt-1 max-w-xs">どの色の角からでもスキャンできます。背面カメラを起動するか、撮影済みの写真（1枚目・2枚目）を読み込んで検証できます。</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 mt-1">
-            <button id="btnOverlayStartCam" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-lg transition">
-              📷 カメラを起動して開始
-            </button>
-            <button id="btnOverlayLoadPhoto" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition">
-              🖼️ 写真を読み込む
-            </button>
-          </div>
-        </div>
-
-
-        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none gap-2 z-10">
-          <div class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="sourceLabel" class="text-[11px] font-medium text-slate-200">カメラ起動待機中</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <div id="liveOrientBadge" class="px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 text-[11px] font-semibold text-slate-300 mono">
-              推定面: --
-            </div>
-            <div id="simAccuracyBadge" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur-md border border-sky-500/40 text-[11px] font-semibold text-sky-300 mono">
-              真値一致: --/54
-            </div>
-          </div>
-        </div>
-
-
-        <div id="duplicateWarnOverlay" class="hidden absolute top-14 left-4 right-4 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/60 text-amber-200 text-xs font-medium text-center pointer-events-none z-10">
-          <span id="duplicateWarnText">Step 1と同じセンター面が見えています。裏返して反対側の3面を向けてください。</span>
-        </div>
-
-
-        <div class="absolute bottom-3 left-3 right-3 pointer-events-none flex flex-col gap-1.5 z-10">
-          <div class="px-3 py-2 rounded-xl bg-slate-950/80 backdrop-blur-md border border-slate-800 flex items-center justify-between gap-3">
-            <div class="flex-1">
-              <div class="flex items-center justify-between text-[11px] mb-1">
-                <span id="stabilityLabel" class="text-slate-300 font-medium">フレーム安定度 (静止で自動確定)</span>
-                <span id="deltaELabel" class="mono text-slate-400">ΔE: --</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div id="stabilityBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
-              </div>
-            </div>
-            <span id="autoLockPill" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium shrink-0">
-              自動取込待機
-            </span>
-          </div>
-        </div>
-      </div>
-
-
-      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="btnManualCapture" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-bold text-xs shadow-lg shadow-sky-500/20 transition">
-            📸 この3面を確定 (1/2)
-          </button>
-          <button id="btnRetakeStep2" type="button" class="hidden px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold text-xs transition">
-            ↩ 2枚目だけ再撮
-          </button>
-          <button id="btnResetScan" type="button" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition">
-            🔄 リセット
-          </button>
-        </div>
-
-        <button id="btnToggleAuto" type="button" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-emerald-300 flex items-center gap-1.5 transition">
-          <span id="autoDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="autoBtnText">自動取込: ON</span>
-        </button>
-      </div>
-
-
-      <div id="photoControlPanel" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <button id="btnPickPhoto" type="button" class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-semibold transition">
-            🖼️ 写真を選択 / 差し替え
-          </button>
-          <button id="btnResetPhotoTransform" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">
-            位置リセット
-          </button>
-          <span class="text-[11px] text-slate-400">※画面ドラッグで移動、スライダーで拡大縮小して「確定」を押してください</span>
-        </div>
-        <div class="flex items-center gap-2 min-w-[180px] flex-1 sm:flex-initial">
-          <span class="text-[11px] text-slate-400 shrink-0">ズーム</span>
-          <input id="sliderPhotoZoom" type="range" min="55" max="250" value="115" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-          <span id="lblPhotoZoom" class="text-[11px] mono text-slate-300 w-10 text-right">115%</span>
-        </div>
-      </div>
-
-
-      <div id="simControlPanel" class="hidden rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-200">🧊 仮想3D光学テストベンチ</span>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button id="btnSimPose1" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">① 表の角を向ける</button>
-            <button id="btnSimPose2" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 text-xs font-semibold">② 裏の角へ反転</button>
-            <button id="btnSimTwist" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 text-xs">↻ 120°回転持ち</button>
-            <button id="btnSimScramble" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">🎲 スクランブル</button>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-slate-800">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] text-slate-400">照明条件:</span>
-            <select id="selectSimLighting" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl px-2.5 py-1">
-              <option value="d65">☀ 標準昼光 (6500K)</option>
-              <option value="warm">💡 強電球色 (2700K・赤橙混同テスト)</option>
-              <option value="shadow">🌗 極端な片側シャドウ</option>
-              <option value="glare">⚡ 過酷グレア反射＋暖色強影 (パーツ修復テスト)</option>
-            </select>
-          </div>
-          <button id="btnSimToggleLogo" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">
-            🏷️ 白センター飾りロゴ: ON
-          </button>
-        </div>
-      </div>
-
-<details id="advanced"><summary>詳細設定 / テスト</summary><div class="flex gap-2 flex-wrap py-3">
-          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-          <button id="btnModeCamera" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-sky-500 text-slate-950">📷 実カメラ</button>
-          <button id="btnModePhoto" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white">🖼️ 写真読込</button>
-          <button id="btnModeSim" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-slate-300 hover:text-white">🧊 3Dシミュ</button>
-        </div>
-        <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
-
-        <select id="selectScheme" class="bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
-          <option value="western">世界標準配色 (白⇔黄)</option>
-          <option value="japanese">日本配色 (白⇔青)</option>
-        </select>
-
-        <button id="btnExport" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition">
-          📋 盤面コピー
-        </button>
-
-        <button id="btnDebugDump" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-200 transition">
-          🐞 デバッグ出力
-        </button>
-            <button id="btnOverlayStartSim" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs transition">
-              🧊 3Dシミュで試す
-            </button>
-</div>      <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 px-4 py-3 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span>ガイド枠サイズ</span>
-            <span id="lblScale" class="mono text-slate-300">90%</span>
-          </div>
-          <input id="sliderScale" type="range" min="55" max="130" value="90" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-        </div>
-        <div>
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span>見下ろし角 (上面の厚み)</span>
-            <span id="lblElev" class="mono text-slate-300">26°</span>
-          </div>
-          <input id="sliderElev" type="range" min="15" max="42" value="26" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-        </div>
-        <div>
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span>パース強さ (カメラ距離)</span>
-            <span id="lblPersp" class="mono text-slate-300">標準</span>
-          </div>
-          <input id="sliderPersp" type="range" min="30" max="70" value="44" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer" />
-        </div>
-      </div>
-
-
-      <div id="debugDrawer" class="hidden rounded-2xl bg-slate-950 border border-amber-500/40 p-3.5 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-amber-300 mono">🐞 実測デバッグJSON (クリップボードにコピー済)</span>
-          <button id="btnCloseDebug" type="button" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-900">閉じる</button>
-        </div>
-        <textarea id="debugTextarea" readonly rows="7" class="w-full rounded-xl bg-slate-900 border border-slate-800 p-2.5 text-[10px] mono text-slate-200 focus:outline-none"></textarea>
-      </div>
-</details>    </section>
-
-
-    <section class="lg:col-span-5 flex flex-col gap-3.5">
-<div id="handoff" hidden><a id="begin"></a><a id="scanQuest" class="scanLink" hidden></a><p id="scanNote"></p></div><div id="results" hidden class="flex flex-col gap-4">
-
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-white">🧩 20パーツ整合＆群論パリティ再計算</span>
-            <span id="validityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700">未スキャン (0/54)</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btnToggleCubieSolver" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 border border-sky-400/50 text-sky-200 transition">
-              パーツ再計算: ON
-            </button>
-          </div>
-        </div>
-        <p id="cubieSolverSummary" class="text-[11px] text-slate-400 leading-relaxed">
-          Step 1・Step 2の計54マス取得後、8コーナーねじれ・12エッジ反転・置換偶奇を満たす物理的に有効な盤面の中から最尤配置を厳密DPで再計算します。
-        </p>
-      </div>
-
-
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3.5 flex flex-col gap-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 class="text-xs font-bold text-white">6面展開図 (U / L / F / R / B / D)</h2>
-            <p class="text-[10px] text-slate-400">
-              パレットの色を選んでタップで個別修正 / <span class="text-sky-300 font-bold">✦</span> スキャン時の自動修復マス
+        <h1 id="stepInstructionText" aria-live="polite"></h1>
+        <div class="finder">
+          <video id="cameraVideo" playsinline muted autoplay hidden></video>
+          <canvas id="scanCanvas" width="540" height="540"></canvas>
+          <div id="cameraStartOverlay">
+            <svg
+              viewBox="0 0 180 160"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M90 10 151 45V115L90 150 29 115V45Z" fill="#d6b3720a" />
+              <path
+                d="M49 33 110 69V138M70 22 131 57V127M131 33 70 69V138M110 22 49 57V127M29 68 90 103 151 68M29 92 90 127 151 92"
+                stroke-opacity=".34"
+                stroke-width="1"
+              />
+              <path
+                d="M29 45 90 80 151 45M90 80V150"
+                stroke="#f7edda"
+                stroke-width="3"
+              />
+              <circle cx="90" cy="80" r="6" fill="#111215" />
+              <path
+                d="M10 38V10H38M142 10H170V38M170 122V150H142M38 150H10V122"
+                stroke="#7dc3f0"
+              />
+            </svg>
+            <p>
+              どの角からでも始められます。明るい場所で、3面が見えるように持ちましょう。
             </p>
+            <button id="btnOverlayStartCam">カメラを起動</button>
+            <button id="btnOverlayLoadPhoto">写真を読み込む</button>
           </div>
-          <div id="manualPalette" class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800"></div>
+          <div id="nextCenters" aria-live="polite"></div>
         </div>
-
-        <div id="netContainer" class="w-full overflow-x-auto py-1 flex justify-center"></div>
+        <div class="scanControls">
+          <div id="scanStatus" role="status">
+            <span id="stabilityLabel"></span><span id="autoLockPill"></span>
+          </div>
+          <div id="photoControlPanel" class="hidden">
+            <button id="btnPickPhoto">写真を選択 / 差し替え</button>
+            <button id="btnResetPhotoTransform">位置リセット</button>
+            <label
+              >ズーム
+              <input
+                id="sliderPhotoZoom"
+                type="range"
+                min="55"
+                max="250"
+                value="115"
+              />
+              <span id="lblPhotoZoom">115%</span></label
+            >
+            <p>ドラッグとズームで枠に合わせ、確定してください。</p>
+          </div>
+          <div class="scanRow">
+            <button id="btnManualCapture"></button>
+            <button id="btnToggleAuto"><span id="autoBtnText"></span></button>
+          </div>
+        </div>
+      </section>
+      <div class="retakes">
+        <button id="btnRetakeStep2">2枚目だけ撮り直す</button>
+        <button id="btnResetScan">最初から撮り直す</button>
       </div>
-
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">3D デジタルツイン</span>
-            <span class="text-[10px] text-slate-400">ドラッグで回転</span>
+      <section id="results" hidden>
+        <div class="scanPreview">
+          <canvas id="twinCanvas" width="240" height="220"></canvas>
+          <div>
+            <h2>実物と見比べる</h2>
+            <p id="scanNote" role="status"></p>
+            <small>ドラッグで回転</small>
           </div>
-          <canvas id="twinCanvas" width="240" height="220" class="w-full aspect-[12/11] rounded-xl bg-slate-950 cursor-grab active:cursor-grabbing"></canvas>
         </div>
-
-        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">CIELAB a*-b* 色空間</span>
-            <span id="wbShiftLabel" class="text-[10px] mono text-slate-400">WB: --</span>
+        <div class="colorCheck">
+          <div id="netContainer"></div>
+          <p>色を選び、直したいマスをタップ</p>
+          <div id="manualPalette"></div>
+          <p id="repairNote" hidden>
+            ✦ は照明の反射などを自動補正したマスです。実物と違う箇所があればタップで直せます。
+          </p>
+        </div>
+        <div id="handoff" hidden>
+          <a id="scanQuest" hidden>クエストで学びながら揃える</a>
+          <a id="begin" hidden>練習で一手ずつ案内を見る</a>
+        </div>
+      </section>
+      <details id="advanced">
+        <summary>詳細設定・テスト</summary>
+        <div class="scanRow">
+          <button id="btnModeCamera">実カメラ</button>
+          <button id="btnModePhoto">写真読込</button>
+          <button id="btnModeSim">3Dシミュ</button>
+          <input id="photoFileInput" type="file" accept="image/*" hidden />
+          <select id="selectScheme">
+            <option value="western">世界標準配色 (白⇔黄)</option>
+            <option value="japanese">日本配色 (白⇔青)</option>
+          </select>
+          <button id="btnOverlayStartSim">3Dシミュで試す</button>
+        </div>
+        <div id="simControlPanel" class="hidden">
+          <div class="scanRow">
+            <button id="btnSimPose1">① 表の角を向ける</button>
+            <button id="btnSimPose2">② 裏の角へ反転</button>
+            <button id="btnSimTwist">120°回転持ち</button>
+            <button id="btnSimScramble">スクランブル</button>
+            <label
+              >照明条件:
+              <select id="selectSimLighting">
+                <option value="d65">標準昼光 (6500K)</option>
+                <option value="warm">強電球色 (2700K・赤橙混同テスト)</option>
+                <option value="shadow">極端な片側シャドウ</option>
+                <option value="glare">
+                  過酷グレア反射＋暖色強影 (パーツ修復テスト)
+                </option>
+              </select>
+            </label>
+            <button id="btnSimToggleLogo">白センター飾りロゴ: ON</button>
+            <span id="simAccuracyBadge"></span>
           </div>
-          <canvas id="labCanvas" width="240" height="220" class="w-full aspect-[12/11] rounded-xl bg-slate-950"></canvas>
         </div>
-      </div>
-</div>    </section>
-  </main>
-
-<script type="module" src="./src/scan.js"></script></body></html>
+        <div class="scanRow">
+          <span id="sourceLabel">カメラ起動待機中</span>
+          <span id="deltaELabel">ΔE: --</span>
+          <span id="liveOrientBadge">推定面: --</span>
+        </div>
+        <label
+          >ガイド枠サイズ
+          <input
+            id="sliderScale"
+            type="range"
+            min="55"
+            max="130"
+            value="90"
+          /><span id="lblScale">90%</span></label
+        >
+        <label
+          >見下ろし角 (上面の厚み)
+          <input
+            id="sliderElev"
+            type="range"
+            min="15"
+            max="42"
+            value="26"
+          /><span id="lblElev">26°</span></label
+        >
+        <label
+          >パース強さ (カメラ距離)
+          <input
+            id="sliderPersp"
+            type="range"
+            min="30"
+            max="70"
+            value="44"
+          /><span id="lblPersp">標準</span></label
+        >
+        <div class="scanRow">
+          <strong>20パーツ整合＆群論パリティ再計算</strong>
+          <span id="validityBadge"></span>
+          <button id="btnToggleCubieSolver"></button>
+        </div>
+        <p id="cubieSolverSummary">
+          撮影後、20個の部品の向きと置換の偶奇を確認し、可能な配色を計算します。
+        </p>
+        <div class="scanRow">
+          CIELAB a*-b* 色空間 <span id="wbShiftLabel">WB: --</span>
+        </div>
+        <canvas id="labCanvas" width="240" height="220"></canvas>
+        <div class="scanRow">
+          <button id="btnExport">盤面コピー</button>
+          <button id="btnDebugDump">デバッグ出力</button>
+        </div>
+        <div id="debugDrawer" class="hidden">
+          <button id="btnCloseDebug">閉じる</button>
+          <textarea id="debugTextarea" readonly rows="7"></textarea>
+        </div>
+      </details>
+    </main>
+    <script type="module" src="./src/scan.js"></script>
+  </body>
+</html>

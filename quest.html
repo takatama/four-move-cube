@@ -24,6 +24,7 @@
             /></svg
           ><span id="brand"></span
         ></a>
+        <button id="grip" hidden aria-haspopup="dialog"></button>
         <button id="sound"></button><button id="map"></button>
       </header>
       <section id="intro" aria-live="polite">
@@ -55,6 +56,15 @@
         <a data-lang="ja" href="../../ja/quest/">日本語</a> /
         <a data-lang="en" href="../../en/quest/">English</a>
       </footer>
+    </dialog>
+    <dialog id="cubeCheck" aria-labelledby="cubeCheckTitle">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="cubeCheckTitle"></h2>
+      <p id="cubeCheckHelp"></p>
+      <div id="cubeNet"></div>
+      <div id="cubeRecovery">
+        <a id="rescan" href="../scan/"></a><a id="fixColors"></a>
+      </div>
     </dialog>
     <script type="module" src="./src/quest.js"></script>
   </body>

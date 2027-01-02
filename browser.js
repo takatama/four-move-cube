@@ -83,15 +83,20 @@ try {
   await seek(3);
   const saved = () => page.evaluate(() => localStorage["miris.lesson.v1"]);
   const checkpoint = await saved();
-  await click("book");
-  assert.equal(await page.locator("#scene option").count(), 91);
-  for (const [scene, blocked] of [
-    ["8", true],
-    ["9", false],
-    ["53", true],
-    ["54", false],
+  await page.goto(page.url() + "?scene=76");
+  assert.equal(await page.locator("#book, #reader, #scene").count(), 0);
+  assert.equal(await index(), "3");
+  assert.equal(await saved(), checkpoint);
+  await click("new");
+  await click("demo");
+  // The default practice scramble (seed 29) has both white and yellow obstructions.
+  for (const [i, blocked] of [
+    [7, true],
+    [8, false],
+    [71, true],
+    [72, false],
   ]) {
-    await page.selectOption("#scene", scene);
+    await seek(i);
     assert.equal((await page.innerText("#routeText")).includes("×"), blocked);
     assert(await page.isVisible("#switchPath"));
     if (!blocked) {
@@ -103,12 +108,11 @@ try {
     await click("switchPath");
     assert.match(await page.innerText("#routeText"), /矢印/);
   }
-  await page.selectOption("#scene", "21");
-  assert.equal(await index(), "16");
+  await seek(20);
   await page.getByText("行き先を見る", { exact: true }).click();
   assert.equal(await page.locator(".panes canvas").count(), 2);
   await click("ack");
-  await page.selectOption("#scene", "30");
+  await seek(32);
   await page.getByText("左右の違い", { exact: true }).click();
   await page.getByText("両方を４手ずつ再生", { exact: true }).click();
   await page
@@ -116,27 +120,24 @@ try {
     .waitFor({ timeout: 20000 });
   await click("ack");
   await page.selectOption("#speed", "2");
-  await page.selectOption("#scene", "75");
+  await seek(97);
   await click("group");
   await page.locator("#modal[open]").waitFor({ timeout: 20000 });
-  assert.equal(await index(), "132");
+  assert.equal(await index(), "101");
   assert.match(await page.innerText("#dialogtitle"), /別の角/);
   await click("ack");
-  await seek(134);
+  await seek(103);
   assert.equal(await page.innerText("#group"), "残り2手");
   await click("group");
   await page.waitForFunction(
-    () => document.querySelector("#seek").value === "136",
+    () => document.querySelector("#seek").value === "105",
     null,
     { timeout: 20000 },
   );
   await page.waitForTimeout(400);
-  assert.equal(await index(), "136");
-  await seek(171);
+  assert.equal(await index(), "105");
+  await seek(1000);
   assert.equal(await page.innerText("#title"), "６面完成！");
-  assert.equal(await saved(), checkpoint);
-  await click("book");
-  assert.equal(await index(), "3");
   await click("new");
   await page.getByText("左右クイズをオンにする", { exact: true }).click();
   await click("new");

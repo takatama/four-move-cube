@@ -1270,73 +1270,399 @@ body[data-page="trailer"] {
 #advanced summary {
   cursor: pointer;
 }
-#handoff p {
-  padding: 12px;
-  font-size: 13px;
-  color: #ceccc6;
+#scanner {
+  max-width: 620px;
+  margin: auto;
+  padding: 0 14px;
+  text-align: center;
+  font-size: 14px;
+  color: #d4d1cb;
+  accent-color: var(--gold);
 }
-#results[hidden],
-#begin[hidden] {
+#scanner :is(button, select, textarea) {
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: #1b1d22;
+  border: 1px solid #30333a;
+}
+#scanner :is(button, select):hover:not(:disabled) {
+  border-color: var(--gold);
+}
+#scanner button[aria-pressed="true"] {
+  color: var(--ice);
+  border-color: #7dc3f062;
+}
+#scanner :is(.hidden, [hidden]),
+#scanner[data-step="3"] #capture,
+#scanner:not([data-step="3"]) #btnRetakeStep2,
+#scanner:has(#cameraStartOverlay:not(.hidden)):not([data-step="3"]) .retakes,
+.finder:has(#cameraStartOverlay:not(.hidden)) + .scanControls {
   display: none;
 }
-[data-page="scan"] main {
-  display: block;
-  max-width: 640px;
+.scanSteps,
+.scanRow,
+.retakes,
+#manualPalette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
 }
-[data-page="scan"] section {
-  min-width: 0;
+.scanSteps {
+  margin: 16px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 0;
 }
-[data-page="scan"] #results,
-#handoff {
-  margin-top: 14px;
+.scanSteps span {
+  border-bottom: 2px solid #30333a;
+  padding: 6px 0;
+  flex: 1;
 }
-[data-page="scan"] [class*="bg-slate-9"] {
-  background-color: #1d2026;
+[data-step="1"] #badgeStep1,
+[data-step="2"] #badgeStep2 {
+  color: var(--gold);
+  border-color: currentColor;
 }
-[data-page="scan"] [class*="border-slate-8"] {
-  border-color: var(--rim);
+#scanner :is(h1, h2) {
+  color: #f7efdf;
+  font-size: clamp(20px, 4.7vw, 26px);
+  line-height: 1.4;
 }
-[data-page="scan"] .bg-sky-500 {
-  background: var(--ice);
+#scanner h1 {
+  margin: 14px auto;
+  text-wrap: balance;
 }
-[data-page="scan"] .aspect-square {
-  max-width: min(60dvh, 100%);
+.finder {
+  position: relative;
+  width: min(100%, max(280px, 55dvh), 490px);
+  margin: auto;
+  border: 1px solid #30333a;
   background: var(--matte);
+  border-radius: 22px;
+  overflow: hidden;
 }
-[data-page="scan"] #btnManualCapture,
-[data-page="scan"] #btnOverlayStartCam {
-  background: var(--gold);
-  color: #111215;
+#scanner canvas {
+  touch-action: none;
 }
-[data-page="scan"] #cameraStartOverlay {
+#scanCanvas {
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: grab;
+}
+#cameraStartOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(6px, 2vw, 15px);
   background: var(--matte);
   padding: 14px;
-  gap: 8px;
 }
-[data-page="scan"] #cameraStartOverlay > div:first-child {
-  display: none;
-}
-[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
-  font-size: 20px;
+#cameraStartOverlay svg {
+  height: 38%;
+  min-height: 0;
   color: var(--gold);
 }
-[data-page="scan"] #cameraStartOverlay > div:last-child {
+#cameraStartOverlay p {
+  max-width: 22em;
+  text-wrap: balance;
+  font-size: clamp(13px, 3.5vw, 15px);
+}
+#cameraStartOverlay button {
+  width: min(94%, 260px);
+  flex-shrink: 0;
+}
+#scanner :is(#btnOverlayStartCam, #btnManualCapture),
+#scanQuest {
+  color: #171514;
+  background: var(--gold);
+  font-weight: 700;
+}
+#nextCenters:not(:empty) {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  padding: 5px 10px;
+  background: #111215ed;
+  border-radius: 20px;
+  font-size: 13px;
+  pointer-events: none;
+}
+#nextCenters span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+#nextCenters span:before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+#scanStatus {
+  margin: 10px auto;
+  color: var(--ice);
+  font-size: 13px;
+}
+#autoLockPill {
+  color: var(--muted);
+  margin-left: 8px;
+  font-size: 12px;
+}
+#stabilityLabel[data-warning="true"],
+#repairNote {
+  color: var(--amber);
+}
+#photoControlPanel {
+  margin: 10px 0;
+  font-size: 12px;
+}
+#scanner label {
+  display: flex;
   gap: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
 }
-[data-page="scan"] .hidden {
-  display: none !important;
+#scanner input[type="range"] {
+  flex: 1;
+  min-width: 70px;
 }
-[data-page="scan"] #cameraStartOverlay:not(.hidden) ~ div {
-  display: none;
+#scanner .retakes button {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
 }
-[data-page="scan"] .aspect-square {
-  margin-inline: auto;
+.retakes {
+  margin: 10px 0;
 }
-[data-page="scan"] #sourceLabel {
+#results {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.scanPreview {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+}
+#twinCanvas {
+  width: min(42%, 24dvh);
+  aspect-ratio: 12/11;
+  background: var(--matte);
+  border-radius: 14px;
+  cursor: grab;
+}
+.scanPreview small {
+  color: var(--muted);
+}
+#scanNote {
+  margin: 5px 0;
+}
+.netGrid {
+  width: min(100%, 46dvh, 388px);
+  margin: 0 auto 6px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.netFace {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  aspect-ratio: 1;
+}
+#scanner .netFace button {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+#scanner .netFace button.corrected {
+  box-shadow: inset 0 0 0 2px var(--ice);
+}
+#scanner .netFace button:not(:disabled):hover {
+  outline: 2px solid white;
+}
+#manualPalette {
+  margin-top: 6px;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+#scanner #manualPalette button {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  min-height: 34px;
+  padding: 2px;
+  flex: 1;
+  max-width: 60px;
+  border: none;
+}
+#manualPalette button[aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+#repairNote {
+  margin-top: 6px;
+  font-size: 12px;
+}
+#handoff {
+  display: grid;
+  gap: 7px;
+}
+#handoff a {
+  display: block;
+  padding: 12px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+#handoff #begin {
+  background: #7dc3f014;
+  color: var(--ice);
+  border: 1px solid #7dc3f04d;
+}
+#advanced {
+  margin: 18px auto;
+  text-align: left;
   overflow-wrap: anywhere;
 }
-[data-page="scan"] #netContainer {
-  justify-content: safe center;
+#advanced .scanRow {
+  margin: 14px 0;
+}
+#advanced :is(label, select, textarea) {
+  max-width: 100%;
+}
+#advanced textarea {
+  width: 100%;
+}
+#labCanvas {
+  margin: auto;
+}
+#toastContainer {
+  position: fixed;
+  z-index: 3;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94%, 440px);
+  pointer-events: none;
+}
+#toastContainer div {
+  background: #1b1d22f5;
+  border: 1px solid var(--ice);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+#toastContainer .error {
+  border-color: var(--amber);
+}
+@media (max-height: 630px) {
+  #results {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #results:has(#repairNote:not([hidden])) .netGrid {
+    width: min(100%, 40dvh);
+  }
+  #scanner .retakes {
+    margin: 4px auto;
+  }
+  #scanner .retakes button {
+    padding: 4px 9px;
+  }
+  #scanner h2 {
+    font-size: 17px;
+  }
+  #scanner h1 {
+    font-size: 17px;
+    margin: 6px auto;
+  }
+  .scanSteps {
+    margin: 4px 0;
+  }
+  #twinCanvas {
+    width: 17dvh;
+  }
+  #handoff a {
+    padding: 7px 3px;
+  }
+  .netGrid {
+    width: min(100%, 44dvh);
+  }
+  #scanner #manualPalette button {
+    min-height: 27px;
+  }
+  #repairNote {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}
+@media (min-width: 640px) {
+  #scanner[data-step="3"] {
+    max-width: 810px;
+  }
+  #results {
+    grid-template-columns: 2fr 3fr;
+  }
+  .colorCheck {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .scanPreview {
+    flex-direction: column;
+    text-align: center;
+  }
+  #twinCanvas {
+    width: min(100%, 30dvh);
+  }
+  .netGrid {
+    width: min(100%, 65dvh);
+  }
+}
+@media (min-width: 640px) and (max-height: 440px) {
+  #scanner[data-step="3"] .retakes {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    width: 40%;
+  }
+  #results .scanPreview {
+    margin-top: 32px;
+  }
+  #results {
+    padding-top: 3px;
+  }
+  #scanner h2,
+  .scanPreview small {
+    display: none;
+  }
+  #scanner .retakes button {
+    padding: 4px;
+    font-size: 11px;
+  }
+  .scanPreview {
+    gap: 0;
+  }
+  .netGrid {
+    width: 68dvh;
+    margin-bottom: 1px;
+  }
 }
 [data-page="learn"] header {
   display: none;
@@ -1383,7 +1709,6 @@ body[data-page="trailer"] {
     .top button,
     .bottom button,
     #orientation,
-    #book,
     select,
     dialog .outline
   ) {
@@ -1464,8 +1789,7 @@ body[data-page]
   ) {
   font-family: Inter, "Noto Sans JP", system-ui, sans-serif;
 }
-body[data-page] :is(.font-serif-jp, h1, h2, .brand),
-body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
+body[data-page] :is(.font-serif-jp, h1, h2, .brand) {
   font-family: "Shippori Mincho", "Yu Mincho", Georgia, serif;
   letter-spacing: 0.025em;
   font-weight: 600;
@@ -1485,7 +1809,6 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
 [data-page="practice"]
   :is(
     #strip:not(:empty),
-    #reader,
     .panes > div,
     .tabs button,
     dialog input:not([type="range"])
@@ -1502,8 +1825,7 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
   background: #29213d;
   color: #cab4ff;
 }
-[data-page="practice"]
-  :is(#prompt .question, .tools, #route, #book, #back, #mode) {
+[data-page="practice"] :is(#prompt .question, .tools, #route, #back, #mode) {
   color: #dcdee4;
 }
 [data-page="practice"] #route {
@@ -1580,9 +1902,6 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
   [data-page="practice"] #mode {
     font-size: 12px;
   }
-  [data-page="practice"] #book {
-    padding: 5px;
-  }
   [data-page="learn"] main {
     margin-top: 6px;
   }
@@ -1628,14 +1947,6 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
     height: calc(100svh - 145px);
   }
 }
-
-#twinCanvas {
-  height: auto;
-  aspect-ratio: 12/11;
-  background: var(--matte);
-  touch-action: none;
-}
-#scanQuest[hidden]{display:none} #scanQuest{margin-top:8px;background:var(--ice)}
 </style></head>
 <body data-page="trailer"><div class="sitebar"><a aria-current="page" href="./">60秒体験</a><a href="./learn/">アニメ</a><a href="./practice/">練習</a><a href="./scan/">スキャン</a><span><a data-lang="ja" lang="ja" aria-current="true" href=".././ja/">JA</a> / <a data-lang="en" lang="en" href=".././en/">EN</a></span></div>
   <div class="app-shell" id="appShell">
@@ -1816,6 +2127,7 @@ body[data-page="scan"] #cameraStartOverlay > div:nth-child(2) > div {
 
         <div class="flex flex-col gap-2">
           <a class="startScan" href="./scan/">手元のキューブをカメラで撮る</a>
+          <a class="startLearn" href="./quest/">8つのゴールに挑戦する</a>
           <a class="startLearn" href="./learn/">全体の流れをアニメで見る</a>
           <button id="btnOpenKitSheet" type="button"
             class="w-full py-3.5 px-6 rounded-xl bg-[#d6b372] hover:bg-[#e1c185] text-stone-950 font-semibold text-sm tracking-wider shadow-lg shadow-black/25 active:scale-[0.985] transition flex items-center justify-center gap-2">

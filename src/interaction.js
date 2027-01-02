@@ -1,7 +1,6 @@
 import { turnEase } from "./motion.js";
-import { script } from "./script.js";
-import { scene, names } from "./i18n/local.js";
-const scenes = script.map(scene);
+import { examples } from "./demonstration.js";
+import { names } from "./i18n/local.js";
 import { draw } from "./view.js";
 
 import { slotAt } from "./engine/conditions.js";
@@ -12,27 +11,6 @@ const btn = (title, fn) => {
   el.onclick = fn;
   return el;
 };
-export function reader(beats, idx, id) {
-  const at = scenes.filter((s) => s.at === idx);
-  const scene =
-    at.find((s) => s.id === id) ||
-    at[0] ||
-    scenes.find((s) => s.id === beats[idx]?.scene);
-  $("scene").value = scene.id;
-  $("sceneNote").textContent =
-    scene.id === id
-      ? scene.voice || scene.title
-      : at.length
-        ? at.map((s) => s.voice || s.title).join("　")
-        : scene.title;
-  return scene;
-}
-export function setupReader(select) {
-  for (const [i, s] of scenes.entries())
-    $("scene").add(new Option(i + 1 + " / 91　" + s.title, s.id));
-  $("scene").onchange = () =>
-    select(scenes.find((s) => s.id === $("scene").value));
-}
 function pairLabel(piece) {
   return [...piece].map((k) => names[k]).join("・");
 }
@@ -80,7 +58,7 @@ export function inspect(b, modal) {
       ],
     ]);
 }
-function replayPair(items, reference) {
+function replayPair(items, demos) {
   const canvases = document.querySelectorAll(".panes canvas");
   const play = btn("両方を４手ずつ再生", () => {
     play.disabled = true;
@@ -89,8 +67,8 @@ function replayPair(items, reference) {
       if (!$("modal").open || !play.isConnected) return;
       const time = Math.min(4, (now - start) / 900),
         offset = Math.min(3, Math.floor(time));
-      items.forEach(([, b, y, p], i) => {
-        const step = reference[reference.indexOf(b) + offset];
+      items.forEach(([, , y, p], i) => {
+        const step = demos[i][offset];
         const t = Math.min(1, (time - offset) * 1.17);
         draw(canvases[i], step, y, p, turnEase(t));
       });
@@ -105,7 +83,7 @@ function replayPair(items, reference) {
   play.className = "outline";
   $("ack").before(play);
 }
-export function options(b, modal, reference, quiz, answer) {
+export function options(b, modal, quiz, answer) {
   const prompt = $("prompt");
   prompt.replaceChildren();
   const land = $("land");
@@ -144,17 +122,13 @@ export function options(b, modal, reference, quiz, answer) {
   if (b.compare) {
     prompt.append(
       btn("左右の違い", () => {
-        const items = ["左", "右"].map((h) => {
-          const sample = reference().find(
-            (t) => t.compare === b.compare && t.hand === h,
-          );
-          return [
-            h + "の４手",
-            sample,
-            h === "左" ? -0.48 : 0.48,
-            b.compare === "pair" ? -0.38 : 0.36,
-          ];
-        });
+        const demos = examples(b);
+        const items = demos.map(([sample], i) => [
+          i ? "右の４手" : "左の４手",
+          sample,
+          i ? 0.48 : -0.48,
+          b.compare === "pair" ? -0.38 : 0.36,
+        ]);
         panes(
           modal,
           "どちらの４手？",
@@ -162,10 +136,10 @@ export function options(b, modal, reference, quiz, answer) {
             pair: "ペアを作るときは下の角がある側。",
             insert: "入れるときは手前の白が見える側。",
             yellow: "黄色を上げるときは手前の黄色がある側。",
-          }[b.compare] + "教科書の２つの見本です。",
+          }[b.compare] + "今の配置と、左右を反転した配置で比べます。",
           items,
         );
-        replayPair(items, reference());
+        replayPair(items, demos);
       }),
     );
   }

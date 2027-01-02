@@ -141,7 +141,8 @@ canvas,
 #spark {
   border-radius: 50%;
   z-index: -1;
-  background: radial-gradient(closest-side, #ffc76b45, transparent);
+  background: radial-gradient(closest-side, #ffc76b45, transparent) center /
+    100% 100% no-repeat;
   opacity: 0;
 }
 #toast {
@@ -487,6 +488,10 @@ body[data-page="quest"][data-scene="won"] {
 #actions.free .toggle {
   grid-column: span 6;
 }
+#actions.free:has([data-recovery]) [data-move="F2"],
+#actions.free [data-recovery] {
+  grid-column: span 3;
+}
 #actions.compact {
   flex-wrap: nowrap;
 }
@@ -509,7 +514,10 @@ body[data-page="quest"][data-scene="won"] {
     min-height: 31px;
   }
   main:has(.free) #message {
-    display: none;
+    font-size: 13px;
+    line-height: 1.35;
+    min-height: 0;
+    margin: 3px 0 5px;
   }
   main:has(.free) #title {
     font-size: 17px;
@@ -851,17 +859,61 @@ body[data-page="quest"][data-scene="won"] {
   height: clamp(9px, 1.65vmin, 14px);
   border-radius: 2px;
 }
+#tag.practice {
+  display: inline-block;
+  background: var(--gold);
+  color: #161412;
+  padding: 3px 12px;
+  border-radius: 16px;
+  letter-spacing: 0.09em;
+  font-size: 12px;
+}
+#meter:has(.swap-beat) {
+  gap: 4px;
+  align-items: center;
+}
+#meter .swap-beat {
+  font-size: clamp(11px, 3vw, 13px);
+  padding: 4px 6px;
+  color: #ddd6c9;
+  border-radius: 7px;
+  background: #ffffff0d;
+  white-space: nowrap;
+}
+#meter .swap-beat[aria-current] {
+  background: var(--gold);
+  color: #151311;
+  font-weight: 700;
+}
 .grip-control {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 42px;
-  height: 44px;
-  font-size: 26px;
-  border-radius: 50%;
-  background: #171921da;
-  border: 1px solid #d6b37255;
+  top: calc(50% - 29px);
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 0;
+  gap: 2px;
+  width: clamp(44px, 12vw, 56px);
+  height: 58px;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--gold);
+  background: linear-gradient(#302c25, #191a1eee);
+  border: 1px solid #d6b37280;
+  border-radius: 15px;
+  box-shadow: 0 4px 14px #0004;
+}
+.grip-control.right svg {
+  transform: scaleX(-1);
+}
+.grip-control.guided,
+.grip-control:enabled:active {
+  background: var(--gold);
+  color: #171514;
+}
+.grip-control svg {
+  color: inherit;
 }
 .grip-control.left {
   left: 0;
@@ -884,4 +936,86 @@ body[data-page="quest"][data-scene="won"] {
 }
 #handGuide.show-choice .guideTwins div + div span {
   background: #7dc3f022;
+}
+
+#grip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+#grip[hidden] {
+  display: none;
+}
+#grip span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#grip i {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+#cubeCheck p {
+  font-size: 14px;
+}
+#cubeNet {
+  display: grid;
+  grid-template-areas: ". U . ." "L F R B" ". D . .";
+  gap: 6px;
+  text-align: center;
+}
+#cubeNet [data-face="U"] {
+  grid-area: U;
+}
+#cubeNet [data-face="D"] {
+  grid-area: D;
+}
+#cubeNet [data-face="F"] {
+  grid-area: F;
+}
+#cubeNet [data-face="B"] {
+  grid-area: B;
+}
+#cubeNet [data-face="L"] {
+  grid-area: L;
+}
+#cubeNet [data-face="R"] {
+  grid-area: R;
+}
+#cubeNet strong {
+  font-size: 12px;
+}
+#cubeNet section > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+#cubeNet section span {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+#cubeRecovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+}
+#cubeRecovery a {
+  color: var(--ice);
+  padding: 6px 0;
+}
+
+#tag .hand-help.suggested {
+  color: #171514;
+  background: var(--gold);
+}
+#actions [data-top],
+#actions [data-help],
+#actions [data-search],
+#actions [data-confirm] {
+  padding-inline: 2px;
+  font-size: 13px;
+  min-width: 0;
 }

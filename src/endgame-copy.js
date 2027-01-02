@@ -58,15 +58,6 @@ export function promptFor(a, t, colors) {
         ),
         t("上段を回す", "Turn the top"),
       );
-    case "reset":
-      return prompt(
-        t("交換の準備", "Prepare the swap"),
-        t(
-          "向かい合う場合は、いったん上段を戻して交換します。",
-          "With opposite matches, return the top before swapping.",
-        ),
-        t("上段を戻す", "Return top"),
-      );
     case "swap":
       return prompt(
         opposite
@@ -74,12 +65,12 @@ export function promptFor(a, t, colors) {
           : t("手前と右を交換", "Swap front and right"),
         opposite
           ? t(
-              "1回使うと、隣り合う2辺を合わせられる形になります。",
-              "One swap lets you find an adjacent pair.",
+              "右の4手 → 上段を左に1回 → 右の4手。次は隣り合う2辺を合わせられます。",
+              "Right set, top left once, right set. Then look for an adjacent pair.",
             )
           : t(
-              "左と奥に置いた2辺の並びを保ちます。真ん中の上段左回しも技の一部です。",
-              "Keep the left and back in order. The top turn between the sets is part of the skill.",
+              "右の4手 → 上段を左に1回 → 右の4手。これで辺が正しい順に並びます。",
+              "Right set, top left once, right set. This puts the edges in order.",
             ),
         t("右の4手 ・ 上段← ・ 右の4手", "Right set · Top ← · Right set"),
       );
@@ -119,8 +110,8 @@ export function promptFor(a, t, colors) {
       return prompt(
         t("右下の角をそろえよう", "Fit the corner below"),
         t(
-          "右の4手を1回ずつ。右下の角の横2色が、隣の辺と両方そろうまで続けよう。",
-          "Use one right set at a time. Match both sides of the lower right corner to the edges beside it.",
+          "大きな角を追い、右の4手を1回ずつ。右下で両隣の辺と色が合うまで続けよう。",
+          "Follow the marked corner. Repeat the right set until it matches both marked edges at bottom right.",
         ),
         t("右の4手", "Right set"),
       );
@@ -146,18 +137,20 @@ export function promptFor(a, t, colors) {
     case "find": {
       const color = colors[a.before.center(common[0] ?? "F")];
       return common.length
-        ? prompt(
-            t("2つの角を見つけよう", "Find both corners"),
-            t(
-              "真ん中が" +
-                color +
-                "の面を見よう。光る2つの角が両方あります。ドラッグで確認できます。",
-              "Find the face with the " +
-                color +
-                " center. Drag to see both bright corners on that face.",
+        ? {
+            ...prompt(
+              t("2つの角を見つけよう", "Find both corners"),
+              t(
+                "ドラッグして光る2つの角を探そう。両方がある面のセンターは何色？",
+                "Drag to find both bright corners. What color is the center of a face they share?",
+              ),
+              t("見つけた", "Found them"),
             ),
-            t("見つけた", "Found them"),
-          )
+            hint: t(
+              color + "のセンターがある面を見よう。",
+              "Look at the face with the " + color + " center.",
+            ),
+          }
         : prompt(
             t("角が反対側にあります", "Opposite corners"),
             t(
@@ -186,6 +179,19 @@ export function promptFor(a, t, colors) {
         t("半回転する", "Half turn"),
       );
     case "twist":
+      if (a.fromTop)
+        return prompt(
+          t("下ろした角の向きは？", "Which color faces down?"),
+          t(
+            "半回転で下ろした角は、元の上面の色（" +
+              colors[a.color] +
+              "）を下へ。一緒に下りた辺と色を合わせよう。",
+            "For the corner brought down by the half turn, face its original top color (" +
+              colors[a.color] +
+              ") down. Match the edge that came with it.",
+          ),
+          t("右の4手", "Right set"),
+        );
       return prompt(
         t("右下の角を直そう", "Turn the lower corner"),
         t(

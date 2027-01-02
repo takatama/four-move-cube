@@ -40,6 +40,15 @@ for (const f of FACES) {
     grids[f][4 + row * 3 + col] = i;
   });
 }
+export function standardGrip(cube) {
+  for (const tip of ["", "x", "x2", "x'", "z", "z'"])
+    for (const turn of ["", "y", "y2", "y'"]) {
+      const next = cube.apply([tip, turn].filter(Boolean));
+      if (next.center("U") === "Y" && next.center("F") === "B") return next;
+    }
+  throw Error("Unsupported center colors");
+}
+
 export function validate(c) {
   const ref = standard;
   if (faces.some((f) => c.center(f) !== ref.center(f)))

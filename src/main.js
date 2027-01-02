@@ -5,11 +5,17 @@ import { playSnap, playShimmer, unlock } from "./sfx.js";
 import { muted, setMuted } from "./sound.js";
 import { wording } from "./preview.js";
 import { solve } from "./engine/solver.js";
-import { setupReader, reader, options, inspect } from "./interaction.js";
-import { textbook } from "./lesson.js";
+import { options, inspect } from "./interaction.js";
 import { Cube, IS, MIRIS } from "./engine/cube.js";
 import { scramble } from "./engine/scramble.js";
-import { standard, validate, colors, grids, faces } from "./board.js";
+import {
+  standard,
+  standardGrip,
+  validate,
+  colors,
+  grids,
+  faces,
+} from "./board.js";
 import {
   plan as adapt,
   titles,
@@ -64,37 +70,9 @@ let initial,
   side,
   ink;
 let legacy = false,
-  bookBeats,
-  reading = false,
-  prior,
-  selectedScene,
   answered = -1,
   challenge = false;
-const reference = () => (bookBeats ??= adapt(textbook()));
-const asking = () =>
-  !reading && challenge && current().quiz && idx !== answered;
-function openBook() {
-  if (reading) {
-    const { c, label, idx, trial } = prior;
-    load(c, label, idx, trial, legacy);
-    return;
-  }
-  prior = { c: initial, label, idx, trial };
-  stop();
-  reading = true;
-  trial = "";
-  beats = reference();
-  idx = 0;
-  selectedScene = null;
-  label = "171手の見本";
-  home(false);
-  update();
-}
-$("book").onclick = openBook;
-setupReader((s) => {
-  selectedScene = s.id;
-  jump(s.at);
-});
+const asking = () => challenge && current().quiz && idx !== answered;
 const key = "miris.lesson.v1";
 const safeLabels = [
   "見本のキューブ",
@@ -126,7 +104,6 @@ function load(c, name, i = 0, practice = "", resumeLegacy = false) {
         })
     : compile(c, solve(c, { legacy: resumeLegacy }));
   legacy = resumeLegacy;
-  reading = false;
   answered = -1;
   initial = plan[0]?.before || c;
   beats = adapt(plan);
@@ -226,7 +203,6 @@ function home(redraw = true) {
   if (redraw) render();
 }
 function save() {
-  if (reading) return;
   try {
     localStorage.setItem(
       key,
@@ -254,15 +230,6 @@ function update() {
       ? "right"
       : "left"
     : "";
-  $("book").textContent = reading ? "練習に戻る" : "教科書";
-  $("reader").hidden = !reading;
-  $("save").textContent = reading
-    ? "見本では練習の進み具合を保持します"
-    : "この端末に進み具合を自動保存";
-  if (reading) reader(beats, idx, selectedScene);
-  document.querySelector("a.over").href = reading
-    ? "./index.html?scene=" + $("scene").value
-    : "../learn/";
   $("mode").innerHTML = icon("edit") + label;
   $("steps").replaceChildren(
     ...titles.map((name, k) => {
@@ -320,7 +287,7 @@ function update() {
   $("why").textContent = done ? "「展開図」で６面を確認できます。" : b.why;
   if (b.intro) $("goal").textContent = b.intro;
   const question = asking();
-  options(b, modal, reference, question, () => {
+  options(b, modal, question, () => {
     answered = idx;
     update();
   });
@@ -410,11 +377,7 @@ async function run(preview = false, remaining = 1) {
     const b = current(),
       ms = 1000 / +$("speed").value;
     if (auto && voice && (b.first || b.intro || b.compare)) {
-      await speak(
-        reading && b.first
-          ? $("sceneNote").textContent
-          : (b.intro || "") + b.why,
-      );
+      await speak((b.intro || "") + b.why);
       if (version !== epoch) return;
     }
     const hasGuide = previewing;
@@ -611,7 +574,7 @@ function menu() {
     $("modal").close();
     update();
   };
-  if (!reading) $("content").prepend(quiz);
+  $("content").prepend(quiz);
   $("demo").onclick = () => load(demo(29), "見本のキューブ");
   $("random").onclick = () => load(demo(undefined), "練習キューブ");
   $("input").onclick = () => editor(false);
@@ -633,17 +596,10 @@ function menu() {
 $("help").onclick = () =>
   modal(
     "使い方",
-    '<p>「教科書」で171手の見本と91場面を選べます。「練習に戻る」で元の手順へ。まずは見本で「次の一手」を押してみましょう。明るい部品を追い、白い矢印の向きに回します。紫の円弧と赤い×が出たら、先に上段をよけましょう。「回し方を見る」で実際に回す方向を確認できます。正面から見た方向で案内します。</p><p>「キューブを設定」で実物の色を入力できます。面の真ん中が中心、２色の部品が辺、３色の部品が角です。</p><p>「４手進む」は１組の終わりで止まります。途中なら残りだけを進めます。「キューブを設定」で左右クイズを選ぶと、自分で判断してから動かせます。丸い矢印ボタンは１手の見本を再生して元の表示に戻します。「戻る」で前の盤面を見られます。実物も手で戻してください。</p><p>視点を動かしても案内の向きは変わりません。迷ったら「視点を戻す」。手元と違ったら「展開図」から色を直せます。</p><p>章やスライダーで移動すると画面だけが進みます。音声は端末の日本語読み上げを使います。新しい練習を選ぶと進み具合は上書きされます。</p><small>Conrad Rider 氏の <a href="https://cube.rider.biz/" target="_blank" rel="noopener">MirIS</a> をもとにした独自教材です。</small>',
+    '<p>まずは「次の一手」を押してみましょう。明るい部品を追い、白い矢印の向きに回します。紫の円弧と赤い×が出たら、先に上段をよけましょう。「回し方を見る」で実際に回す方向を確認できます。正面から見た方向で案内します。</p><p>「キューブを設定」で実物の色を入力できます。面の真ん中が中心、２色の部品が辺、３色の部品が角です。</p><p>「４手進む」は１組の終わりで止まります。途中なら残りだけを進めます。「キューブを設定」で左右クイズを選ぶと、自分で判断してから動かせます。丸い矢印ボタンは１手の見本を再生して元の表示に戻します。「戻る」で前の盤面を見られます。実物も手で戻してください。</p><p>視点を動かしても案内の向きは変わりません。迷ったら「視点を戻す」。手元と違ったら「展開図」から色を直せます。</p><p>章やスライダーで移動すると画面だけが進みます。音声は端末の日本語読み上げを使います。新しい練習を選ぶと進み具合は上書きされます。</p><small>Conrad Rider 氏の <a href="https://cube.rider.biz/" target="_blank" rel="noopener">MirIS</a> をもとにした独自教材です。</small>',
   );
 function editor(fix) {
-  let c = current().before;
-  if (fix) {
-    for (const x of ["", "x", "x2", "x'", "z", "z'"])
-      for (const y of ["", "y", "y2", "y'"]) {
-        const p = current().before.apply(x + " " + y);
-        if (p.center("U") === "Y" && p.center("F") === "B") c = p;
-      }
-  }
+  const c = fix ? standardGrip(current().before) : standard;
   paint = [...standard.key].map((k, i) => (fix ? c.key[i] : i < 6 ? k : ""));
   side = 0;
   ink = "W";
@@ -770,7 +726,6 @@ try {
   load(demo(29), "見本のキューブ");
 }
 
-// Link a movie scene to the same move without overwriting the learner's board.
 const params = new URLSearchParams(location.search);
 const incoming = params.get("cube");
 if (incoming !== null) {
@@ -778,18 +733,11 @@ if (incoming !== null) {
     const board = validate(Cube.fromKey(incoming));
     if (initial.key !== board.key || label !== "手元のキューブ")
       load(board, "手元のキューブ");
+    if (params.get("edit") === "1") editor(true);
   } catch {
     modal("入力エラー", "スキャンした配色を確認してください。");
   }
 }
-const requested = !incoming && params.get("scene");
-if (requested && [...$("scene").options].some((o) => o.value === requested)) {
-  openBook();
-  $("scene").value = requested;
-  $("scene").dispatchEvent(new Event("change"));
-  document.querySelector("a.over").href = "./index.html?scene=" + requested;
-}
-
 function soundLabel() {
   $("effects").textContent = muted() ? "効果音オフ" : "効果音オン";
 }

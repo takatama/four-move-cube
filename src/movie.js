@@ -28,7 +28,6 @@ function render(time) {
   const s = rows.find((s) => time < s.end) || rows.at(-1);
   if (current !== s) {
     current = s;
-    $("study").href = "./practice.html?scene=" + s.id;
     $("chapter").textContent = "0" + s.step + "　" + titles[s.step - 1];
     $("scene").value = s.index;
     $("title").textContent = s.title;

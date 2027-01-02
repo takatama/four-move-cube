@@ -91,7 +91,8 @@ function navigation(page, lang) {
     "</span></div>"
   );
 }
-const links = `try{localStorage.setItem('four.lang',document.documentElement.lang)}catch{};document.querySelectorAll('[data-lang]').forEach(a=>{a.search=location.search;a.hash=location.hash});`;
+const links = (page) =>
+  `try{localStorage.setItem('four.lang',document.documentElement.lang)}catch{};document.querySelectorAll('[data-lang]').forEach(a=>{${page === "quest" ? "" : "a.search=location.search;a.hash=location.hash"}});`;
 const root = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Four Moves at a Time</title><body style="background:#111215;color:white"><a style="color:#d6b372" href="./ja/">日本語</a> / <a style="color:#d6b372" href="./en/">English</a><script>let pref;try{pref=localStorage.getItem("four.lang")}catch{};const lang=["ja","en"].includes(pref)?pref:navigator.language.startsWith("ja")?"ja":"en";const q=new URLSearchParams(location.search);location.replace("./"+lang+"/"+(q.has("scene")?"learn/":q.has("cube")?"practice/":"")+location.search+location.hash)</script></body></html>`;
 write("web", root);
 write("dist", root);
@@ -143,9 +144,7 @@ for (const [page, [file, entry]] of Object.entries({
                   /[\\/](?:trailer|scan|main|interaction|movie|presentation|stage)\.js$/,
               },
               ({ path }) => ({
-                contents: translate(source(path))
-                  .replaceAll("./practice.html?scene=", "../practice/?scene=")
-                  .replaceAll("./index.html?scene=", "../learn/?scene="),
+                contents: translate(source(path)),
                 loader: "js",
               }),
             );
@@ -180,7 +179,7 @@ for (const [page, [file, entry]] of Object.entries({
       .replaceAll("./index.html", "../learn/")
       .replace(
         /<script type="module" src="[^"]+"><\/script>/,
-        () => license + "<script>" + links + js.text + "</script>",
+        () => license + "<script>" + links(page) + js.text + "</script>",
       );
     if (page === "learn") {
       const track =

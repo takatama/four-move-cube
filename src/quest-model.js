@@ -5,6 +5,7 @@ import {
   petals,
   D_EDGES,
 } from "./engine/conditions.js";
+import { rescuePetals } from "./engine/daisy.js";
 import { scramble } from "./engine/scramble.js";
 import { planStep } from "./engine/solver.js";
 
@@ -21,18 +22,21 @@ export function practiceBoard() {
   while (petals(c) > 1 || whiteCrossDone(c));
   return c;
 }
+export const needsCrossRecovery = (c) => petals(c) + matches(c) < 4;
 export function guide(c, cross) {
   if (cross ? whiteCrossDone(c) : daisyDone(c)) return [];
-  // A learner can turn a petal into the middle layer during free practice.
-  const recover = cross && petals(c) + matches(c) < 4;
-  return planStep(c, cross && !recover ? "white-cross" : "daisy").flatMap((a) =>
+  const recover = cross && needsCrossRecovery(c);
+  const rescue = recover ? rescuePetals(c) : [];
+  if (recover && !rescue.length) return [];
+  const ready = c.apply(rescue.map((a) => a.token));
+  const finish = planStep(ready, cross ? "white-cross" : "daisy").flatMap((a) =>
     a.operations.map(({ token }) => ({
       token,
       rule: a.rule,
       id: a.focus[0]?.piece,
-      recover,
     })),
   );
+  return [...rescue, ...finish];
 }
 export class Attempt {
   constructor(start) {
@@ -76,19 +80,18 @@ export class Attempt {
 
 export function crossMove(c) {
   if (whiteCrossDone(c)) return;
-  if (petals(c) + matches(c) === 4) {
-    for (const token of ["", "y", "y'", "y2"]) {
-      const next = token ? c.turn(token) : c;
-      if (
-        next.sticker("UF", "U") === "W" &&
-        next.sticker("UF", "F") === next.center("F")
-      )
-        return {
-          token: token || "F2",
-          rule: token ? "matched-regrip" : "match-and-drop",
-          id: next.piece("UF"),
-        };
-    }
+  if (needsCrossRecovery(c)) return rescuePetals(c)[0];
+  for (const token of ["", "y", "y'", "y2"]) {
+    const next = token ? c.turn(token) : c;
+    if (
+      next.sticker("UF", "U") === "W" &&
+      next.sticker("UF", "F") === next.center("F")
+    )
+      return {
+        token: token || "F2",
+        rule: token ? "matched-regrip" : "match-and-drop",
+        id: next.piece("UF"),
+      };
   }
   return guide(c, true)[0];
 }

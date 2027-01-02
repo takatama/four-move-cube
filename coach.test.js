@@ -1,3 +1,4 @@
+import { examples, mirror } from "./src/demonstration.js";
 import { direct } from "./src/direction.js";
 import assert from "node:assert/strict";
 import { compile, textbook, lint } from "./src/lesson.js";
@@ -57,6 +58,13 @@ function check(plan) {
     }
     if (b.compare) {
       const side = b.hand === "右" ? "R" : "L";
+      const active = side === "R" ? 1 : 0;
+      for (const hand of [b.hand, active ? "Right" : "Left"]) {
+        const demos = examples({ ...b, hand });
+        assert.equal(demos[active][0].before.key, c.key);
+        assert.equal(demos[1 - active][0].before.key, mirror(c).key);
+        assert.equal(demos[active][3].after.key, plan[i + 3].after.key);
+      }
       if (b.compare === "insert")
         assert.equal(c.sticker("UF" + side, "F"), "W");
       if (b.compare === "pair") assert(c.isSolved("DF" + side));

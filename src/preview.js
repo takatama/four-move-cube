@@ -39,7 +39,7 @@ export function preview(b, next) {
       ? b.j === 0 && b.hand
       : b.token[0] === "U" && next?.hand;
     if (!hand) return;
-    const right = hand === "右",
+    const right = hand === "右" || hand === "Right",
       from = right ? "FR" : "LF";
     // A virtual side turn identifies the space to protect, not the landing
     // of the four moves. The actual yellow sticker lands at UB.
@@ -103,7 +103,7 @@ export function trace(p) {
   }
   return points;
 }
-export function drawPreview(ctx, p, project, scale) {
+export function drawPreview(ctx, p, project, scale, stage = 4) {
   const path = trace(p),
     cream = "#fffef8",
     purple = "#7032cf";
@@ -114,23 +114,25 @@ export function drawPreview(ctx, p, project, scale) {
   };
   ctx.save();
   ctx.lineCap = ctx.lineJoin = "round";
-  ctx.beginPath();
-  for (const frame of path) ctx.lineTo(...project(frame.center));
-  pen(0.127, cream);
-  pen(0.069, purple);
-  const a = project(path[21].center),
-    mid = project(path[24].center);
-  ctx.save();
-  ctx.translate(...mid);
-  ctx.rotate(Math.atan2(mid[1] - a[1], mid[0] - a[0]));
-  ctx.beginPath();
-  ctx.moveTo(-0.08 * scale, -0.118 * scale);
-  ctx.lineTo(0.055 * scale, 0);
-  ctx.lineTo(-0.08 * scale, 0.118 * scale);
-  pen(0.12, cream);
-  pen(0.068, purple);
-  ctx.restore();
-  for (const frame of [path[0], path.at(-1)]) {
+  if (stage >= 2) {
+    ctx.beginPath();
+    for (const frame of path) ctx.lineTo(...project(frame.center));
+    pen(0.127, cream);
+    pen(0.069, purple);
+    const a = project(path[21].center),
+      mid = project(path[24].center);
+    ctx.save();
+    ctx.translate(...mid);
+    ctx.rotate(Math.atan2(mid[1] - a[1], mid[0] - a[0]));
+    ctx.beginPath();
+    ctx.moveTo(-0.08 * scale, -0.118 * scale);
+    ctx.lineTo(0.055 * scale, 0);
+    ctx.lineTo(-0.08 * scale, 0.118 * scale);
+    pen(0.12, cream);
+    pen(0.068, purple);
+    ctx.restore();
+  }
+  for (const frame of stage < 3 ? [path[0]] : [path[0], path.at(-1)]) {
     const [x, y] = project(frame.tip),
       [u, v] = project(frame.center);
     const h = Math.hypot(u - x, v - y),
@@ -159,7 +161,7 @@ export function drawPreview(ctx, p, project, scale) {
     pen(0.027, cream);
     ctx.restore();
   }
-  if (p.blocked) {
+  if (p.blocked && stage >= 4) {
     ctx.translate(...project(path.at(-1).tip));
     const d = 0.146 * scale;
     ctx.beginPath();

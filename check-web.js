@@ -29,6 +29,8 @@ for (const name of paths) {
     ),
     name,
   );
+  if (/^(ja|en)\/index.html$/.test(name))
+    assert(html.includes('href="./quest/"'), name);
   if (name.includes("/learn/"))
     assert(html.includes("data:audio/mpeg;base64,"));
   if (name.includes("/"))

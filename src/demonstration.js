@@ -1,3 +1,4 @@
+import { leftHand } from "./direction.js";
 import { Cube, IS, MIRIS, stickerGeometry } from "./engine/cube.js";
 
 // Reflect positions AND the two side colors, retaining a legal center scheme.
@@ -20,7 +21,8 @@ export function mirror(c) {
 }
 export function examples(first) {
   return ["左", "右"].map((hand) => {
-    let before = hand === first.hand ? first.before : mirror(first.before);
+    let before =
+      (hand === "左") === leftHand(first) ? first.before : mirror(first.before);
     const side = hand === "左" ? "L" : "R";
     const focus = [
       before.piece(

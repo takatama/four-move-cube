@@ -1,3 +1,4 @@
+import { Cube } from "./src/engine/cube.js";
 import { projection } from "./src/quest-touch.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -34,6 +35,12 @@ await page.route("https://**/*", (r) =>
 const click = async (selector) =>
   page.locator(selector).first().click({ timeout: 15000 });
 const snap = async (name) => {
+  if (page.url().includes("/en/quest/"))
+    assert.doesNotMatch(
+      await page.locator("body").innerText(),
+      /[ぁ-ヺ一-龯]/,
+      name,
+    );
   if (process.env.QUEST_SHOTS)
     await page.screenshot({ path: "/tmp/q" + name + ".png" });
   assert(
@@ -63,10 +70,15 @@ try {
   assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
-  for (const i of [0, 1, 2, 3, 4, 10, 5, 8, 6, 9]) {
+  for (const i of [0, 1, 2, 3, 4, 5, 8, 6, 9, 10]) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
+      if (i === 8 || i === 9) {
+        assert.match(await page.innerText("#tag"), /練習モード/);
+        assert.match(await page.innerText("h1"), /練習/);
+        assert.match(await page.innerText("#message"), /クリア/);
+      }
       await click("#actions button");
       if (i === 5) {
         const stage = page.locator("#stage");
@@ -104,6 +116,19 @@ try {
         assert.equal(await mode(), "explore");
         await click("#tools button");
         assert.equal(await mode(), "explore");
+      }
+      if (i === 8 || i === 9) {
+        const state = () =>
+          page.evaluate(() => JSON.parse(localStorage["four.quest.v1"]));
+        const before = await state();
+        await click(".grip-control.left");
+        assert.equal(
+          (await state()).cube,
+          Cube.fromKey(before.cube).turn("y").key,
+        );
+        await click(".grip-control.right");
+        assert.equal((await state()).cube, before.cube);
+        assert.deepEqual((await state()).tokens, before.tokens);
       }
       if (i === 8) {
         await click(".swatch");
@@ -148,12 +173,19 @@ try {
         await click("#actions button");
       }
     }
+    if (i === 3) {
+      const view = await page.evaluate(() =>
+        JSON.parse(localStorage["four.quest.v1"]),
+      );
+      assert(view.yaw > 0.4 && view.pitch > 0.4);
+    }
     await snap(i + "end");
     await click("#actions button");
   }
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
+  await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
   await page.goto("http://localhost/en/quest/");
   assert.match(await page.innerText("h1"), /4 moves/);
   for (const [width, height] of [
@@ -165,6 +197,93 @@ try {
     await page.setViewportSize({ width, height });
     await snap(width);
   }
+  for (const lang of ["ja", "en"]) {
+    await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
+    await page.goto("http://localhost/" + lang + "/quest/");
+    await click("#map");
+    await page
+      .getByRole("button", { name: /練習 · 白十字|Practice · White cross/ })
+      .click();
+    await click("#actions button");
+    assert(await page.locator("#grip").isVisible());
+    await click("#grip");
+    assert.equal(await page.locator("#cubeNet [role=img]").count(), 54);
+    assert.equal(await page.getAttribute("#rescan", "href"), "../scan/");
+    assert.match(
+      await page.getAttribute("#fixColors", "href"),
+      /^..\/practice\/\?edit=1&cube=[WYROGB]{54}$/,
+    );
+    await page.keyboard.press("Escape");
+    await click("#actions .toggle");
+    const sizes = [
+      [320, 510],
+      [375, 740],
+      [390, 720],
+      [667, 320],
+      [844, 390],
+    ];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      assert(await page.locator("#message").isVisible());
+      await snap(lang + width + "crossControls");
+    }
+    await click('[data-move="F2"]');
+    await click('[data-move="y"]');
+    assert(await page.locator('[data-move="L2"]').isVisible());
+    assert.match(await page.innerText("#message"), /外れた白|loose edge/);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      assert(await page.locator("#message").isVisible());
+      await snap(lang + width + "crossRescue");
+    }
+    await click('[data-move="L2"]');
+    assert.equal(await page.locator('[data-move="L2"]').count(), 0);
+    await click("#tools button");
+    await page.getByRole("button", { name: /一手ヒント|^Hint$/ }).click();
+    assert.equal(await page.getAttribute("#stage", "data-turn"), "L2");
+    const box = await page.locator("#stage > canvas").boundingBox();
+    const [x, y] = projection(box.width, box.height, 0.48, 0.48).screen([
+      -1, 0, 1.51,
+    ]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await swipe(x / box.width, y / box.height, 0, -50);
+    await page.waitForSelector('main[aria-busy="false"]', { timeout: 3000 });
+    assert.equal(await page.getAttribute("#stage", "data-turn"), "");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (lang === "en")
+      assert.doesNotMatch(
+        await page.locator("body").innerText(),
+        /[ぁ-ヺ一-龯]/,
+      );
+  }
+  // A settled move, including its Undo, crosses both a reload and locale change.
+  await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
+  await page.goto("http://localhost/ja/quest/");
+  await click("#actions button");
+  const progress = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("four.quest.v1")));
+  const saved = await progress();
+  await page.reload();
+  assert.deepEqual(await progress(), saved);
+  await click("#map");
+  await click('footer [data-lang="en"]');
+  await page.waitForURL("**/en/quest/");
+  assert.deepEqual(await progress(), saved);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  assert.notEqual((await progress()).cube, saved.cube);
+  await click("#map");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Reset progress" }).click();
+  assert.equal(await progress(), null);
+  await click("#map");
+  await page.locator("#list button").filter({ hasText: /^03/ }).first().click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("#tag .hand-help");
+  await click("#handGuide .replay");
+  await page.getByRole("button", { name: "Replay", exact: true }).waitFor();
+  await click("#handGuide .back");
+  await page.waitForSelector('main[aria-busy="false"]');
+
   assert.deepEqual(errors, []);
   console.log("Quest browser walkthrough passed");
 } finally {
