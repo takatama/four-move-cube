@@ -29,8 +29,12 @@ for (const name of paths) {
     ),
     name,
   );
-  if (/^(ja|en)\/index.html$/.test(name))
-    assert(html.includes('href="./quest/"'), name);
+  if (name.includes("/") && !name.includes("/quest/")) {
+    const bar = html.match(/<div class="sitebar">(.+?)<\/div>/s)?.[1];
+    const base = name.split("/").length === 2 ? "./" : "../";
+    for (const route of ["", "learn/", "quest/", "practice/", "scan/"])
+      assert(bar?.includes('href="' + base + route + '"'), name + route);
+  }
   if (name.includes("/learn/"))
     assert(html.includes("data:audio/mpeg;base64,"));
   if (name.includes("/"))

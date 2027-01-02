@@ -1,3 +1,4 @@
+import { freeMode } from "./free.browser.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -186,6 +187,8 @@ async function through() {
 }
 
 try {
+  await freeMode(page, click, snap);
+  await page.setViewportSize({ width: 375, height: 740 });
   await through();
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const lang of ["ja", "en"]) {

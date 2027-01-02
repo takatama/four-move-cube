@@ -1079,3 +1079,227 @@ body[data-page="quest"][data-scene="won"] {
   color: #865f20;
   margin-right: 0.4em;
 }
+#guideToggle {
+  color: var(--gold);
+  white-space: nowrap;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid #d6b37266;
+  border-radius: 18px;
+}
+#guideToggle[aria-pressed="true"] {
+  background: #d6b37219;
+}
+@media (max-width: 540px) {
+  header:has(#guideToggle:not([hidden])) {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  header:has(#guideToggle:not([hidden])) #brand {
+    display: none;
+  }
+  header:has(#guideToggle:not([hidden])) .brand {
+    margin: 0;
+  }
+}
+#modes,
+#steps,
+#mapTools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#modes > div {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+}
+#modes b {
+  font-size: 14px;
+  margin: 4px 0;
+}
+#list :is(#modes, #mapTools) :is(button, a) {
+  text-align: center;
+  font-size: 13px;
+  padding: 0 3px;
+  min-height: 40px;
+}
+#list #mapTools a {
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+}
+#modes .continue {
+  background: #d6b37222;
+  color: var(--gold);
+  border-color: #d6b37277;
+}
+#steps button {
+  font-size: 13px;
+  padding: 3px 6px;
+}
+#steps .achieved::after {
+  content: " ✓";
+  color: var(--ice);
+}
+#drills summary {
+  color: var(--gold);
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+#drills button {
+  width: 100%;
+  margin: 2px 0;
+}
+#list nav {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ffffff22;
+  margin-top: 10px;
+}
+#list nav a {
+  font-size: 13px;
+  padding: 10px 3px;
+}
+#list .reset-progress {
+  text-align: center;
+  font-size: 13px;
+  background: transparent;
+  color: #c5bfba;
+}
+#actions.solo-actions {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+#actions.solo-actions button {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 2px;
+  font-size: 14px;
+  grid-column: span 2;
+}
+#actions.solo-actions .skill {
+  grid-column: span 3;
+  font-size: 16px;
+}
+#actions.solo-actions.palette button {
+  grid-column: span 1;
+  font-size: 15px;
+}
+#actions.solo-actions .primary {
+  grid-column: span 6;
+}
+#restoreCheckpoint {
+  min-height: 34px;
+  color: var(--gold);
+  font-size: 13px;
+}
+main:has(.solo-actions) #tools {
+  gap: 2px;
+}
+main:has(.solo-actions) #title {
+  font-size: 22px;
+  margin: 5px auto;
+}
+@media (max-height: 640px) {
+  main:has(.solo-actions) #message {
+    font-size: 13px;
+    line-height: 1.35;
+    min-height: 0;
+    margin: 4px 0;
+  }
+  #actions.solo-actions button {
+    min-height: 36px;
+  }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  main:has(.solo-actions) #intro {
+    padding: 0;
+  }
+  main:has(.solo-actions) #title {
+    font-size: 16px;
+    margin: 1px;
+  }
+  main:has(.solo-actions) #dock {
+    padding: 0;
+  }
+  main:has(.solo-actions) #tools button {
+    min-height: 32px;
+  }
+  #actions.solo-actions button {
+    min-height: 32px;
+  }
+  #restoreCheckpoint {
+    min-height: 28px;
+  }
+}
+#list label {
+  font-size: 12px;
+  color: #c0c4ce;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  cursor: pointer;
+}
+#showStatus {
+  accent-color: var(--gold);
+}
+#soloHint svg {
+  vertical-align: middle;
+  margin-right: 2px;
+}
+#soloHint[aria-pressed="true"] {
+  color: var(--gold);
+}
+@media (max-width: 360px) {
+  header:has(#guideToggle:not([hidden])) button {
+    white-space: nowrap;
+    font-size: 11px;
+    padding-inline: 0;
+  }
+  header #guideToggle:not([hidden]) {
+    padding-inline: 5px;
+  }
+  #steps button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+#tilt h2 {
+  font-size: 18px;
+  margin: 8px 0 20px;
+}
+#tiltChoices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+#tiltChoices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 9px;
+  font-size: 14px;
+}
+#tiltChoices button:last-child {
+  grid-column: 1/-1;
+}
+#tiltChoices span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #c0c4ce;
+}
+#tiltChoices span::before {
+  content: "";
+  background: var(--face);
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}

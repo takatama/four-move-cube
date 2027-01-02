@@ -1338,8 +1338,21 @@ body[data-page] :is(.font-serif-jp, h1, h2, .brand) {
     height: calc(100svh - 145px);
   }
 }
+.sitebar {
+  gap: clamp(5px, 2vw, 22px);
+  white-space: nowrap;
+}
+[data-page="trailer"] .sitebar {
+  gap: min(2vw, 10px);
+}
+@media (max-width: 360px) {
+  .sitebar {
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+}
 </style></head>
-  <body data-page="scan"><div class="sitebar"><a href="../">60秒体験</a><a href="../learn/">アニメ</a><a href="../practice/">練習</a><a aria-current="page" href="../scan/">スキャン</a><span><a data-lang="ja" lang="ja" aria-current="true" href="../../ja/scan/">JA</a> / <a data-lang="en" lang="en" href="../../en/scan/">EN</a></span></div>
+  <body data-page="scan"><div class="sitebar"><a href="../">60秒体験</a><a href="../learn/">アニメ</a><a href="../quest/">クエスト</a><a href="../practice/">手順ナビ</a><a aria-current="page" href="../scan/">スキャン</a><span><a data-lang="ja" lang="ja" aria-current="true" href="../../ja/scan/">JA</a> / <a data-lang="en" lang="en" href="../../en/scan/">EN</a></span></div>
     <div id="toastContainer" role="status"></div>
     <main id="scanner">
       <section id="capture">

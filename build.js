@@ -50,9 +50,9 @@ function navigation(page, lang) {
   const base = page === "trailer" ? "./" : "../";
   const labels =
     lang === "ja"
-      ? ["60秒体験", "アニメ", "練習", "スキャン"]
-      : ["Try it", "Learn", "Practice", "Scan"];
-  const items = Object.keys(configs)
+      ? ["60秒体験", "アニメ", "クエスト", "手順ナビ", "スキャン"]
+      : ["Try it", "Learn", "Quest", "Practice", "Scan"];
+  const items = ["trailer", "learn", "quest", "practice", "scan"]
     .map(
       (p, i) =>
         "<a " +

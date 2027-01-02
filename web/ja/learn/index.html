@@ -1482,8 +1482,21 @@ body[data-page] :is(.font-serif-jp, h1, h2, .brand) {
     height: calc(100svh - 145px);
   }
 }
+.sitebar {
+  gap: clamp(5px, 2vw, 22px);
+  white-space: nowrap;
+}
+[data-page="trailer"] .sitebar {
+  gap: min(2vw, 10px);
+}
+@media (max-width: 360px) {
+  .sitebar {
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+}
 </style></head>
-<body data-page="learn"><div class="sitebar"><a href="../">60秒体験</a><a aria-current="page" href="../learn/">アニメ</a><a href="../practice/">練習</a><a href="../scan/">スキャン</a><span><a data-lang="ja" lang="ja" aria-current="true" href="../../ja/learn/">JA</a> / <a data-lang="en" lang="en" href="../../en/learn/">EN</a></span></div>
+<body data-page="learn"><div class="sitebar"><a href="../">60秒体験</a><a aria-current="page" href="../learn/">アニメ</a><a href="../quest/">クエスト</a><a href="../practice/">手順ナビ</a><a href="../scan/">スキャン</a><span><a data-lang="ja" lang="ja" aria-current="true" href="../../ja/learn/">JA</a> / <a data-lang="en" lang="en" href="../../en/learn/">EN</a></span></div>
 <header><div class="logo"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="#ffbc36" d="M18 1 35 10 18 19 1 10Z"/><path fill="#16a68a" d="M1 12 17 21V39L1 30Z"/><path fill="#064b43" d="M35 12 19 21V39L35 30Z"/></svg><div>４手メソッド<small>FOUR MOVES AT A TIME</small></div></div>
 <a href="../practice/">手元のキューブで練習 ↗</a></header>
 <main>

@@ -268,6 +268,27 @@ try {
   await quest.click();
   await page.waitForURL("**/ja/quest/");
   await snap("quest entry");
+  await page.setViewportSize({ width: 320, height: 510 });
+  for (const lang of ["ja", "en"])
+    for (const route of ["", "practice/", "learn/", "scan/"]) {
+      await goto("/" + lang + "/" + route);
+      const bar = page.locator(".sitebar");
+      assert.equal(await bar.locator(":scope > a").count(), 5);
+      assert.equal(
+        await bar.locator('a[href$="quest/"]').evaluate((a) => a.pathname),
+        "/" + lang + "/quest/",
+      );
+      assert(
+        await bar.evaluate(
+          (b) =>
+            b.scrollWidth <= b.clientWidth &&
+            b.getBoundingClientRect().right <= innerWidth,
+        ),
+        lang + route,
+      );
+      if (lang === "en")
+        assert.doesNotMatch(await bar.innerText(), /[ぁ-ヺ一-龯]/);
+    }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

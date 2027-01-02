@@ -24,6 +24,7 @@
             /></svg
           ><span id="brand"></span
         ></a>
+        <button id="guideToggle" hidden></button>
         <button id="grip" hidden aria-haspopup="dialog"></button>
         <button id="sound"></button><button id="map"></button>
       </header>
@@ -57,6 +58,11 @@
         <a data-lang="ja" href="../../ja/quest/">日本語</a> /
         <a data-lang="en" href="../../en/quest/">English</a>
       </footer>
+    </dialog>
+    <dialog id="tilt" aria-labelledby="tiltTitle">
+      <form method="dialog"><button>×</button></form>
+      <h2 id="tiltTitle"></h2>
+      <div id="tiltChoices"></div>
     </dialog>
     <dialog id="cubeCheck" aria-labelledby="cubeCheckTitle">
       <form method="dialog"><button aria-label="Close">×</button></form>
