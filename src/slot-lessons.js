@@ -14,10 +14,10 @@ export const lessons = [
   "rightPractice",
   "leftPractice",
   "skills",
+  "recap",
   "insert",
   "pair",
   "corner",
-  "recap",
   "compare",
   "mirror",
   "exceptions",
@@ -43,7 +43,13 @@ const drill = {
   pair: [redFront, pair],
   corner: [redFront, corner],
   extract: [redFront, [["extract-corner", IS], ...corner]],
-  edge: [ready.turn("U2"), [["extract-edge", MIRIS]]],
+  edge: [
+    ready,
+    [
+      ["extract-edge", MIRIS],
+      ["pair-align", ["U2"]],
+    ],
+  ],
   up: [ready, [["insert-corner-up", [...IS, ...IS, ...IS]]]],
   mirror: [
     redFront.turn("y'"),
@@ -131,7 +137,12 @@ export function slotPlan(kind, cross, target) {
     const corner = pieceKey("W" + id);
     // Keep the partner visible across extraction, insertion and pairing.
     const focus = rule === "extract-edge" ? [id, corner] : [corner, id];
-    for (const move of expandSets(tokens, sets)) {
+    // The last top turn in the edge drill is a setup for the next lesson.
+    const operations =
+      rule === "pair-align"
+        ? tokens.map((token) => ({ token, setup: true, side: "right", j: 0 }))
+        : expandSets(tokens, sets);
+    for (const move of operations) {
       const after = cube.turn(move.token);
       const gain = move.j === 3 && countSlots(after) > countSlots(cubeAtSet);
       const action = { ...move, rule, id, focus, gain };
@@ -164,3 +175,6 @@ export function tryTopTurn(plan, index, token) {
   plan.splice(index, 1, ...moves);
   return { setup, length: moves.length };
 }
+
+export const slotPitch = 0.32;
+export const slotYaw = (move) => (move?.side === "left" ? -0.35 : 0.35);

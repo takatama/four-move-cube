@@ -12,8 +12,8 @@ export const palette = {
   R: 0xd93d3d,
   O: 0xe87324,
 };
-export const cameraDistance = (aspect, demo = false) =>
-  (demo ? 9.8 : 11.2) / Math.min(1, aspect);
+export const cameraDistance = (aspect, demo = false, separation = 0) =>
+  ((demo ? 9.8 : 11.2) + 4 * separation) / Math.min(1, aspect);
 export function lightStudio(scene, renderer) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
@@ -92,6 +92,6 @@ export function blockOffset([x, y, z], amount) {
   // Clear the left face before sliding alongside it.
   const slide = Math.max(0, (amount - 0.35) / 0.65);
   return pair
-    ? [-2.45 * amount, -0.85 * slide, -1.3 * slide]
-    : [1.15 * amount, 0, 0.55 * amount];
+    ? [-2.1 * amount, -0.85 * slide, -1.1 * slide]
+    : [1.5 * amount, 0, 0.75 * amount];
 }

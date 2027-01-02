@@ -38,7 +38,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   // The translation in setTransform is in backing pixels, even on HiDPI screens.
   ctx.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
   ctx.clearRect(-w, -h, w * 2, h * 2);
-  const distance = cameraDistance(w / h, b.demo) + (b.separation || 0) * 2,
+  const distance = cameraDistance(w / h, b.demo, b.separation),
     focal = h / (2 * Math.tan(Math.PI / 10)),
     scale = focal / distance;
   const move = b.token && moveGeometry(b.token);
@@ -66,7 +66,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
     )
       continue;
     const lift =
-      b.fullLight &&
+      (b.fullLight || b.breathe) &&
       sticker >= 0 &&
       b.focus.includes(b.before.piece(stickerGeometry[sticker].position))
         ? b.pulse

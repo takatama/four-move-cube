@@ -1,4 +1,5 @@
 import { yellowPlan } from "./src/yellow-lessons.js";
+import { slotPitch, slotYaw } from "./src/slot-lessons.js";
 import { projection } from "./src/quest-touch.js";
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -159,6 +160,41 @@ try {
   await snap("base3");
   await go();
   await snap("pairBlock");
+  for (const [width, height] of [
+    [320, 510],
+    [375, 740],
+    [390, 720],
+    [667, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await snap("block" + width);
+    const margin = await page
+      .locator("#stage > canvas")
+      .evaluate(async (canvas) => {
+        await new Promise((r) =>
+          requestAnimationFrame(() => requestAnimationFrame(r)),
+        );
+        const { width: w, height: h } = canvas;
+        const px = canvas.getContext("2d").getImageData(0, 0, w, h).data;
+        let left = w,
+          right = 0,
+          top = h,
+          bottom = 0;
+        for (let i = 3; i < px.length; i += 4)
+          if (px[i] > 20) {
+            const x = (i >> 2) % w,
+              y = Math.floor((i >> 2) / w);
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+          }
+        return Math.min(left, w - right, top, h - bottom) / Math.min(w, h);
+      });
+    assert(margin > 0.04 && margin < 0.4, width + " block margin " + margin);
+  }
+  await page.setViewportSize({ width: 375, height: 740 });
   await page.reload();
   assert.match(await title(), /角と辺/);
   await click("#tools button");
@@ -180,6 +216,29 @@ try {
   await ready();
   await snap("skills4");
   await go();
+  const step = async (start, current) => {
+    assert.equal(await page.locator("#slotSteps span").count(), 3);
+    for (const [index, attr] of [
+      [start, "data-start"],
+      [current, "aria-current"],
+    ])
+      assert(
+        await page
+          .locator("#slotSteps span")
+          .nth(index - 1)
+          .evaluate((el, key) => el.hasAttribute(key), attr),
+      );
+  };
+  assert.match(await title(), /3ステップ/);
+  await go();
+  assert.match(await title(), /角を入れる/);
+  await go();
+  assert.match(await title(), /ペアを作る/);
+  await go();
+  assert.match(await page.innerText("#message"), /巻き戻/);
+  await page.reload();
+  await go();
+  await step(3, 3);
   await snap("first3");
   await remaining(1);
   assert(await page.locator('[data-side="right"]').isDisabled());
@@ -200,10 +259,16 @@ try {
   await left();
   await go();
   await compare("insert");
+  await step(2, 2);
   await snap("find3");
   const tapPiece = async (point) => {
     const box = await page.locator("#stage > canvas").boundingBox();
-    const cam = projection(box.width, box.height, 0.58, 0.47);
+    const cam = projection(
+      box.width,
+      box.height,
+      slotYaw({ side: "right" }),
+      slotPitch,
+    );
     const [x, y] = cam.screen(point);
     await page.mouse.click(box.x + x, box.y + y);
   };
@@ -228,6 +293,7 @@ try {
     await left();
   };
   await right();
+  await step(2, 3);
   await snap("meet3");
   assert.match(await page.innerText("#toast"), /手前/);
   const startTitle = await title();
@@ -258,6 +324,7 @@ try {
   assert.match(await page.innerText("#actions"), /12手/);
   await go();
   await compare("pair");
+  await step(1, 1);
   await snap("pause12");
   assert.match(await page.innerText("#actions"), /角を探す/);
   await go();
@@ -270,16 +337,8 @@ try {
   await finishPair();
   await go();
   await compare("corner");
-  assert.match(await title(), /おさらい/);
-  await go();
-  assert.match(await title(), /角を入れる/);
-  await go();
-  assert.match(await title(), /ペアを作る/);
-  await go();
   await ready();
-  await snap("review");
-  await go();
-  await ready();
+  assert.match(await title(), /左右/);
   await snap("twins3");
   await go();
   await remaining(2);
@@ -317,7 +376,12 @@ try {
   await snap("middleEdge");
   await left();
   assert.match(await title(), /辺が上/);
+  assert.match(await page.innerText("#message"), /下の角.*センター/);
   await go();
+  assert.match(await title(), /合流/);
+  await undo();
+  assert.match(await title(), /辺が上/);
+  await go(2);
   await compare("edge");
   await click("#tag button");
   await snap("lessons");
@@ -431,7 +495,12 @@ try {
       assert(l.x < r.x && l.y === r.y);
     }
     const box = await page.locator("#stage > canvas").boundingBox();
-    const cam = projection(box.width, box.height, -0.58, 0.47);
+    const cam = projection(
+      box.width,
+      box.height,
+      slotYaw({ side: "left" }),
+      slotPitch,
+    );
     const [x, y] = cam.screen([-1.02, -1.02, 1.51]);
     await page.mouse.click(box.x + x, box.y + y);
     assert.match(await page.innerText("h1"), /あと2回|2 sets/);
