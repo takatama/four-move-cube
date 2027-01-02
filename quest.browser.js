@@ -81,8 +81,13 @@ try {
       }
       await click("#actions button");
       if (i === 6) {
-        assert.equal(await page.getAttribute("#stage", "data-turn"), "F2");
-        assert.match(await page.innerText("#message"), /同じ色/);
+        // The learner's own daisy can have no matching side at all.
+        const first = await page.getAttribute("#stage", "data-turn");
+        assert.match(first, /^(F2|Dw[2']?)$/);
+        assert.match(
+          await page.innerText("#message"),
+          first === "F2" ? /同じ色/ : /違うので/,
+        );
       }
       if (i === 5) {
         const stage = page.locator("#stage");
@@ -292,6 +297,24 @@ try {
   await click("#actions button");
   assert.equal(await page.getAttribute("#stage", "data-turn"), "F2");
   await snap("skipCrossTour");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (
+    let i = 0;
+    i < 16 && !/3 \/ 4/.test(await page.innerText("#meter"));
+    i++
+  ) {
+    await click("#actions button");
+  }
+  while ((await page.getAttribute("#stage", "data-turn")) !== "F2") {
+    assert.match(await page.innerText("#meter"), /3 \/ 4/);
+    await click("#actions button");
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("#actions button");
+  await page.waitForSelector('body[data-scene="won"]');
+  assert.equal(await page.getAttribute("main", "aria-busy"), "false");
+  await click("#actions button");
+  await snap("skipCompletedCross");
   await page.emulateMedia({ reducedMotion: "reduce" });
   // A settled move, including its Undo, crosses both a reload and locale change.
   await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
