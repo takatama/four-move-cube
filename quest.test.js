@@ -294,6 +294,7 @@ console.log("Daisy center, completed petals and active edge lighting passed");
 import {
   slotPlan,
   slotReferences,
+  crossPieces,
   countSlots,
   lessons,
   setsLeft,
@@ -369,7 +370,18 @@ const trapped = slotPlan("edge");
 assert.equal(trapped.initial.locate("BR"), "LF");
 assert.equal(replaySlot(trapped).locate("BR"), "UB");
 assert(whiteCrossDone(replaySlot(trapped)));
-for (const name of lessons.slice(1, -1))
+for (const side of ["leftPractice", "rightPractice"]) {
+  const drill = slotPlan(side);
+  const focus = crossPieces(drill.initial);
+  assert.equal(new Set(focus).size, 9);
+  assert.equal(drill.moves.length, 4);
+  for (let i = 0; i <= 4; i++) {
+    const c = replaySlot(drill, i);
+    assert.equal(whiteCrossDone(c), i !== 2 && i !== 3);
+    for (const face of "DFRBL") assert(focus.includes(c.center(face)));
+  }
+}
+for (const name of lessons.slice(0, -1))
   assert(whiteCrossDone(slotPlan(name).initial));
 import { yellowPlan, yellowFocus } from "./src/yellow-lessons.js";
 import {

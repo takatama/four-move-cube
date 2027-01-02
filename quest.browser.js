@@ -70,7 +70,7 @@ try {
   assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
-  for (const i of [0, 1, 2, 3, 4, 5, 8, 6, 9, 10]) {
+  for (const i of [0, 1, 2, 3, 4, 5, 8, 6, 9]) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
@@ -181,15 +181,22 @@ try {
       await click("#actions .primary");
       await snap("blue");
     }
-    if (i === 4)
-      assert.match(await page.innerText("#message"), /両端.*角.*1個/);
-    if ([3, 4, 10].includes(i)) {
+    if (i === 4) {
+      assert.match(await page.innerText("h1"), /角/);
+      await click("#actions button:nth-child(3)");
       await click("#actions button");
-      await click(
-        i === 10
-          ? "#actions button:nth-child(3)"
-          : "#actions button:nth-child(2)",
-      );
+      assert.match(await page.innerText("#message"), /両端/);
+      const rect = await page.locator("#stage > canvas").boundingBox();
+      const [x, y] = projection(rect.width, rect.height, 0.48, 0.48).screen([
+        0, 1, 1.51,
+      ]);
+      await page.mouse.click(rect.x + x, rect.y + y);
+      assert.match(await page.innerText("#message"), /両端.*角.*1個/);
+      await click("#actions button:nth-child(2)");
+      assert.match(await page.innerText("h1"), /角は3色、辺は2色/);
+    } else if (i === 3) {
+      await click("#actions button");
+      await click("#actions button:nth-child(2)");
     } else {
       let n = 0;
       while (
@@ -214,7 +221,7 @@ try {
     await snap(i + "end");
     await click("#actions button");
   }
-  assert.match(await page.innerText("#message"), /白十字.*4手/);
+  assert.match(await page.innerText("#message"), /2×2/);
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
@@ -338,6 +345,16 @@ try {
   await click("#map");
   await page.locator("#list button").filter({ hasText: /^03/ }).first().click();
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const name of ["base", "pair", "slot", "right"]) {
+    await click("#actions button");
+    await page.waitForSelector('main[aria-busy="false"]');
+    await snap("intro-" + name);
+  }
+  await click("#actions button");
+  await page.waitForSelector('main[aria-busy="false"]');
+  assert.match(await page.innerText("#meter"), /1 \/ 4/);
+  await page.reload();
+  assert.match(await page.innerText("#meter"), /1 \/ 4/);
   await click("#tag .hand-help");
   await click("#handGuide .replay");
   await page.getByRole("button", { name: "Replay", exact: true }).waitFor();

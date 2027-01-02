@@ -1,4 +1,9 @@
-import { CUBIE_SPACING, SURFACE, cameraDistance } from "./studio.js";
+import {
+  blockOffset,
+  CUBIE_SPACING,
+  SURFACE,
+  cameraDistance,
+} from "./studio.js";
 import { attention, lit } from "./direction.js";
 import { drawPreview } from "./preview.js";
 import { stickerGeometry, moveGeometry, faceNormals } from "./engine/cube.js";
@@ -33,7 +38,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
   // The translation in setTransform is in backing pixels, even on HiDPI screens.
   ctx.setTransform(width / w, 0, 0, height / h, width / 2, height / 2);
   ctx.clearRect(-w, -h, w * 2, h * 2);
-  const distance = cameraDistance(w / h, b.demo),
+  const distance = cameraDistance(w / h, b.demo) + (b.separation || 0) * 2,
     focal = h / (2 * Math.tan(Math.PI / 10)),
     scale = focal / distance;
   const move = b.token && moveGeometry(b.token);
@@ -56,6 +61,7 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
       continue;
     if (
       sticker < 0 &&
+      !b.separation &&
       (!move || !t || on === move.includes(add(point, normal, 1)))
     )
       continue;
@@ -65,12 +71,14 @@ export function draw(canvas, b, yaw, pitch, t = 0, guide = true) {
       b.focus.includes(b.before.piece(stickerGeometry[sticker].position))
         ? b.pulse
         : 0;
+    const offset = b.separation && blockOffset(point, b.separation);
     const center = add(
       point.map(
-        (x) =>
+        (x, i) =>
+          (offset ? offset[i] : 0) +
           x *
-          CUBIE_SPACING *
-          (1 + (outer ? 0.82 : 0.65) * spread + 0.087 * lift),
+            CUBIE_SPACING *
+            (1 + (outer ? 0.82 : 0.65) * spread + 0.087 * lift),
       ),
       normal,
       SURFACE * (1 + 0.095 * lift),

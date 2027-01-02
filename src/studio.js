@@ -84,3 +84,14 @@ export const arrowMaterial = (accentHex) =>
     transparent: true,
     opacity: 0.92,
   });
+
+// Pull the LF edge and DLF corner out together. Shift the rest of the
+// example to keep the opening and both pieces in the same frame.
+export function blockOffset([x, y, z], amount) {
+  const pair = x === -1 && z === 1 && y <= 0;
+  // Clear the left face before sliding alongside it.
+  const slide = Math.max(0, (amount - 0.35) / 0.65);
+  return pair
+    ? [-2.45 * amount, -0.85 * slide, -1.3 * slide]
+    : [1.15 * amount, 0, 0.55 * amount];
+}
