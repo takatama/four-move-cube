@@ -1069,3 +1069,13 @@ body[data-page="quest"][data-scene="won"] {
     padding: 3px 4px;
   }
 }
+.rewind-icon {
+  width: 1.35em;
+  height: 1em;
+  vertical-align: -0.14em;
+  color: var(--gold);
+}
+#actions .rewind-icon {
+  color: #865f20;
+  margin-right: 0.4em;
+}

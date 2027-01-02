@@ -155,7 +155,7 @@ try {
   const ready = () => page.waitForSelector('main[aria-busy="false"]');
   await ready();
   await snap("goal3");
-  assert.match(await page.innerText("#message"), /2×2/);
+  assert.match(await page.innerText("#message"), /2×2×2/);
   await go();
   await snap("base3");
   await go();
@@ -214,6 +214,8 @@ try {
     await go();
   }
   await ready();
+  assert(await page.locator("#twins").isVisible());
+  assert.match(await page.innerText("#toast"), /4手でひとつ/);
   await snap("skills4");
   await go();
   const step = async (start, current) => {
@@ -237,6 +239,7 @@ try {
   await go();
   assert.match(await page.innerText("#message"), /巻き戻/);
   await page.reload();
+  assert(await page.locator("#actions .rewind-icon").isVisible());
   await go();
   await step(3, 3);
   await snap("first3");
@@ -254,11 +257,16 @@ try {
   await toggle();
   await left();
   await snap("won3");
+  assert(await page.locator("#actions .rewind-icon").isVisible());
+  await click(".hand-help");
+  await compare("insert");
+  assert.match(await title(), /入りました/);
+
   await undo();
   await remaining(1);
   await left();
   await go();
-  await compare("insert");
+  assert(await page.locator("#handGuide").isHidden());
   await step(2, 2);
   await snap("find3");
   const tapPiece = async (point) => {
@@ -323,7 +331,7 @@ try {
   await finishPair(true);
   assert.match(await page.innerText("#actions"), /12手/);
   await go();
-  await compare("pair");
+  assert(await page.locator("#handGuide").isHidden());
   await step(1, 1);
   await snap("pause12");
   assert.match(await page.innerText("#actions"), /角を探す/);
@@ -336,11 +344,13 @@ try {
   await go();
   await finishPair();
   await go();
-  await compare("corner");
-  await ready();
-  assert.match(await title(), /左右/);
-  await snap("twins3");
-  await go();
+  assert(await page.locator("#twins").isHidden());
+  assert.equal(
+    (await page.evaluate(() => JSON.parse(localStorage["four.quest.v1"]))).slot
+      .kind,
+    "mirror",
+  );
+  await snap("mirrorChoice");
   await remaining(2);
   await left();
   await remaining(1);
@@ -359,6 +369,7 @@ try {
   await left();
   await remaining(4);
   assert.match(await page.innerText("#toast"), /右/);
+  assert(await page.locator(".hand-help.suggested").isVisible());
   await right();
   await go();
   await right();
@@ -366,13 +377,13 @@ try {
   await finishPair();
   await snap("out3");
   await go();
-  await compare("extract");
+  assert(await page.locator("#handGuide").isHidden());
   await right();
   await right();
   await right();
   await snap("up3");
   await go();
-  await compare("up");
+  assert(await page.locator("#handGuide").isHidden());
   await snap("middleEdge");
   await left();
   assert.match(await title(), /辺が上/);
@@ -382,7 +393,7 @@ try {
   await undo();
   assert.match(await title(), /辺が上/);
   await go(2);
-  await compare("edge");
+  assert(await page.locator("#handGuide").isHidden());
   await click("#tag button");
   await snap("lessons");
   await click('[data-lesson="pair"]');

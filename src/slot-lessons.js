@@ -18,7 +18,6 @@ export const lessons = [
   "insert",
   "pair",
   "corner",
-  "compare",
   "mirror",
   "exceptions",
   "extract",
@@ -105,8 +104,7 @@ export function slotPlan(kind, cross, target) {
   if (kind === "exceptions" || kind === "goal") {
     return { initial: redFront, moves: [] };
   }
-  if (kind === "skills" || kind === "compare")
-    return { initial: ready, moves: [] };
+  if (kind === "skills") return { initial: ready, moves: [] };
   let initial, actions;
   if (kind === "challenge" || kind === "first") {
     if (!whiteCrossDone(cross) || cross.center("U") !== "Y")

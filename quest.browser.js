@@ -221,7 +221,7 @@ try {
     await snap(i + "end");
     await click("#actions button");
   }
-  assert.match(await page.innerText("#message"), /2×2/);
+  assert.match(await page.innerText("#message"), /2×2×2/);
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
@@ -370,6 +370,8 @@ try {
   await click("#actions button");
   await page.waitForSelector('main[aria-busy="true"]');
   assert.match(await page.innerText("#title"), /Rewinding/);
+  assert(await page.locator("#meter .rewind-icon").isVisible());
+  assert.doesNotMatch(await page.innerText("#meter"), /↶/);
   await page.waitForSelector('main[aria-busy="false"]');
   await snap("afterRewind");
   const canvasContent = () =>

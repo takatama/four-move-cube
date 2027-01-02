@@ -382,7 +382,7 @@ assert.deepEqual(lessons.slice(4, 9), [
   "insert",
   "pair",
   "corner",
-  "compare",
+  "mirror",
 ]);
 assert(whiteCrossDone(replaySlot(trapped)));
 for (const side of ["leftPractice", "rightPractice"]) {
@@ -726,3 +726,17 @@ assert.deepEqual(played.slice(0, 7), played.slice(7));
 assert.equal(played[0].when, 1.355);
 delete globalThis.window;
 console.log("Effect reset, fallback shafts and cached sound variants passed");
+
+for (const [w, h] of [
+  [320, 220],
+  [375, 410],
+  [390, 380],
+  [667, 260],
+  [844, 320],
+]) {
+  const faces = projection(w, h, -0.72, -0.59).blockFaces();
+  assert.equal(faces.length, 3);
+  assert.equal(new Set(faces.flat().map((p) => p.join())).size, 7);
+  for (const [x, y] of faces.flat()) assert(x > 0 && x < w && y > 0 && y < h);
+  assert.equal(projection(w, h, 0, 0).blockFaces().length, 1);
+}

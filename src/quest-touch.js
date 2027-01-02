@@ -11,6 +11,43 @@ export function projection(w, h, yaw, pitch) {
     const [a, b, c] = rot(rot(p, 1, yaw), 0, -pitch);
     return [w / 2 + (a * f) / (z - c), h / 2 - (b * f) / (z - c)];
   }
+  // The completed lesson block occupies the lower-left-front 2×2×2.
+  // Its three exposed faces end at the seams beside the center pieces.
+  function blockFaces() {
+    const eye = local([0, 0, z]);
+    const outer = gap + SURFACE,
+      seam = gap / 2;
+    const faces = [];
+    for (const [axis, sign] of [
+      [0, -1],
+      [1, -1],
+      [2, 1],
+    ]) {
+      if (eye[axis] * sign <= outer) continue;
+      const bounds = [
+        [-outer, seam],
+        [-outer, seam],
+        [-seam, outer],
+      ];
+      faces.push(
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ].map(([u, v]) => {
+          const point = [];
+          const a = (axis + 1) % 3,
+            b = (axis + 2) % 3;
+          point[axis] = sign * outer;
+          point[a] = bounds[a][u];
+          point[b] = bounds[b][v];
+          return screen(point);
+        }),
+      );
+    }
+    return faces;
+  }
   function hit(x, y) {
     const eye = local([0, 0, z]),
       dir = local([(x - w / 2) / f, (h / 2 - y) / f, -1]);
@@ -83,5 +120,14 @@ export function projection(w, h, yaw, pitch) {
     const alignment = score(p, token, dx, dy);
     return (token.endsWith("2") ? Math.abs(alignment) : alignment) > 0.67;
   }
-  return { screen, hit, arrow, score, choose, hasArrow, matchesSwipe };
+  return {
+    screen,
+    blockFaces,
+    hit,
+    arrow,
+    score,
+    choose,
+    hasArrow,
+    matchesSwipe,
+  };
 }
