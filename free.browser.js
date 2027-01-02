@@ -27,9 +27,20 @@ export async function freeMode(page, click, snap) {
   await undo();
   await undo();
   await check(cross);
-  await turn("x2");
-  await check(cross.turn("x2"));
-  await undo();
+  for (const [token, face] of [
+    ["x2", "U"],
+    ["x", "B"],
+    ["x'", "F"],
+    ["z", "R"],
+    ["z'", "L"],
+  ]) {
+    await click("#tiltCube");
+    await turn(token);
+    await check(cross.turn(token));
+    assert.equal(cross.turn(token).center("D"), cross.center(face));
+    await undo();
+    await check(cross);
+  }
   await click("#palette");
   await turn("F");
   await check(cross.turn("F"));
@@ -51,6 +62,18 @@ export async function freeMode(page, click, snap) {
     ]) {
       await page.setViewportSize({ width, height });
       await snap(lang + "palette" + width);
+      await click("#tiltCube");
+      await snap(lang + "tilt" + width);
+      assert(
+        await page
+          .locator("#tilt")
+          .evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth &&
+              el.scrollHeight <= el.clientHeight,
+          ),
+      );
+      await click("#tilt form button");
       await click("#soloHint");
       await snap(lang + "hint" + width);
       await click("#soloHint");
@@ -124,6 +147,34 @@ export async function freeMode(page, click, snap) {
   await click("#replay");
   assert((await state()).session.free);
   assert.notEqual((await state()).cube, standard.key);
+  // Two twisted corners one above the other on the right. Tilt the
+  // whole cube, then work on the bottom without disturbing the other faces.
+  const tilted = standard.turn("z");
+  const pair = tilted.apply(
+    inverse([...IS, ...IS, "D", ...Array(4).fill(IS).flat(), "D'"]),
+  );
+  await page.goto("http://localhost/en/quest/?cube=" + pair.turn("z'").key);
+  await toggle();
+  await click("#tiltCube");
+  await turn("z");
+  await page.reload();
+  await check(pair);
+  await toggle();
+  await check(pair);
+  assert.equal((await state()).late.n, 8);
+  await toggle();
+  const sets = async (n) => {
+    for (let i = 0; i < n; i++) await click("[data-side=right]");
+  };
+  await sets(2);
+  await click("#palette");
+  await turn("D");
+  await click("#palette");
+  await sets(4);
+  await click("#palette");
+  await turn("D'");
+  await check(tilted);
+  assert(await page.isVisible("#replay"));
   // A complete scramble using only single turns, without guidance.
   const { moves } = scramble({ seed: 77 });
   await page.goto(

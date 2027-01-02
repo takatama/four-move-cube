@@ -4022,7 +4022,10 @@ function switchGuide(off) {
   delete session.resume;
   if (prior?.cube === c.key) return restoreProgress({ ...prior, session });
   const { c: oriented, step } = progressAt(c);
-  const next = step >= 7 && ["W", "Y"].includes(c.center("U")) ? c : oriented;
+  const next =
+    step === 8 || (step === 7 && ["W", "Y"].includes(c.center("U")))
+      ? c
+      : oriented;
   fullQuest(next, true);
   if (next.key !== c.key)
     $("#toast").textContent = t("黄を上に持ち替えよう", "Hold yellow on top");
@@ -4094,6 +4097,34 @@ async function soloTurn(tokens, undo = false) {
   } finally {
     setBusy(false);
   }
+}
+function chooseBottom() {
+  const dialog = $("#tilt");
+  $("#tiltTitle").textContent = t(
+    "どの面を下にする？",
+    "Which face goes down?",
+  );
+  $("#tilt form button").ariaLabel = t("閉じる", "Close");
+  $("#tiltChoices").replaceChildren();
+  for (const [token, label] of [
+    ["z'", t("左面", "Left")],
+    ["z", t("右面", "Right")],
+    ["x'", t("手前", "Front")],
+    ["x", t("奥", "Back")],
+    ["x2", t("上面（上下反転）", "Top (flip)")],
+  ]) {
+    const color = run.cube.turn(token).center("D");
+    const choice = button("#tiltChoices", label, () => {
+      dialog.close();
+      soloTurn([token]);
+    });
+    choice.dataset.move = token;
+    const chip = document.createElement("span");
+    chip.style.setProperty("--face", swatches[color]);
+    chip.textContent = endColors[color];
+    choice.append(chip);
+  }
+  dialog.showModal();
 }
 function renderSolo() {
   const { rank } = progressAt(run.cube);
@@ -4200,7 +4231,9 @@ function renderSolo() {
       "afterbegin",
       '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 17h6c0-4 4-4 4-9a7 7 0 0 0-14 0c0 5 4 5 4 9Zm0 3h6m-5 3h4"/></svg>',
     );
-    tool(t("上下反転", "Flip"), () => soloTurn(["x2"])).dataset.move = "x2";
+    const tilt = tool(t("持ち替え", "Tilt"), chooseBottom);
+    tilt.id = "tiltCube";
+    tilt.setAttribute("aria-haspopup", "dialog");
     tool(session.palette ? t("4手へ", "Sets") : t("一手ずつ", "Turns"), () => {
       session.palette = !session.palette;
       render();
