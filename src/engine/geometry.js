@@ -1,4 +1,3 @@
-import { moveGeometry, stickerGeometry } from "./cube.js";
 export function rotatePoint([x, y, z], axis, angle) {
   const c = Math.cos(angle);
   const s = Math.sin(angle);

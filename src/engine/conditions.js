@@ -59,7 +59,7 @@ export const yellowCrossDone = (cube, work) =>
   yellowEdges(cube).length === 4;
 export const yellowAlignmentDone = (cube, work) =>
   threeSlotsDone(cube, work) && EDGES.every((pos) => cube.isSolved(pos));
-export const threeMoreCornersDone = (cube) =>
+const threeMoreCornersDone = (cube) =>
   EDGES.every((pos) => cube.isSolved(pos)) &&
   CORNERS.filter((pos) => cube.isSolved(pos)).length >= 6;
 export const finalCornersDone = (cube) =>

@@ -11,7 +11,7 @@ import { slotProgress } from "./slot-progress.js";
 
 export const matchFaces = (c) =>
   U_EDGES.filter((p) => c.isSolved(p)).map((p) => p[1]);
-export const badCorners = (c) => CORNERS.filter((p) => !c.isSolved(p));
+const badCorners = (c) => CORNERS.filter((p) => !c.isSolved(p));
 export function entry(c) {
   if (STEPS[5].end(c)) return 8;
   if (!whiteCrossDone(c)) return daisyDone(c) ? 2 : 1;

@@ -75,7 +75,7 @@ function matchMove(token) {
   return match;
 }
 
-export function parseMoves(sequence) {
+function parseMoves(sequence) {
   const tokens =
     typeof sequence === "string"
       ? sequence.trim().split(/\s+/).filter(Boolean)

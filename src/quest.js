@@ -197,7 +197,7 @@ const colors = t(
 const right = t("右の4手", "Right"),
   left = t("左の4手", "Left");
 const canvas = $("canvas"),
-  dialog = $("dialog");
+  dialog = $("#lessonMenu");
 const storageKey = "four.quest.v1";
 let hideStatus = false;
 let saving = true,
@@ -1714,78 +1714,109 @@ function showRisk(a, path) {
   }
 }
 $("#brand").textContent = t("4手メソッド", "Four Moves");
+const mapDialog = $("#questMap");
 $("#map").textContent = t("地図 ☰", "Map ☰");
+$("#questMapTitle").textContent = t("クエストの地図", "Quest map");
+$("#questMap form button").ariaLabel = t("地図を閉じる", "Close map");
+$("#continueTitle").textContent = t("今のキューブで続ける", "Keep this cube");
+$("#stepsTitle").textContent = t("ステップ別に学ぶ", "Learn by step");
+$("#newTitle").textContent = t(
+  "新しく始める・他ページ",
+  "New cube or other pages",
+);
+$("#drills summary").textContent = t(
+  "はじめの発見・基礎練習",
+  "Introductions and drills",
+);
+
+function mapProgress() {
+  const { c, rank } = progressAt(journeyCube());
+  if (rank === 9) return milestones[7] + " ✓";
+  if (rank >= 2)
+    return (
+      milestones[1] +
+      " ✓ · " +
+      t("スロット ", "Slots ") +
+      Math.min(3, slotProgress(c).count) +
+      "/3" +
+      (rank >= 6 ? " · " + rankName(rank) + " ✓" : "")
+    );
+  if (rank === 1) return milestones[0] + " ✓";
+  return milestones[0] + " · " + t("花びら ", "Petals ") + petals(c) + "/4";
+}
+
 $("#map").onclick = () => {
   if (busy) return;
-  $("dialog h2").textContent = t("クエストの地図", "Quest map");
-  const list = $("#list");
-  list.replaceChildren();
-  const group = (tag, label, parent = list) => {
-    const el = document.createElement(tag);
-    el.textContent = label;
-    parent.append(el);
-    return el;
-  };
-  const section = (id) => {
-    const el = group("div", "");
-    el.id = id;
-    return "#" + id;
-  };
+  for (const id of [
+    "modes",
+    "steps",
+    "drillChoices",
+    "mapTools",
+    "mapLinks",
+    "mapReset",
+  ])
+    $("#" + id).replaceChildren();
   const leave = (fn) => () => {
-    dialog.close();
+    mapDialog.close();
     fn();
   };
-  group("strong", t("通しでそろえる", "Solve all six faces"));
-  const modes = section("modes");
-  for (const off of [true, false]) {
-    const box = group("div", "", $(modes));
-    box.id = off ? "soloRun" : "guidedRun";
-    group(
-      "b",
-      off ? t("自由モード", "Free mode") : t("ガイド付き通し", "Guided quest"),
-      box,
-    );
-    for (const fresh of [false, true]) {
-      const el = button(
-        "#" + box.id,
-        fresh
-          ? t("新しく混ぜる", "New scramble")
-          : t("今の盤面から", "Current cube"),
-        leave(() => {
-          if (fresh) newJourney(off);
-          else if (!through || session.free !== off) switchGuide(off);
-        }),
-        fresh ? "" : "continue",
-      );
-      el.dataset.start = fresh ? "new" : "current";
-    }
+  const showMapProgress = () => {
+    const progress = $("#mapProgress");
+    progress.hidden = session.free && hideStatus;
+    progress.textContent = mapProgress();
+  };
+  showMapProgress();
+  for (const [id, off, label] of [
+    ["continueGuided", false, t("ガイド付きで続ける", "Continue with guide")],
+    [
+      "continueFree",
+      true,
+      t("自由モード（ガイドなし）で続ける", "Continue in free mode (no guide)"),
+    ],
+  ]) {
+    button(
+      "#modes",
+      label,
+      leave(() => {
+        if (!through || session.free !== off) switchGuide(off);
+      }),
+      "continue",
+    ).id = id;
   }
-  const settings = group(
-    "label",
-    t("自由モードで達成状況を表示", "Show progress in free mode"),
-  );
+  button(
+    "#modes",
+    t("展開図・持ち方を確認", "Check cube net and grip"),
+    leave(showCubeCheck),
+  ).setAttribute("aria-haspopup", "dialog");
+  const settings = document.createElement("label");
   const status = document.createElement("input");
   status.type = "checkbox";
   status.id = "showStatus";
   status.checked = !hideStatus;
-  settings.prepend(status);
+  settings.append(
+    status,
+    t("自由モードで達成状況を表示", "Show progress in free mode"),
+  );
+  $("#modes").append(settings);
   status.onchange = () => {
     hideStatus = !status.checked;
+    showMapProgress();
     if (session.free) render();
     else saveProgress();
   };
-  group("strong", t("ステップ別に学ぶ", "Learn by step"));
-  const steps = section("steps");
+
+  const levels = [5, 6, 11, 12, 13];
   const current =
     through && session.free
       ? progressAt(run.cube).step
-      : (late?.n ?? [5, 6, 11, 12, 13].indexOf(level) + 1);
+      : (late?.n ?? levels.indexOf(level) + 1);
   milestones.forEach((name, k) => {
-    const n = k + 1,
-      i = [5, 6, 11, 12, 13][k];
+    const n = k + 1;
+    const i = levels[k];
+    const number = "0" + n;
     const btn = button(
-      steps,
-      "0" + n + "　" + name,
+      "#steps",
+      "",
       leave(() => {
         if (i === 13 && slot?.kind === "challenge" && done)
           savedCross = run.cube;
@@ -1796,40 +1827,59 @@ $("#map").onclick = () => {
       }),
       current === n || (level === k + 8 && k < 2) ? "current" : "",
     );
+    const badge = document.createElement("span");
+    badge.className = "step-number";
+    badge.textContent = number;
+    btn.append(badge, " " + name);
     btn.dataset.step = n;
     if (btn.classList.contains("current"))
       btn.setAttribute("aria-current", "step");
     if (achieved.has(n)) {
-      btn.classList.add("achieved");
-      btn.ariaLabel = btn.textContent + t(" 達成済み", " completed");
+      const check = document.createElement("span");
+      check.className = "step-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+      btn.append(check);
+      btn.ariaLabel = number + " " + name + t(" 達成済み", " completed");
     }
   });
-  const more = group("details", "");
-  group(
-    "summary",
-    t("はじめの発見・個別練習", "Introductions and drills"),
-    more,
-  );
-  more.id = "drills";
+  $("#drills").open = false;
   for (const i of [0, 1, 2, 3, 4, 8, 9])
     button(
-      "#drills",
+      "#drillChoices",
       names[i],
       leave(() => start(i)),
       i === level ? "current" : "",
     );
   button(
-    "#drills",
+    "#drillChoices",
     t("実践 · 最初のスロット", "Practice · First slot"),
     leave(() => start(11, undefined, "first")),
   );
-  group("strong", t("自分のキューブとツール", "Your cube and tools"));
-  const tools = section("mapTools");
-  group("a", t("手元をスキャン", "Scan my cube"), $(tools)).href = "../scan/";
-  button(tools, t("展開図で照合", "Check cube net"), leave(showCubeCheck));
+
   button(
-    "#list",
-    t("進捗をリセット", "Reset progress"),
+    "#mapTools",
+    t("新しく混ぜて自由モード", "Shuffle for free mode"),
+    leave(() => newJourney(true)),
+  ).id = "newFree";
+  button(
+    "#mapTools",
+    t("新しく混ぜて通しクエスト", "Shuffle for guided quest"),
+    leave(() => newJourney(false)),
+  ).id = "newGuided";
+  const addLink = (parent, path, text) => {
+    const a = document.createElement("a");
+    a.textContent = text;
+    a.href = "../" + path;
+    $(parent).append(a);
+  };
+  addLink("#mapTools", "scan/", t("カメラでスキャン", "Scan with camera"));
+  addLink("#mapLinks", "", t("体験", "Try"));
+  addLink("#mapLinks", "learn/", t("アニメ", "Learn"));
+  addLink("#mapLinks", "practice/", t("手順ナビ", "Practice"));
+  button(
+    "#mapReset",
+    t("進捗リセット", "Reset progress"),
     () => {
       if (
         !window.confirm(
@@ -1840,7 +1890,7 @@ $("#map").onclick = () => {
         )
       )
         return;
-      dialog.close();
+      mapDialog.close();
       savedCross = yellowBoard = undefined;
       completedLessons.clear();
       achieved.clear();
@@ -1854,15 +1904,8 @@ $("#map").onclick = () => {
     },
     "reset-progress",
   );
-  const links = group("nav", "");
-  for (const [path, label] of [
-    ["", t("60秒体験", "Try it")],
-    ["learn/", t("アニメで学ぶ", "Learn")],
-    ["practice/", t("手順ナビ", "Practice")],
-  ])
-    group("a", label, links).href = "../" + path;
-  dialog.showModal();
-  dialog.scrollTop = 0;
+  mapDialog.showModal();
+  mapDialog.scrollTop = 0;
 };
 function soundLabel() {
   $("#sound").textContent = t("音 ", "Sound ") + (muted() ? "OFF" : "ON");
@@ -1935,7 +1978,7 @@ function addLessonLinks() {
 }
 function lessonMenu() {
   if (busy) return;
-  $("dialog h2").textContent = names[level];
+  $("#lessonMenuTitle").textContent = names[level];
   $("#list").replaceChildren();
   addLessonLinks();
   dialog.showModal();
@@ -4528,7 +4571,9 @@ function showCubeCheck() {
 $("#grip").onclick = showCubeCheck;
 for (const link of document.querySelectorAll("footer [data-lang]")) {
   link.textContent =
-    link.dataset.lang === "en" ? t("英語", "English") : t("日本語", "Japanese");
+    link.dataset.lang === "en" ? "English" : t("日本語", "Japanese");
+  if (link.dataset.lang === document.documentElement.lang)
+    link.setAttribute("aria-current", "true");
 }
 function boot() {
   const raw = new URLSearchParams(location.search).get("cube");

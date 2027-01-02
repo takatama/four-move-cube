@@ -1,4 +1,5 @@
-import { Cube, IS, MIRIS, stickerGeometry } from "./engine/cube.js";
+import { IS, MIRIS } from "./engine/cube.js";
+import { mirror } from "./engine/mirror.js";
 import { slotPlan, slotYaw } from "./slot-lessons.js";
 import { yellowPlan } from "./yellow-lessons.js";
 
@@ -143,23 +144,6 @@ export function handRules(t) {
   };
 }
 
-// Reflect both coordinates and the two lateral colors to keep a legal cube.
-function mirror(c) {
-  const flip = (f) => (f === "R" ? "L" : f === "L" ? "R" : f);
-  const swap = (id) =>
-    id === c.center("R")
-      ? c.center("L")
-      : id === c.center("L")
-        ? c.center("R")
-        : id;
-  return Cube.fromKey(
-    stickerGeometry
-      .map(({ position, face }) =>
-        swap(c.sticker([...position].map(flip).join(""), flip(face))),
-      )
-      .join(""),
-  );
-}
 export function examplesFor(key) {
   const plan =
     key === "lift" || key === "feed"
