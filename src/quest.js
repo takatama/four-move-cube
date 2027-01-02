@@ -1498,6 +1498,10 @@ function success() {
             "Cross complete. Continue from here.",
           );
     if (level === 9 && entry(run.cube) === 3) {
+      message.textContent = t(
+        "白十字を保存しました。実物はそのままにして、画面で次のゴールと4手を試そう。",
+        "Cross saved. Leave your cube as it is while you try the next goal and four moves on screen.",
+      );
       action(t("次へ　最初のスロット", "Next · First slot"), () =>
         start(11, run.cube),
       );
@@ -2632,6 +2636,11 @@ function renderSlot() {
     () => handGuide.open(topic),
     "hand-help",
   ).setAttribute("aria-haspopup", "dialog");
+  if (through && onScreenLesson())
+    $("#toast").textContent = t(
+      "見本 · 実物はそのまま",
+      "Demo · Leave your cube as it is",
+    );
   title.textContent = slotNames[kind];
   const next = () => beginSlot(lessons[lessons.indexOf(kind) + 1]);
   const resume = () => {
@@ -2759,10 +2768,21 @@ function renderSlot() {
       "ここからは、ひと押しで4手。次はペアを入れよう。いつでも1手ずつに戻せます。",
       "One tap now plays four moves. Use a set to insert the pair, or switch back to single moves.",
     );
-    action(t("ひと押しでペアを入れよう", "Try one tap"), () => {
-      singleTurns = false;
-      next();
-    });
+    if (through)
+      message.textContent = t(
+        "次は保存した白十字に戻ります。実物も一緒に。4手はひと押しでも、1手ずつでも試せます。",
+        "Return to your saved cross and follow along on your cube. Try one tap or go move by move.",
+      );
+    action(
+      through
+        ? t("自分の白十字に戻る", "Return to my cross")
+        : t("ひと押しでペアを入れよう", "Try one tap"),
+      () => {
+        if (through) return beginSlot("first");
+        singleTurns = false;
+        next();
+      },
+    );
     tool(t("もう一度見る", "Replay"), playComparison);
     return;
   }
@@ -3918,10 +3938,13 @@ function restoreProgress(state) {
   if (isSplit()) playComparison();
 }
 
+function onScreenLesson() {
+  return slot?.kind === "goal" || rehearsing() || slot?.kind === "skills";
+}
 function renderGrip() {
   const grip = $("#grip");
   grip.hidden = !(
-    through ||
+    (through && !onScreenLesson()) ||
     free() ||
     late?.practice ||
     isLive(slot?.kind) ||
