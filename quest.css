@@ -886,6 +886,7 @@ body[data-page="quest"][data-scene="won"] {
   font-weight: 700;
 }
 .grip-control {
+  touch-action: manipulation;
   position: absolute;
   top: calc(50% - 29px);
   z-index: 1;
@@ -1018,4 +1019,16 @@ body[data-page="quest"][data-scene="won"] {
   padding-inline: 2px;
   font-size: 13px;
   min-width: 0;
+}
+.swatch.center-color:before {
+  background: var(--tile);
+}
+#tag:has(.hand-help) {
+  display: flex;
+  justify-content: center;
+}
+#tag:has(.hand-help) button {
+  margin-block: 0;
+  padding-inline: clamp(5px, 2vw, 14px);
+  letter-spacing: 0.03em;
 }

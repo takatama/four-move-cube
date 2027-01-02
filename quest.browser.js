@@ -80,6 +80,10 @@ try {
         assert.match(await page.innerText("#message"), /クリア/);
       }
       await click("#actions button");
+      if (i === 6) {
+        assert.equal(await page.getAttribute("#stage", "data-turn"), "F2");
+        assert.match(await page.innerText("#message"), /同じ色/);
+      }
       if (i === 5) {
         const stage = page.locator("#stage");
         const mode = () => stage.getAttribute("data-mode");
@@ -99,6 +103,11 @@ try {
         await snap("left-search");
         await tapAt(0.48 - 137 * 0.015, 0.48, [-1.51, 1, 0]);
         assert.match(await page.innerText("h1"), /緑/);
+        assert.match(await page.innerText("#message"), /中段/);
+        await click(".grip-control.left");
+        await click(".grip-control.right");
+        assert.equal(await mode(), "turn");
+        assert(await page.locator("#tools button").first().isDisabled());
         await page.getByText("やり直す", { exact: true }).click();
         await click("#actions button");
         await swipe(0.5, 0.55, 0, -150);
@@ -121,6 +130,16 @@ try {
         const state = () =>
           page.evaluate(() => JSON.parse(localStorage["four.quest.v1"]));
         const before = await state();
+        if (i === 8) {
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          await page.evaluate(() => {
+            document.querySelector(".grip-control.left").click();
+            document.querySelector(".grip-control.right").click();
+          });
+          await page.waitForSelector('main[aria-busy="false"]');
+          assert.equal((await state()).cube, before.cube);
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
         await click(".grip-control.left");
         assert.equal(
           (await state()).cube,
@@ -145,12 +164,20 @@ try {
       await snap("axis");
       await swipe(0.5, 0.5, 100, 70);
       await snap("axis2");
+      await click(".center-color[data-color=R]");
+      assert.match(await page.innerText("#message"), /軸/);
+      await click(".center-color[data-color=G]");
+      assert.match(await page.innerText("h1"), /緑/);
+      await page.reload();
+      assert.match(await page.innerText("h1"), /緑/);
       await click("#actions button");
       await snap("ghost");
       await swipe(0.5, 0.4, -50, 0);
       await click("#actions .primary");
       await snap("blue");
     }
+    if (i === 4)
+      assert.match(await page.innerText("#message"), /両端.*角.*1個/);
     if ([3, 4, 10].includes(i)) {
       await click("#actions button");
       await click(
@@ -182,6 +209,7 @@ try {
     await snap(i + "end");
     await click("#actions button");
   }
+  assert.match(await page.innerText("#message"), /白十字.*4手/);
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
@@ -256,6 +284,15 @@ try {
         /[ぁ-ヺ一-龯]/,
       );
   }
+  // Watching the tour is optional, even with full animation.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("#map");
+  await page.locator("#list button").filter({ hasText: /^02/ }).first().click();
+  assert.equal(await page.getAttribute("main", "aria-busy"), "false");
+  await click("#actions button");
+  assert.equal(await page.getAttribute("#stage", "data-turn"), "F2");
+  await snap("skipCrossTour");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // A settled move, including its Undo, crosses both a reload and locale change.
   await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
   await page.goto("http://localhost/ja/quest/");
