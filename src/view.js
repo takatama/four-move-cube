@@ -275,8 +275,7 @@ function studio() {
     if (surface.width !== width || surface.height !== height)
       renderer.setSize(width, height, false);
     camera.aspect = w / h;
-    camera.position.z =
-      cameraDistance(camera.aspect, b.demo) + (b.separation || 0) * 2;
+    camera.position.z = cameraDistance(camera.aspect, b.demo, b.separation);
     camera.updateProjectionMatrix();
     root.rotation.set(pitch, -yaw, 0, "XYZ");
     const move = b.token && moveGeometry(b.token);

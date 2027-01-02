@@ -31,6 +31,8 @@ import {
 import {
   lessons,
   slotPlan,
+  slotPitch,
+  slotYaw,
   crossPieces,
   slotReferences,
   countSlots,
@@ -69,14 +71,7 @@ import {
 } from "./engine/conditions.js";
 import { projection } from "./quest-touch.js";
 import { createEffects } from "./quest-effects.js";
-import {
-  Cube,
-  IS,
-  EDGES,
-  CORNERS,
-  stickerGeometry,
-  inverse,
-} from "./engine/cube.js";
+import { Cube, IS, stickerGeometry, inverse } from "./engine/cube.js";
 
 const $ = (s) => document.querySelector(s);
 const en = document.documentElement.lang === "en";
@@ -238,7 +233,7 @@ function crossBoard(c) {
     ? oriented
     : undefined;
 }
-const isSplit = () => ["skills", "compare"].includes(slot?.kind);
+const isSplit = () => slot?.kind === "skills";
 const rehearsing = () =>
   slot?.kind === "rightPractice" || slot?.kind === "leftPractice";
 const usesSkill = () =>
@@ -393,7 +388,10 @@ function setBusy(value) {
   $("#meter").inert = value;
   $("#map").disabled = value;
   $("#grip").disabled = value;
-  if (!value) saveProgress();
+  if (!value) {
+    saveProgress();
+    if (frame?.[0].breathe && !frame[1]) paint(...frame);
+  }
 }
 function button(parent, text, fn, style = "") {
   const el = document.createElement("button");
@@ -682,12 +680,58 @@ canvas.onpointerup =
   canvas.onpointercancel =
   canvas.onlostpointercapture =
     release;
+// Project the visible boundaries onto the same canvas in both renderers.
+function outlineBlock() {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!w || !h) return;
+  const ctx = canvas.getContext("2d");
+  ctx.save();
+  ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  ctx.beginPath();
+  for (const [first, ...rest] of camera().blockFaces()) {
+    ctx.moveTo(...first);
+    for (const point of rest) ctx.lineTo(...point);
+    ctx.closePath();
+  }
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#15120fad";
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.lineWidth = 1.7;
+  ctx.strokeStyle = "#f1cd88";
+  ctx.stroke();
+  ctx.restore();
+}
+let breathingFrame;
 function paint(b = beat(nextMove()), progress = 0) {
+  cancelAnimationFrame(breathingFrame);
   frame = [b, progress];
+  if (b.breathe && !progress && !busy) {
+    const pulse = reduced.matches
+      ? 0.68
+      : 0.56 - 0.32 * Math.cos((performance.now() * Math.PI) / 1000);
+    b = { ...b, pulseGroup: true, pulse };
+    if (!reduced.matches)
+      breathingFrame = requestAnimationFrame(() => {
+        if (!busy && !document.querySelector("dialog[open]")) paint(...frame);
+      });
+  }
   b = { ...b, effects, spread, ghost, party };
   draw(canvas, b, yaw, pitch, progress);
+  if (slot?.kind === "goal" && !b.separation) outlineBlock();
   compass(b, progress);
 }
+document.addEventListener(
+  "close",
+  () => {
+    if (frame?.[0].breathe && !busy) paint(...frame);
+  },
+  true,
+);
+reduced.addEventListener("change", () => {
+  if (frame?.[0].breathe) paint(...frame);
+});
 new ResizeObserver(() => {
   if (frame) paint(...frame);
 }).observe(canvas);
@@ -1531,6 +1575,8 @@ function success() {
     });
 }
 function render() {
+  cancelAnimationFrame(breathingFrame);
+  $("#slotSteps").hidden = true;
   tour?.abort();
   renderGrip();
   if (!busy) saveProgress();
@@ -1743,10 +1789,9 @@ const slotNames = {
   leftPractice: t("魔法の4手・左", "Left set, step by step"),
   insert: t("あと4手で、ひと組", "One pair in four moves"),
   pair: t("8手前からの挑戦", "Eight moves back"),
-  recap: t("3つの動きをおさらい", "Three steps in order"),
+  recap: t("基本は3ステップ", "Three steps to a slot"),
   exceptions: t("角や辺が埋まっていたら？", "When pieces get stuck"),
   edge: t("中段の辺を取り出す", "Lift a middle edge"),
-  compare: t("左右を見比べよう", "Compare both sides"),
   mirror: t("反対側でやってみよう", "Try the other side"),
   corner: t("12手前 · 角を入れる", "12 moves back"),
   up: t("白が上を向いたら？", "White on top?"),
@@ -1768,9 +1813,9 @@ function addLessonLinks() {
       ? [[t("黄色十字", "Yellow cross"), yellowLessons]]
       : level === 11
         ? [
-            [t("基本", "Basics"), lessons.slice(0, 7)],
-            [t("復習", "Review"), lessons.slice(7, 10)],
-            [t("応用", "Variations"), lessons.slice(10, 14)],
+            [t("基本", "Basics"), lessons.slice(0, 8)],
+            [t("復習", "Review"), ["mirror"]],
+            [t("応用", "Variations"), lessons.slice(9, -1)],
             [t("実践", "Practice"), ["first"]],
           ]
         : [
@@ -1809,7 +1854,12 @@ const seekingCorner = () => slot.kind === "corner" || slot.foundEdge;
 const insertingPair = (a) =>
   a?.rule?.startsWith("insert-pair-") && !a.setup && a.j === 0;
 const sideYaw = (a) =>
-  insertingPair(a) ? 0 : a?.side === "left" ? -0.58 : 0.58;
+  slot?.yellow || !a || rehearsing()
+    ? a?.side === "left"
+      ? -0.58
+      : 0.58
+    : slotYaw(a);
+const workPitch = () => (slot.yellow ? 0.47 : slotPitch);
 function isLive(kind) {
   return kind === "first" || kind === "challenge";
 }
@@ -1856,9 +1906,7 @@ function beginSlot(
           ? "pick"
           : kind === "mirror"
             ? "choose"
-            : ["goal", "skills", "compare", "recap", "exceptions"].includes(
-                  kind,
-                )
+            : ["goal", "skills", "recap", "exceptions"].includes(kind)
               ? "intro"
               : "turn"),
     score: countSlots(initial),
@@ -1867,7 +1915,7 @@ function beginSlot(
   toast = "";
   if (!keep) {
     yaw = ["goal", "exceptions"].includes(kind) ? -0.58 : sideYaw(plan[0]);
-    pitch = kind === "goal" || panel?.phase === "select" ? 0.24 : 0.47;
+    pitch = panel?.phase === "select" ? 0.24 : workPitch();
   }
   if (kind === "goal") {
     yaw = -0.72;
@@ -1886,7 +1934,6 @@ function beginSlot(
   }
   render();
   if (isSplit()) playComparison();
-  if (kind === "recap" && !reduced.matches) playRecap();
 }
 function slotBeat(b, a) {
   if (slot.kind === "goal") {
@@ -1940,9 +1987,7 @@ function slotBeat(b, a) {
       .filter((s) => s.solved)
       .flatMap((s) => [s.edge, s.corner]);
   } else if (picking()) {
-    b.focus = seekingCorner()
-      ? ["BR", ...CORNERS.map((p) => run.cube.piece(p))]
-      : EDGES.map((p) => run.cube.piece(p));
+    b.focus = slot.kind === "pair" ? ["BR", "BRW"] : ["BRW"];
   } else if (slot.kind === "exceptions") {
     b.focus = ["BRW", "BR"];
   } else if (slot.phase === "choose" && !a) {
@@ -1967,6 +2012,28 @@ function slotBeat(b, a) {
       b.j = a.j;
       b.hand = a.setup ? undefined : a.side === "left" ? left : right;
     }
+  }
+  const waiting = plan[run.count];
+  if (
+    !done &&
+    waiting &&
+    !slot.yellow &&
+    (["pick", "beforePick", "choose", "ready", "paired", "lifted"].includes(
+      slot.phase,
+    ) ||
+      (slot.phase === "turn" && (waiting.setup || waiting.j === 0)))
+  ) {
+    b.breathe = true;
+    b.pulse = 0;
+    b.step = 1;
+    b.centers = [run.cube.center("F")];
+    if (waiting.rule.startsWith("pair-")) {
+      b.focus = waiting.focus;
+      b.reference = b.reference.filter(
+        (id) => id.length !== 2 || !b.before.locate(id).includes("U"),
+      );
+    } else if (waiting.rule.startsWith("extract-"))
+      b.focus = [waiting.focus[0]];
   }
   return b;
 }
@@ -1995,28 +2062,53 @@ async function pickPartner(id) {
   setBusy(true);
   slot.phase = "turn";
   yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-  await look(0.58, 0.47);
+  await look(slotYaw(plan[0]), slotPitch);
   setBusy(false);
   render();
 }
+function rewindIcon() {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 24 18");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("rewind-icon");
+  icon.innerHTML =
+    '<path fill="currentColor" d="M12 2v14L2 9zM23 2v14L13 9z"/>';
+  return icon;
+}
+function rewindButton(label, fn) {
+  action(label, fn).prepend(rewindIcon());
+}
 async function rewind(kind) {
-  const { tokens, turns } = rewindTo(run.cube, kind);
+  const from = slot.example ?? run.cube;
+  const { tokens, turns } = rewindTo(from, kind);
   setBusy(true);
   $("#actions").replaceChildren();
   $("#tools").replaceChildren();
   $("#title").textContent = t(
-    turns + "手前まで戻ろう",
-    "Rewind " + turns + " moves",
+    "巻き戻し中 · " + turns + "手前へ",
+    "Rewinding " + turns + " moves",
   );
-  $("#message").textContent = "";
-  $("#meter").textContent = "↶ 0 / " + turns;
-  await look(rebaseYaw(0.58, "y"), 0.47);
-  let c = run.cube,
+  $("#message").textContent = t(
+    "完成から逆再生しています。4手で1ステップ戻ります。",
+    "Watch the solution in reverse. Every four moves take you back one step.",
+  );
+  $("#toast").textContent = t("逆再生", "Reverse");
+  const counter = document.createElement("span");
+  counter.textContent = "0 / " + turns;
+  counter.prepend(rewindIcon());
+  $("#meter").replaceChildren(counter);
+  await look(slotYaw(slotPlan("insert").moves[0]), slotPitch);
+  let c = from,
     n = 0;
   for (const token of tokens) {
     if (token.startsWith("y")) {
       yaw = rebaseYaw(yaw, token);
       c = c.turn(token);
+      const fromYaw = yaw;
+      await animate(400, (k) => {
+        yaw = fromYaw + (slotYaw({ side: "right" }) - fromYaw) * k;
+        paint({ before: c, focus: ["BRW", "BR"], demo: true });
+      });
       continue;
     }
     const b = {
@@ -2027,12 +2119,16 @@ async function rewind(kind) {
       token,
       noArrow: true,
     };
-    $("#meter").textContent = "↶ " + ++n + " / " + turns;
+    counter.lastChild.textContent = ++n + " / " + turns;
+    if (turns <= 12) showSteps(3 - turns / 4, 2 - Math.floor((n - 1) / 4));
     await animate(n <= turns - 4 ? 165 : 360, (k) => paint(b, k));
     c = c.turn(token);
     if (n === turns - 4) {
       await animate(850, () => {});
-      $("#title").textContent = t(turns + "手前へ", "Back " + turns + " moves");
+      $("#toast").textContent = t(
+        "あと1ステップ巻き戻します",
+        "Rewinding one more step",
+      );
     }
   }
   setBusy(false);
@@ -2043,19 +2139,54 @@ const recapCaptions = [
   t("ペアを作る", "Make the pair"),
   t("ペアを入れる", "Insert the pair"),
 ];
+function showSteps(start, current, complete = false) {
+  const el = $("#slotSteps");
+  el.hidden = false;
+  el.replaceChildren();
+  recapCaptions.forEach((text, i) => {
+    const tag = document.createElement("span");
+    tag.textContent =
+      "①②③"[i] + " " + t(text, ["Place corner", "Pair up", "Insert pair"][i]);
+    if (i === start) {
+      tag.dataset.start = "";
+      tag.setAttribute(
+        "aria-label",
+        t("ここから開始 · ", "Start here · ") + text,
+      );
+    }
+    if (i === current && !complete) tag.setAttribute("aria-current", "step");
+    if (i < current || complete) tag.classList.add("past");
+    el.append(tag);
+  });
+}
+function drillSteps() {
+  const start = ["corner", "pair", "insert"].indexOf(slot.kind);
+  if (start < 0) return;
+  showSteps(start, Math.min(2, start + Math.floor(run.count / 4)), done);
+}
 async function playRecap() {
   setBusy(true);
   const start =
     reduced.matches && slot.checkpoint < plan.length ? slot.checkpoint : 0;
   let c = start ? slot.example : run.cube;
   if (!start) yaw = sideYaw(plan[0]);
-  pitch = 0.47;
+  pitch = slotPitch;
   let index = start / 4;
   for (const a of plan.slice(start)) {
+    showSteps(0, index);
     $("#title").textContent = index + 1 + " / 3　" + recapCaptions[index];
+    $("#message").textContent = t(
+      "白十字から完成へ。光る角と辺を追ってみよう。",
+      "From cross to slot. Follow the bright corner and edge.",
+    );
     if (a.sharedFrame) {
       yaw = rebaseYaw(yaw, a.token);
       c = c.turn(a.token);
+      const fromYaw = yaw;
+      await animate(440, (k) => {
+        yaw = fromYaw + (slotYaw(a) - fromYaw) * k;
+        paint({ before: c, focus: a.focus, demo: true });
+      });
       continue;
     }
     const b = {
@@ -2084,21 +2215,12 @@ async function playRecap() {
 }
 async function playComparison() {
   setBusy(true);
-  const intro = slot.kind === "skills";
-  const tilt = intro ? -0.78 : 0.46;
-  const crossExample = intro && (crossBoard(savedCross) ?? run.cube);
-  const crossFocus = intro && crossPieces(crossExample);
-  const twins = ["mirror", "pair"].map((kind, i) => ({
-    ...(intro
-      ? {
-          initial: crossExample,
-          moves: trials[1 - i].map((token) => ({
-            token,
-            side: i ? "right" : "left",
-            focus: crossFocus,
-          })),
-        }
-      : slotPlan(kind)),
+  const tilt = -0.78;
+  const initialCross = crossBoard(savedCross) ?? run.cube;
+  const focus = crossPieces(initialCross);
+  const twins = ["left", "right"].map((side, i) => ({
+    initial: initialCross,
+    moves: trials[1 - i].map((token) => ({ token, side, focus })),
     surface: $("#twin" + i),
   }));
   for (const { surface, initial, moves } of twins)
@@ -2129,7 +2251,7 @@ async function playComparison() {
             demo: true,
             hand: i ? right : left,
           },
-          i ? 0.58 : -0.58,
+          sideYaw(moves[j]),
           tilt,
           k,
         );
@@ -2146,10 +2268,8 @@ async function playComparison() {
       tilt,
     );
   completedLessons.add(slot.kind);
-  if (intro) playShimmer(true);
-  $("#toast").textContent = intro
-    ? t("4手でひとつの技", "Four moves, one skill")
-    : t("どちらも上でペアに", "Both pairs meet on top");
+  playShimmer(true);
+  $("#toast").textContent = t("4手でひとつの技", "Four moves, one skill");
   setBusy(false);
 }
 function manualSetup(a) {
@@ -2180,10 +2300,6 @@ async function slotTurn(undo = false, topTurn) {
     yaw = batch.yaw;
   }
   const grip = plan[run.count - (undo ? 1 : 0)].token.startsWith("y");
-  if (!undo && insertingPair(plan[run.count])) {
-    await look(plan[run.count].side === "left" ? -0.42 : 0.42, 0.47);
-    await animate(240, () => {});
-  }
   if (undo && !grip) await look(batch.yaw, batch.pitch);
   for (let i = 0; i < batch.size; i++) {
     const a = plan[run.count - (undo ? 1 : 0)];
@@ -2211,7 +2327,8 @@ async function slotTurn(undo = false, topTurn) {
     await animate(ms, (k) => {
       if (grip) {
         yaw = fromYaw + (toYaw - fromYaw) * k;
-        pitch = fromPitch + ((undo ? batch.pitch : 0.47) - fromPitch) * k;
+        pitch =
+          fromPitch + ((undo ? batch.pitch : workPitch()) - fromPitch) * k;
       }
       paint(b, k);
     });
@@ -2275,7 +2392,7 @@ async function slotTurn(undo = false, topTurn) {
     next.j === 0 &&
     (slot.phase === "turn" || insertingPair(next))
   ) {
-    await look(sideYaw(next), 0.47);
+    await look(sideYaw(next), slotPitch);
   }
   if (
     !undo &&
@@ -2298,6 +2415,7 @@ async function slotTurn(undo = false, topTurn) {
       paint({ ...beat(), pulse: Math.sin(k * Math.PI) * 0.95 }),
     );
   }
+  if (done && slot.kind === "edge") celebrate();
   if (done && slot.yellow) await look(yaw, 1.13);
   if (done) completedLessons.add(slot.kind);
   // Repeat attempts keep the hand choice, skipping only the observation buttons and grip.
@@ -2326,8 +2444,12 @@ function slotHint(a) {
       );
     return rule.startsWith("pair-")
       ? t(
-          "辺の横色とセンターを合わせよう。",
-          "Match the edge’s side color to its center.",
+          "下の角の白以外の2色は" +
+            target +
+            "。同じ2色の上の辺を回し、横色をセンターに合わせよう。",
+          "Find the top " +
+            target +
+            " edge that matches the bottom corner’s two nonwhite colors. Turn the top to match its side to the center.",
         )
       : t(
           "角を、入れたい場所の真上へ。",
@@ -2337,27 +2459,39 @@ function slotHint(a) {
   if (rule.startsWith("pair-"))
     return side === "right"
       ? t(
-          "辺の横色が揃いました。右下の角を上に呼ぼう。",
-          "The side matches. Bring the lower right corner up.",
+          "上の" +
+            target +
+            "の辺と下の角は相方。正面センターの右下に角があるので右の4手。",
+          "The top " +
+            target +
+            " edge matches the corner below. The corner is right of the front center. Use the right set.",
         )
       : t(
-          "辺の横色が揃いました。左下の角を上に呼ぼう。",
-          "The side matches. Bring the lower left corner up.",
+          "上の" +
+            target +
+            "の辺と下の角は相方。正面センターの左下に角があるので左の4手。",
+          "The top " +
+            target +
+            " edge matches the corner below. The corner is left of the front center. Use the left set.",
         );
   if (rule === "extract-edge")
     return t(
-      target + "の辺を、中段から上へ出します。",
-      "Lift the " + target + " edge from the middle.",
+      "正面センターの左右どちらに" +
+        target +
+        "の辺がある？ その側の4手で上へ出そう。",
+      "Find the " +
+        target +
+        " edge beside the front center. Use the set on that side.",
     );
   if (rule === "extract-corner")
     return t(
-      "下に埋まった角を、上の段へ取り出そう。",
-      "Lift the trapped corner to the top.",
+      "正面センターの左下と右下、どちらに角がある？ その側の4手で上へ。",
+      "Find the corner below the front center. Use the set on its side.",
     );
   if (rule === "insert-corner-up")
     return t(
-      "白が真上のときは、右の4手を3組。途中で持ち替えません。",
-      "White started on top. Do three right sets without regripping.",
+      "白が真上なら、右の4手を3組。角を入れたら基本②に合流します。",
+      "White faces up. Repeat the right set three times to join step ②.",
     );
   if (rule.startsWith("insert-corner"))
     return t(
@@ -2417,7 +2551,7 @@ async function selectTarget(target) {
   beginSlot(slot.kind, { target: target.id, keep: true });
   const final = sideYaw(plan[0]);
   yaw = final + Math.atan2(Math.sin(yaw - final), Math.cos(yaw - final));
-  await look(final, 0.47);
+  await look(final, slotPitch);
   setBusy(false);
 }
 function reviewAnswer(correct) {
@@ -2548,8 +2682,8 @@ function showBlock(next) {
     [
       t("小さな立方体を作ろう", "Build a small cube"),
       t(
-        "左・手前・下の3面に、同じ色の2×2の四角ができます。まずはこの1か所がゴール。",
-        "Look left, in front and below. Make one block with a matching 2×2 square on each side.",
+        "左・手前・下に、それぞれ同じ色の正方形が見えます。この2×2×2の小さな立方体がゴールです。",
+        "Find a solid square of color on the left, front and bottom. Your goal is this small 2×2×2 cube.",
       ),
       t("中を見てみる", "Take it apart"),
     ],
@@ -2642,6 +2776,7 @@ function renderSlot() {
       "Demo · Leave your cube as it is",
     );
   title.textContent = slotNames[kind];
+  drillSteps();
   const next = () => beginSlot(lessons[lessons.indexOf(kind) + 1]);
   const resume = () => {
     slot.phase = "turn";
@@ -2765,50 +2900,57 @@ function renderSlot() {
   if (kind === "skills") {
     meterEl.textContent = t("下の白十字に注目", "Watch the white cross below");
     message.textContent = t(
-      "ここからは、ひと押しで4手。次はペアを入れよう。いつでも1手ずつに戻せます。",
-      "One tap now plays four moves. Use a set to insert the pair, or switch back to single moves.",
+      "ここからはひと押しで4手。まずは、白十字からひと組が入るまでを見よう。",
+      "One tap now plays four moves. First, see how a white cross becomes a completed slot.",
     );
-    if (through)
-      message.textContent = t(
-        "次は保存した白十字に戻ります。実物も一緒に。4手はひと押しでも、1手ずつでも試せます。",
-        "Return to your saved cross and follow along on your cube. Try one tap or go move by move.",
-      );
-    action(
-      through
-        ? t("自分の白十字に戻る", "Return to my cross")
-        : t("ひと押しでペアを入れよう", "Try one tap"),
-      () => {
-        if (through) return beginSlot("first");
-        singleTurns = false;
-        next();
-      },
-    );
+    action(t("基本の3ステップを見る", "See the three steps"), next);
     tool(t("もう一度見る", "Replay"), playComparison);
     return;
   }
   if (kind === "recap" || kind === "exceptions") {
     document.body.dataset.scene = "column";
     if (kind === "recap") {
-      message.textContent = t(
-        "角を入れる → ペアを作る → ペアを入れる",
-        "Place the corner → Pair up → Insert",
+      const complete = slot.checkpoint === plan.length;
+      const step = Math.max(
+        0,
+        Math.min(2, Math.ceil((slot.checkpoint || 0) / 4) - 1),
       );
-      if (reduced.matches && slot.checkpoint !== plan.length) {
-        if (slot.caption) title.textContent = slot.caption;
+      showSteps(0, step, complete);
+      if (!complete) {
+        title.textContent = slot.caption || slotNames.recap;
+        message.textContent = t(
+          "白十字からひと組を入れる基本はこの3つ。まずは順番に見てみよう。",
+          "Three steps take you from a white cross to a slot. Watch them in order.",
+        );
         action(
           slot.checkpoint
-            ? t("次の動き", "Next move")
-            : t("おさらいを始める", "Start recap"),
+            ? t("次の動き", "Next step")
+            : t("見本を再生", "Play example"),
           playRecap,
         );
       } else {
-        action(t("左右を見比べよう", "Compare both sides"), next);
-        tool(
-          slot.example
-            ? t("もう一度見る", "Replay")
-            : t("おさらいを見る", "Watch recap"),
-          playRecap,
+        title.textContent = t("ひと組、完成！", "One slot complete!");
+        message.textContent = through
+          ? t(
+              "保存した白十字に戻ります。ここからは実物でも一緒に試そう。",
+              "Return to your saved cross. Now follow along on your cube.",
+            )
+          : t(
+              "完成から1ステップ（4手）ずつ巻き戻して練習します。まずは③の最後の4手から。",
+              "Practice by rewinding one step (four moves) at a time. Start with step ③, the last four moves.",
+            );
+        const proceed = through ? action : rewindButton;
+        proceed(
+          through
+            ? t("自分の白十字に戻る", "Return to my cross")
+            : t("4手巻き戻して練習", "Rewind four moves"),
+          () => {
+            if (through) return beginSlot("first");
+            singleTurns = false;
+            rewind("insert");
+          },
         );
+        tool(t("もう一度見る", "Replay"), playRecap);
       }
       const c = slot.example ?? run.cube;
       paint({
@@ -2819,10 +2961,10 @@ function renderSlot() {
       });
     } else {
       message.textContent = t(
-        "基本はここまで。ここからは、角や辺を取り出すときや、白が上を向くときの練習です。",
-        "You know the basics. Now try trapped pieces and a corner with white on top.",
+        "別の場所に隠れた下段の角や中段の辺は、いつもの4手で上段へ。基本の3ステップに合流する準備です。",
+        "Use four moves to free a trapped bottom corner or middle edge. Then rejoin the three steps.",
       );
-      action(t("16手前に巻き戻す", "Rewind 16 moves"), () => {
+      rewindButton(t("16手前に巻き戻す", "Rewind 16 moves"), () => {
         completedLessons.add(kind);
         rewind("extract");
       });
@@ -2831,21 +2973,13 @@ function renderSlot() {
     }
     return;
   }
-  if (kind === "compare") {
-    message.textContent = t(
-      "辺の横色をセンターに合わせます。角が左下なら左の4手、右下なら右の4手。",
-      "Match the edge to its center. Lower left corner? Left set. Lower right? Right set.",
-    );
-    action(t("反対側で試す", "Try the other side"), next);
-    tool(t("もう一度見る", "Replay"), playComparison);
-    return;
-  } else if (done) {
+  if (done) {
     const titles = {
       insert: t("ひと組、入りました！", "One pair in!"),
       pair: t("自分でペアを作れた！", "You made the pair!"),
       mirror: t("左右どちらでもできた！", "Both sides mastered!"),
       corner: t("技を3回、つなげた！", "Three sets together!"),
-      edge: t("辺が上に出ました！", "Edge lifted!"),
+      edge: t("基本②に合流！", "Ready for step ②!"),
       up: t("3回で、白が下に！", "Three sets, white below!"),
       extract: t("技を4回、つなげた！", "Four sets together!"),
     };
@@ -2860,20 +2994,20 @@ function renderSlot() {
         "Right to pair, left to insert.",
       ),
       corner: t(
-        "基本ができました。今度は最初から順に見てみよう。",
-        "You know the basics. See all three steps in order.",
+        "3ステップを自分でつなげました。反対側では、どちらの4手を使うかな？",
+        "You did all three steps! Which set will you use on the other side?",
       ),
       edge: t(
-        "上に出せば、あとは同じ。自分の白十字で試そう。",
-        "Now you can pair it up. Try your own cross.",
+        "上の辺とセンターが同じ色。これで②ペアを作るときの形です。",
+        "The edge matches the center. You’re back at step ②, ready to make the pair.",
       ),
       extract: t(
         "同じ完成まで、自分で技を選べました。次は別の練習で、白が上の角を見てみよう。",
         "You reached the same finish. Next, try a corner with white on top.",
       ),
       up: t(
-        "角が下に入りました。次は中段にある辺を取り出そう。",
-        "Corner in! Now lift an edge from the middle.",
+        "角が入り、基本②に合流！ 次は中段に隠れた辺を取り出そう。",
+        "The corner is in, ready for step ②. Next, free a middle edge.",
       ),
       mirror: t(
         "左右の基本はこれで完成。次は応用です。",
@@ -2883,22 +3017,13 @@ function renderSlot() {
     if (["insert", "pair"].includes(kind)) {
       const target = lessons[lessons.indexOf(kind) + 1];
       const n = setsLeft(slotPlan(target).moves) * 4;
-      action(
-        !compared.has(kind)
-          ? t(
-              "左右を見比べて" + n + "手前へ",
-              "Compare, then rewind " + n + " moves",
-            )
-          : t(n + "手前に巻き戻す", "Rewind " + n + " moves"),
-        () => compareThen(kind, () => rewind(target)),
+      rewindButton(t(n + "手前に巻き戻す", "Rewind " + n + " moves"), () =>
+        rewind(target),
       );
     } else
       action(
-        handGuide.rules[kind] && !compared.has(kind)
-          ? t("左右の使い分けを見る", "Compare both sides")
-          : t("次へ　", "Next · ") +
-              slotNames[lessons[lessons.indexOf(kind) + 1]],
-        handGuide.rules[kind] ? () => compareThen(kind, next) : next,
+        t("次へ　", "Next · ") + slotNames[lessons[lessons.indexOf(kind) + 1]],
+        next,
       );
   } else if (phase === "beforePick") {
     title.textContent = t("12手前に戻りました", "Twelve moves back");
@@ -2929,8 +3054,8 @@ function renderSlot() {
     } else {
       title.textContent = t("青と赤の辺を探そう", "Find the blue and red edge");
       message.textContent = t(
-        "ペアになる2個を探します。まずは青と赤の辺をタップ。",
-        "Find both pieces. Tap the blue and red edge first.",
+        "下の角の白以外の2色は青と赤。上段で同じ青と赤の辺をタップ。",
+        "The bottom corner has blue and red beside white. Tap the matching blue and red edge on top.",
       );
       meterEl.textContent = t(
         "あと2回 · ドラッグで見回す",
@@ -2942,11 +3067,12 @@ function renderSlot() {
       async () => {
         setBusy(true);
         yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-        await look(0.58, 0.54);
+        await look(slotYaw(plan[0]), slotPitch);
         paint({
           before: run.cube,
           demo: true,
-          focus: corner ? ["BR", target] : [target],
+          focus: [target],
+          breathe: true,
         });
         setBusy(false);
       },
@@ -2955,8 +3081,8 @@ function renderSlot() {
   } else if (phase === "ready") {
     title.textContent = t("8手前と同じ形！", "Back to the eight-move start");
     message.textContent = t(
-      "角が入りました。次は上の辺とペアを作ろう。",
-      "The corner is in. Now pair it with the edge above.",
+      "角が入りました。下の角と同じ青・赤の辺を上に見つけ、ペアを作ろう。",
+      "The corner is in. Find the blue and red edge on top that matches it.",
     );
     action(t("ペアを作ろう", "Make the pair"), resume);
   } else if (phase === "choose" && singleTurns) {
@@ -3008,8 +3134,8 @@ function renderSlot() {
             "Look on top. Two matching colors sit side by side.",
           )
         : t(
-            "今度は白が手前です。もう一度、右の4手で入れます。",
-            "White now faces you. Use the right set again.",
+            "角が上に出たので、ここからは基本の①〜③と同じ。まずは角を入れよう。",
+            "The corner is up! Follow steps ①–③ from here. Start by placing the corner.",
           );
     action(
       gain
@@ -3076,7 +3202,7 @@ function slotControls(a, title, message, meterEl) {
     (slot.yellow && (kind !== "liftYellow" || slot.repeat)) ||
     slot.repeat ||
     inserting ||
-    ["extract", "mirror", "first", "challenge"].includes(kind);
+    ["extract", "edge", "mirror", "first", "challenge"].includes(kind);
   if (slot.yellow) {
     title.textContent = a.setup
       ? a.token.startsWith("y")
@@ -3106,6 +3232,8 @@ function slotControls(a, title, message, meterEl) {
       "あと" + remaining + "回で、ひと組",
       remaining + (remaining === 1 ? " set left" : " sets left"),
     );
+  if (kind === "edge" && a.setup)
+    title.textContent = t("辺が上に出ました！", "Edge lifted!");
   if (!slot.yellow) message.textContent = slotHint(a);
   const progress = slot.yellow
     ? t("上の黄色　", "Yellow on top · ") + a.count + " / 4"
@@ -3200,10 +3328,14 @@ function slotControls(a, title, message, meterEl) {
   const practice = isLive(kind) || kind === "yellowLive" || slot.repeat;
   const cue = {
     pair: t(
-      target + "の相手の角は、" + front + "のセンターから見て左右どちらの下？",
-      "Where is the matching " +
+      "上の" +
         target +
-        " corner below the " +
+        "の辺と組む下の角は、" +
+        front +
+        "のセンターの左下？ 右下？",
+      "Find the bottom corner matching the top " +
+        target +
+        " edge. Is it left or right of the " +
         front +
         " center?",
     ),
@@ -3218,12 +3350,16 @@ function slotControls(a, title, message, meterEl) {
         " center?",
     ),
     extract: t(
-      target + "の白い角を出します。角がある側の4手を選ぼう。",
-      "Free the white " + target + " corner. Which side is it on?",
+      target + "の白い角は正面センターの左下？ 右下？ その側の4手を選ぼう。",
+      "Is the white " +
+        target +
+        " corner below left or right of the front center? Choose that side.",
     ),
     edge: t(
-      target + "の辺を取り出します。辺がある側の4手を選ぼう。",
-      "Free the " + target + " edge. Which side is it on?",
+      target + "の辺は正面センターの左？ 右？ その側の4手で取り出そう。",
+      "Is the " +
+        target +
+        " edge left or right of the front center? Use the set on that side.",
     ),
     lift: t(
       front + "のセンターから見て、中段の黄色は左右どちら？",
@@ -3240,7 +3376,7 @@ function slotControls(a, title, message, meterEl) {
       "Try the left set to lift yellow to the top.",
     );
   else if (choosing && rule && !(slot.yellow && key === "feed")) {
-    if (practice && key !== "up") {
+    if (practice && !["up", "pair", "edge", "extract"].includes(key)) {
       const piece =
         key === "feed" || key === "extract" || key === "edge" || key === "pair"
           ? target + " · "
@@ -3932,6 +4068,8 @@ function restoreProgress(state) {
   state.compared.forEach((key) => compared.add(key));
   $("#twin0 + span").textContent = left;
   $("#twin1 + span").textContent = right;
+  // Older saves could stop on the comparison between corner and mirror.
+  if (slot?.kind === "compare") return beginSlot("mirror");
   $("#stage").classList.toggle("split", isSplit());
   setBusy(false);
   render();
@@ -3939,7 +4077,11 @@ function restoreProgress(state) {
 }
 
 function onScreenLesson() {
-  return slot?.kind === "goal" || rehearsing() || slot?.kind === "skills";
+  return (
+    slot?.kind === "goal" ||
+    rehearsing() ||
+    ["skills", "recap"].includes(slot?.kind)
+  );
 }
 function renderGrip() {
   const grip = $("#grip");

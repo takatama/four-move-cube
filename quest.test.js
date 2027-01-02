@@ -294,6 +294,8 @@ console.log("Daisy center, completed petals and active edge lighting passed");
 import {
   slotPlan,
   slotReferences,
+  slotYaw,
+  slotPitch,
   crossPieces,
   countSlots,
   lessons,
@@ -311,7 +313,7 @@ assert.equal(replaySlot(insert).key, replaySlot(pair).key);
 assert.equal(countSlots(replaySlot(pair)), 1);
 // Compare the projected centers of all 54 colored stickers across the silent change of front.
 function projectedStickers(c, yaw) {
-  const view = projection(375, 410, yaw, 0.47);
+  const view = projection(375, 410, yaw, slotPitch);
   return stickerGeometry
     .map(({ point, normal, position, face }) => {
       const pixel = view.screen(
@@ -329,7 +331,7 @@ for (const name of ["pair", "corner", "mirror", "extract", "recap"]) {
   const i = drill.moves.findIndex((a) => a.sharedFrame);
   assert(i > 0);
   const { token } = drill.moves[i];
-  const yaw = drill.moves[i - 1].side === "right" ? 0.58 : -0.58;
+  const yaw = slotYaw(drill.moves[i - 1]);
   assert.deepEqual(
     projectedStickers(replaySlot(drill, i), yaw),
     projectedStickers(replaySlot(drill, i + 1), rebaseYaw(yaw, token)),
@@ -368,7 +370,20 @@ for (const name of [
     assert.deepEqual([...move.focus].sort(), ["BR", "BRW"]);
 const trapped = slotPlan("edge");
 assert.equal(trapped.initial.locate("BR"), "LF");
-assert.equal(replaySlot(trapped).locate("BR"), "UB");
+assert.equal(replaySlot(trapped, 4).locate("BR"), "UB");
+assert.equal(trapped.moves.length, 5);
+assert.equal(trapped.moves[4].token, "U2");
+assert(trapped.moves[4].setup);
+assert.equal(setsLeft(trapped.moves), 1);
+assert.equal(replaySlot(trapped).key, pair.initial.key);
+assert.equal(replaySlot(trapped).sticker("UF", "F"), pair.initial.center("F"));
+assert.deepEqual(lessons.slice(4, 9), [
+  "recap",
+  "insert",
+  "pair",
+  "corner",
+  "mirror",
+]);
 assert(whiteCrossDone(replaySlot(trapped)));
 for (const side of ["leftPractice", "rightPractice"]) {
   const drill = slotPlan(side);
@@ -711,3 +726,17 @@ assert.deepEqual(played.slice(0, 7), played.slice(7));
 assert.equal(played[0].when, 1.355);
 delete globalThis.window;
 console.log("Effect reset, fallback shafts and cached sound variants passed");
+
+for (const [w, h] of [
+  [320, 220],
+  [375, 410],
+  [390, 380],
+  [667, 260],
+  [844, 320],
+]) {
+  const faces = projection(w, h, -0.72, -0.59).blockFaces();
+  assert.equal(faces.length, 3);
+  assert.equal(new Set(faces.flat().map((p) => p.join())).size, 7);
+  for (const [x, y] of faces.flat()) assert(x > 0 && x < w && y > 0 && y < h);
+  assert.equal(projection(w, h, 0, 0).blockFaces().length, 1);
+}

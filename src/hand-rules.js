@@ -1,5 +1,5 @@
 import { Cube, IS, MIRIS, stickerGeometry } from "./engine/cube.js";
-import { slotPlan } from "./slot-lessons.js";
+import { slotPlan, slotYaw } from "./slot-lessons.js";
 import { yellowPlan } from "./yellow-lessons.js";
 
 export function ruleFor(move) {
@@ -48,12 +48,12 @@ export function handRules(t) {
     pair: rule(
       t("ペアを作る", "Make pair"),
       t(
-        "上の辺の横色を、手前のセンターに合わせます。",
-        "Match the side of the top edge to the front center.",
+        "下の角の白以外の2色を見て、同じ2色の上の辺を探します。横色を正面のセンターに合わせます。",
+        "Find the top edge with the two nonwhite colors of the bottom corner. Match its side to the front center.",
       ),
       t(
-        "角が左下なら左の4手、右下なら右の4手。",
-        "Matching corner below left? Left set. Below right? Right set.",
+        "正面のセンターから見て、角が左下なら左の4手、右下なら右の4手。",
+        "Use the left set if the corner is below left of the front center, the right set if below right.",
       ),
       under,
       underR,
@@ -77,8 +77,8 @@ export function handRules(t) {
         "Bring the trapped corner to the lower front.",
       ),
       t(
-        "角が左下なら左の4手、右下なら右の4手。",
-        "Use the set on the trapped corner’s side.",
+        "正面のセンターから見て、角が左下なら左の4手、右下なら右の4手。",
+        "Use the left or right set according to which side of the front center the trapped corner is on.",
       ),
       under,
       underR,
@@ -91,8 +91,8 @@ export function handRules(t) {
         "Bring the trapped edge to the middle in front.",
       ),
       t(
-        "辺が左なら左の4手、右なら右の4手。",
-        "Use the set on the trapped edge’s side.",
+        "正面のセンターより辺が左なら左の4手、右なら右の4手。",
+        "Find the edge beside the front center. Use the set on that side.",
       ),
       t("辺が左", "Edge on left"),
       t("辺が右", "Edge on right"),
@@ -204,6 +204,10 @@ export function comparisonCue(key, initial, side) {
   return {
     center: initial.center("F"),
     piece: initial.piece(positions[key]),
-    yaw: left ? -0.48 : 0.48,
+    yaw: ["lift", "feed"].includes(key)
+      ? left
+        ? -0.48
+        : 0.48
+      : slotYaw({ side }),
   };
 }

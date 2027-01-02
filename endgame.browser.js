@@ -119,6 +119,7 @@ async function through() {
     requestAnimationFrame(checkCelebration);
   });
   const seen = new Set();
+  let previewed = false;
   let cross,
     resumed = false;
   for (let i = 0; i < 200; i++) {
@@ -160,7 +161,9 @@ async function through() {
       return { title, card, tag, text, cube };
     });
     if (state.title === "White cross complete!") cross = state.cube;
+    if (state.title === "Three steps to a slot") previewed = true;
     if (state.title === "Pick your first slot") {
+      assert(previewed);
       assert(cross);
       assert.equal(state.cube, cross);
       resumed = true;

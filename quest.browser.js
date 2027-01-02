@@ -221,7 +221,7 @@ try {
     await snap(i + "end");
     await click("#actions button");
   }
-  assert.match(await page.innerText("#message"), /2×2/);
+  assert.match(await page.innerText("#message"), /2×2×2/);
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
@@ -361,6 +361,54 @@ try {
   await click("#handGuide .back");
   await page.waitForSelector('main[aria-busy="false"]');
 
+  await click("#tag button");
+  await click('[data-lesson="recap"]');
+  await snap("previewSteps");
+  await click("#actions button");
+  await page.waitForSelector('main[aria-busy="false"]');
+  assert.match(await page.innerText("#actions"), /Rewind four/);
+  await click("#actions button");
+  await page.waitForSelector('main[aria-busy="true"]');
+  assert.match(await page.innerText("#title"), /Rewinding/);
+  assert(await page.locator("#meter .rewind-icon").isVisible());
+  assert.doesNotMatch(await page.innerText("#meter"), /↶/);
+  await page.waitForSelector('main[aria-busy="false"]');
+  await snap("afterRewind");
+  const canvasContent = () =>
+    page.locator("#stage > canvas").evaluate((c) => c.toDataURL());
+  const initialImage = await canvasContent();
+  await page.waitForFunction(
+    (image) => document.querySelector("#stage > canvas").toDataURL() !== image,
+    initialImage,
+    { timeout: 5000 },
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  const still = await canvasContent();
+  await page.waitForTimeout(260);
+  assert.equal(still === (await canvasContent()), true);
+  await click("#tag button");
+  await click('[data-lesson="pair"]');
+  for (const [width, height] of [
+    [320, 510],
+    [375, 740],
+    [390, 720],
+    [667, 320],
+    [844, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await snap("pair-step-" + width);
+    assert(
+      await page
+        .locator("#slotSteps")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    );
+  }
   assert.deepEqual(errors, []);
   console.log("Quest browser walkthrough passed");
 } finally {

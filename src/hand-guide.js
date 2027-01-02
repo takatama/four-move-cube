@@ -1,4 +1,5 @@
 import { examplesFor, handRules, comparisonCue } from "./hand-rules.js";
+import { slotPitch } from "./slot-lessons.js";
 import { draw } from "./view.js";
 
 export function createHandGuide(t, reduced, playSnap) {
@@ -53,7 +54,7 @@ export function createHandGuide(t, reduced, playSnap) {
           hand: side === "left" ? t("左", "Left") : t("右", "Right"),
         },
         cue.yaw * angle,
-        key === "lift" || key === "feed" ? 0.58 : 0.39,
+        key === "lift" || key === "feed" ? 0.58 : slotPitch,
         progress,
       );
     });
