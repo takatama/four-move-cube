@@ -488,7 +488,7 @@ try {
       .first()
       .click();
     await ready();
-    await click("#map");
+    await click("#tag button");
     await page
       .locator("#list button")
       .filter({ hasText: /反対側でやってみよう|Try the other side/ })

@@ -241,6 +241,7 @@ try {
     await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
     await page.goto("http://localhost/" + lang + "/quest/");
     await click("#map");
+    await click("#drills summary");
     await page
       .getByRole("button", { name: /練習 · 白十字|Practice · White cross/ })
       .click();

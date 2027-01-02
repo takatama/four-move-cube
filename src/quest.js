@@ -71,7 +71,13 @@ import {
 } from "./engine/conditions.js";
 import { projection } from "./quest-touch.js";
 import { createEffects } from "./quest-effects.js";
-import { Cube, IS, stickerGeometry, inverse } from "./engine/cube.js";
+import {
+  journey,
+  recordBoard,
+  progressAt,
+  guidedStep,
+} from "./quest-journey.js";
+import { Cube, IS, MIRIS, stickerGeometry, inverse } from "./engine/cube.js";
 
 const $ = (s) => document.querySelector(s);
 const en = document.documentElement.lang === "en";
@@ -193,7 +199,10 @@ const right = t("右の4手", "Right"),
 const canvas = $("canvas"),
   dialog = $("dialog");
 const storageKey = "four.quest.v1";
-let saving = true;
+let hideStatus = false;
+let saving = true,
+  session = journey();
+const achieved = new Set();
 const effects = createEffects();
 let spread = 0,
   ghost = 1,
@@ -315,7 +324,10 @@ const isTurn = () =>
   slot?.phase === "turn" || level < 3 || [5, 6, 8, 9].includes(level);
 function start(i, c, lesson = "goal", persist = true) {
   saving = persist;
-  if (!c) through = false;
+  if (!c) {
+    through = false;
+    session = journey();
+  }
   preview = null;
   late = null;
   delete $("#stage").dataset.card;
@@ -387,6 +399,7 @@ function setBusy(value) {
   $("#dock").inert = value;
   $("#meter").inert = value;
   $("#map").disabled = value;
+  $("#guideToggle").disabled = value;
   $("#grip").disabled = value;
   if (!value) {
     saveProgress();
@@ -519,14 +532,15 @@ canvas.onpointerdown = (e) => {
             Math.hypot(a - x, b - y) <
             Math.max(24, Math.min(rect.width, rect.height) * 0.095),
         ));
-  const inspect =
-    usesSkill() ||
-    picking() ||
-    preview ||
-    done ||
-    (manualSetup(plan[run.count]) && slot.help !== 2) ||
-    (!isTurn() && !exploring()) ||
-    (!p && !near);
+  const inspect = session.free
+    ? !p || done
+    : usesSkill() ||
+      picking() ||
+      preview ||
+      done ||
+      (manualSetup(plan[run.count]) && slot.help !== 2) ||
+      (!isTurn() && !exploring()) ||
+      (!p && !near);
   setBusy(true);
   drag = {
     x: e.clientX,
@@ -562,6 +576,14 @@ async function release(e) {
   const dx = e.clientX - d.x,
     dy = e.clientY - d.y,
     swipe = Math.hypot(dx, dy) >= 14;
+  if (session.free) {
+    setBusy(false);
+    if (!d.inspect && swipe && e.type === "pointerup") {
+      const token = d.cam.choose(d.p, dx, dy, "explore");
+      if (token) return soloTurn([token]);
+    }
+    return;
+  }
   if (picking()) {
     setBusy(false);
     if (e.type !== "pointerup" || d.moved || swipe || !d.p) return;
@@ -718,7 +740,7 @@ function paint(b = beat(nextMove()), progress = 0) {
       });
   }
   b = { ...b, effects, spread, ghost, party };
-  draw(canvas, b, yaw, pitch, progress);
+  draw(canvas, b, yaw, pitch, progress, !session.free);
   if (slot?.kind === "goal" && !b.separation) outlineBlock();
   compass(b, progress);
 }
@@ -999,7 +1021,7 @@ function gripControls(a) {
     const btn = button(
       "#stage",
       "",
-      () => turnCube(token),
+      () => (session.free ? soloTurn([token]) : turnCube(token)),
       "grip-control " + side,
     );
     if (daisy() || free()) {
@@ -1578,6 +1600,22 @@ function render() {
   cancelAnimationFrame(breathingFrame);
   $("#slotSteps").hidden = true;
   tour?.abort();
+  if (through && !onScreenLesson() && !late?.demo) {
+    recordBoard(session, run.cube);
+    for (const { rank } of session.checkpoints)
+      achieved.add(rank <= 3 ? rank : rank === 4 ? 3 : rank - 1);
+  }
+  if (done && !through) {
+    if (daisy()) achieved.add(1);
+    if (cross()) achieved.add(2);
+    if (isLive(slot?.kind)) achieved.add(level === 11 ? 3 : 4);
+    if (slot?.kind === "yellowLive") achieved.add(5);
+    if (late) achieved.add(late.n);
+  }
+  const toggle = $("#guideToggle");
+  toggle.hidden = !through;
+  toggle.textContent = t("ガイド: ", "Guide: ") + (session.free ? "OFF" : "ON");
+  toggle.setAttribute("aria-pressed", String(!session.free));
   renderGrip();
   if (!busy) saveProgress();
   document.querySelectorAll(".grip-control").forEach((el) => el.remove());
@@ -1622,6 +1660,7 @@ function render() {
           "  ·  0" +
           (cross() ? 2 : 1) +
           " / 08";
+  if (session.free) return renderSolo();
   if (late) return renderLate();
   if (preview) {
     $("#toast").textContent = preview.intro
@@ -1678,100 +1717,152 @@ $("#brand").textContent = t("4手メソッド", "Four Moves");
 $("#map").textContent = t("地図 ☰", "Map ☰");
 $("#map").onclick = () => {
   if (busy) return;
-  $("dialog h2").textContent = t("8つのゴール", "Eight goals");
-  $("#list").replaceChildren();
-  order.forEach((i) =>
-    button(
-      "#list",
-      (i === 5
-        ? "01　"
-        : i === 6
-          ? "02　"
-          : i === 11
-            ? "03　"
-            : i === 12
-              ? "04　"
-              : i === 13
-                ? "05　"
-                : "") + names[i],
-      () => {
-        dialog.close();
+  $("dialog h2").textContent = t("クエストの地図", "Quest map");
+  const list = $("#list");
+  list.replaceChildren();
+  const group = (tag, label, parent = list) => {
+    const el = document.createElement(tag);
+    el.textContent = label;
+    parent.append(el);
+    return el;
+  };
+  const section = (id) => {
+    const el = group("div", "");
+    el.id = id;
+    return "#" + id;
+  };
+  const leave = (fn) => () => {
+    dialog.close();
+    fn();
+  };
+  group("strong", t("通しでそろえる", "Solve all six faces"));
+  const modes = section("modes");
+  for (const off of [true, false]) {
+    const box = group("div", "", $(modes));
+    box.id = off ? "soloRun" : "guidedRun";
+    group(
+      "b",
+      off ? t("自由モード", "Free mode") : t("ガイド付き通し", "Guided quest"),
+      box,
+    );
+    for (const fresh of [false, true]) {
+      const el = button(
+        "#" + box.id,
+        fresh
+          ? t("新しく混ぜる", "New scramble")
+          : t("今の盤面から", "Current cube"),
+        leave(() => {
+          if (fresh) newJourney(off);
+          else if (!through || session.free !== off) switchGuide(off);
+        }),
+        fresh ? "" : "continue",
+      );
+      el.dataset.start = fresh ? "new" : "current";
+    }
+  }
+  const settings = group(
+    "label",
+    t("自由モードで達成状況を表示", "Show progress in free mode"),
+  );
+  const status = document.createElement("input");
+  status.type = "checkbox";
+  status.id = "showStatus";
+  status.checked = !hideStatus;
+  settings.prepend(status);
+  status.onchange = () => {
+    hideStatus = !status.checked;
+    if (session.free) render();
+    else saveProgress();
+  };
+  group("strong", t("ステップ別に学ぶ", "Learn by step"));
+  const steps = section("steps");
+  const current =
+    through && session.free
+      ? progressAt(run.cube).step
+      : (late?.n ?? [5, 6, 11, 12, 13].indexOf(level) + 1);
+  milestones.forEach((name, k) => {
+    const n = k + 1,
+      i = [5, 6, 11, 12, 13][k];
+    const btn = button(
+      steps,
+      "0" + n + "　" + name,
+      leave(() => {
         if (i === 13 && slot?.kind === "challenge" && done)
           savedCross = run.cube;
-        start(i);
-      },
-      i === level ? "current" : "",
-    ),
-  );
-  for (const n of [6, 7, 8])
-    button(
-      "#list",
-      "0" + n + "　" + milestones[n - 1],
-      () => {
-        dialog.close();
         through = false;
-        launch(n);
-      },
-      late?.n === n ? "current" : "",
+        session = journey();
+        if (i) start(i);
+        else launch(n);
+      }),
+      current === n || (level === k + 8 && k < 2) ? "current" : "",
+    );
+    btn.dataset.step = n;
+    if (btn.classList.contains("current"))
+      btn.setAttribute("aria-current", "step");
+    if (achieved.has(n)) {
+      btn.classList.add("achieved");
+      btn.ariaLabel = btn.textContent + t(" 達成済み", " completed");
+    }
+  });
+  const more = group("details", "");
+  group(
+    "summary",
+    t("はじめの発見・個別練習", "Introductions and drills"),
+    more,
+  );
+  more.id = "drills";
+  for (const i of [0, 1, 2, 3, 4, 8, 9])
+    button(
+      "#drills",
+      names[i],
+      leave(() => start(i)),
+      i === level ? "current" : "",
     );
   button(
+    "#drills",
+    t("実践 · 最初のスロット", "Practice · First slot"),
+    leave(() => start(11, undefined, "first")),
+  );
+  group("strong", t("自分のキューブとツール", "Your cube and tools"));
+  const tools = section("mapTools");
+  group("a", t("手元をスキャン", "Scan my cube"), $(tools)).href = "../scan/";
+  button(tools, t("展開図で照合", "Check cube net"), leave(showCubeCheck));
+  button(
     "#list",
-    t("通しクエスト · 6面に挑戦", "Full quest · All six faces"),
+    t("進捗をリセット", "Reset progress"),
     () => {
-      dialog.close();
-      fullQuest();
-    },
-    "full-run",
-  );
-  button(
-    "#list",
-    t("自分のキューブをスキャン", "Scan my cube"),
-    () => (location.href = "../scan/"),
-  );
-  if (slot) addLessonLinks();
-  else {
-    const jump = button(
-      "#list",
-      t("03 · 実践だけ練習する", "03 · Practice a slot"),
-      () => {
-        dialog.close();
-        start(11, undefined, "first");
-      },
-    );
-    $("#list").children[order.indexOf(11)].after(jump);
-  }
-  milestones.slice(3).forEach((name, i) => {
-    const link = document.createElement("a");
-    link.href = "../learn/?scene=" + ["21-intro", "47", "55", "65", "81"][i];
-    link.textContent =
-      "0" + (i + 4) + "　" + name + t("　· アニメへ", " · Lesson");
-    $("#list").append(link);
-  });
-  button("#list", t("展開図で照合", "Check cube net"), () => {
-    dialog.close();
-    showCubeCheck();
-  });
-  button("#list", t("進捗をリセット", "Reset progress"), () => {
-    if (
-      !window.confirm(
-        t(
-          "保存したクエストの進捗を消して、最初から始めますか？",
-          "Clear saved quest progress and start over?",
-        ),
+      if (
+        !window.confirm(
+          t(
+            "保存したクエストの進捗を消して、最初から始めますか？",
+            "Clear saved quest progress and start over?",
+          ),
+        )
       )
-    )
-      return;
-    dialog.close();
-    savedCross = yellowBoard = undefined;
-    completedLessons.clear();
-    compared.clear();
-    singleTurns = false;
-    start(0);
-    try {
-      localStorage.removeItem(storageKey);
-    } catch {}
-  });
+        return;
+      dialog.close();
+      savedCross = yellowBoard = undefined;
+      completedLessons.clear();
+      achieved.clear();
+      hideStatus = false;
+      compared.clear();
+      singleTurns = false;
+      start(0);
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {}
+    },
+    "reset-progress",
+  );
+  const links = group("nav", "");
+  for (const [path, label] of [
+    ["", t("60秒体験", "Try it")],
+    ["learn/", t("アニメで学ぶ", "Learn")],
+    ["practice/", t("手順ナビ", "Practice")],
+  ])
+    group("a", label, links).href = "../" + path;
   dialog.showModal();
+  dialog.scrollTop = 0;
 };
 function soundLabel() {
   $("#sound").textContent = t("音 ", "Sound ") + (muted() ? "OFF" : "ON");
@@ -3907,14 +3998,248 @@ function renderLate() {
     tool(t("やり直す", "Restart"), () => launch(n, c, late.practice));
   paint();
 }
-function fullQuest(c = practiceBoard()) {
+function journeyCube() {
+  return through && onScreenLesson() && savedCross ? savedCross : run.cube;
+}
+function newJourney(off) {
+  session = journey();
+  const c = practiceBoard();
+  if (off) startSolo(c);
+  else fullQuest(c);
+}
+function switchGuide(off) {
+  const c = journeyCube();
+  if (off) {
+    // Preserve even a partially played set when inspecting the same position.
+    if (through && !onScreenLesson()) session.resume = snapshot();
+    else if (!through) session = journey();
+    if (session.last !== c.key) session.undo = [];
+    return startSolo(c);
+  }
+  const prior = session.resume;
+  session.free = false;
+  session.last = c.key;
+  delete session.resume;
+  if (prior?.cube === c.key) return restoreProgress({ ...prior, session });
+  const { c: oriented, step } = progressAt(c);
+  const next = step >= 7 && ["W", "Y"].includes(c.center("U")) ? c : oriented;
+  fullQuest(next, true);
+  if (next.key !== c.key)
+    $("#toast").textContent = t("黄を上に持ち替えよう", "Hold yellow on top");
+}
+$("#guideToggle").onclick = () => {
+  if (!busy) switchGuide(!session.free);
+};
+function startSolo(c) {
+  tour?.abort();
+  saving = through = session.free = true;
+  slot = late = selected = preview = null;
+  level = 17;
+  ghost = 1;
+  chapter = spread = party = 0;
+  plan = [];
+  wrong = toast = "";
+  hint = false;
+  yaw = 0.38;
+  pitch = 0.36;
+  run = new Attempt(c);
+  done = finalCornersDone(c);
+  delete $("#stage").dataset.card;
+  $("#stage").classList.remove("split");
+  render();
+}
+function rankName(rank) {
+  if (rank === 0) return t("自力で6面に挑戦", "Solve at your own pace");
+  if (rank >= 3 && rank <= 5)
+    return t("スロット ", "Slots ") + (rank - 2) + "/3";
+  return milestones[rank <= 2 ? rank - 1 : rank - 2];
+}
+async function soloTurn(tokens, undo = false) {
+  if (busy) return;
+  setBusy(true);
+  const before = run.cube;
+  try {
+    await look(0.38, 0.36);
+    let c = before;
+    for (const [j, token] of tokens.entries()) {
+      const b = {
+        before: c,
+        focus: [],
+        demo: true,
+        token,
+        j,
+        grip: /^[xyz]/.test(token),
+      };
+      const ms = token.endsWith("2") ? 395 : 265;
+      playSnap(b, reduced.matches ? 0 : ms * 0.94);
+      await animate(ms, (k) => paint(b, k));
+      c = c.turn(token);
+    }
+    if (undo) session.undo.pop();
+    else session.undo.push(tokens);
+    run = new Attempt(c);
+    done = finalCornersDone(c);
+    hint = false;
+    render();
+    if (done) {
+      celebrate();
+      if (!reduced.matches)
+        await animate(1600, (k) => {
+          party = k;
+          paint();
+        });
+      party = 0;
+      paint();
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+function renderSolo() {
+  const { rank } = progressAt(run.cube);
+  $("#tag").textContent = t("自由モード", "Free mode");
+  $("#title").textContent = done
+    ? t("6面完成！", "All six sides!")
+    : rankName(hideStatus ? 0 : rank);
+  const checkpoint = session.checkpoints.reduce(
+    (best, p) => (!best || p.rank > best.rank ? p : best),
+    null,
+  );
+  const behind = !hideStatus && checkpoint && rank < checkpoint.rank;
+  const msg = $("#message");
+  const actions = $("#actions");
+  actions.className = "solo-actions";
+  msg.textContent = "";
+  if (!done) {
+    gripControls();
+    if (behind) {
+      msg.textContent = t(
+        rankName(checkpoint.rank) + "が崩れました。続けてもOK。",
+        rankName(checkpoint.rank) + " changed. Keep going or restore.",
+      );
+      button("#meter", t("直前の記録に戻す", "Restore checkpoint"), () => {
+        session.undo = [];
+        startSolo(Cube.fromKey(checkpoint.cube));
+      }).id = "restoreCheckpoint";
+    }
+    if (hint) {
+      const cues = t(
+        [
+          "白い辺を黄センターの周りに集めよう。",
+          "白い辺の横色とセンターを見比べよう。",
+          "白い角と同じ2色を持つ辺を探そう。",
+          "空いた場所に入る白い角を探そう。",
+          "黄色の辺を探して、上に空きを作ろう。",
+          "上段の辺と横のセンターを見比べよう。",
+          "角の3色と周りの色を見比べよう。",
+          "向きの違う角に共通の面があるかな？",
+        ],
+        [
+          "Gather white edges around yellow.",
+          "Compare each white edge with its side center.",
+          "Find the edge that shares a white corner’s two colors.",
+          "Find a white corner for an open slot.",
+          "Make room above a yellow edge.",
+          "Compare top edges with the side centers.",
+          "Compare corner colors with their neighbors.",
+          "Do the twisted corners share a face?",
+        ],
+      );
+      const n = guidedStep(run.cube, session);
+      msg.textContent = milestones[n - 1] + " · " + cues[n - 1];
+    } else if (!behind)
+      msg.textContent = t(
+        "列をスワイプ · 周りをドラッグして観察",
+        "Swipe a row · Drag outside to look around",
+      );
+    if (session.palette) {
+      actions.classList.add("palette");
+      for (const token of [
+        "U",
+        "U'",
+        "D",
+        "D'",
+        "Dw",
+        "Dw'",
+        "F",
+        "F'",
+        "F2",
+        "R",
+        "R'",
+        "R2",
+        "L",
+        "L'",
+        "L2",
+        "B",
+        "B'",
+        "B2",
+      ]) {
+        const b = action(token, () => soloTurn([token]), "turn");
+        b.dataset.move = token;
+        b.title = labels[token];
+        b.ariaLabel = token + " · " + labels[token];
+      }
+    } else {
+      for (const [side, label, set] of [
+        ["left", t("左の4手", "Left set"), MIRIS],
+        ["right", t("右の4手", "Right set"), IS],
+      ]) {
+        action(label, () => soloTurn(set), "skill").dataset.side = side;
+      }
+      for (const token of ["U", "U'", "F2"])
+        action(labels[token], () => soloTurn([token]), "turn").dataset.move =
+          token;
+    }
+    const clue = tool(t("ヒント", "Hint"), () => {
+      hint = !hint;
+      render();
+    });
+    clue.id = "soloHint";
+    clue.setAttribute("aria-pressed", String(hint));
+    clue.insertAdjacentHTML(
+      "afterbegin",
+      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 17h6c0-4 4-4 4-9a7 7 0 0 0-14 0c0 5 4 5 4 9Zm0 3h6m-5 3h4"/></svg>',
+    );
+    tool(t("上下反転", "Flip"), () => soloTurn(["x2"])).dataset.move = "x2";
+    tool(session.palette ? t("4手へ", "Sets") : t("一手ずつ", "Turns"), () => {
+      session.palette = !session.palette;
+      render();
+    }).id = "palette";
+    tool(t("正面", "View"), async () => {
+      setBusy(true);
+      await look(0.38, 0.36);
+      setBusy(false);
+    }).id = "resetView";
+  } else {
+    msg.textContent = t(
+      "最後の一手まで、自分でそろえました。",
+      "You made the final move. All six faces match.",
+    );
+    action(t("新しく混ぜて再挑戦", "Try a new scramble"), () =>
+      newJourney(true),
+    ).id = "replay";
+  }
+  const undo = tool(t("戻す", "Undo"), () =>
+    soloTurn(inverse(session.undo.at(-1)), true),
+  );
+  undo.disabled = !session.undo.length;
+  undo.id = "soloUndo";
+  paint();
+}
+
+function fullQuest(c, rejoin = false) {
+  if (!through || !c) session = journey();
+  c ??= practiceBoard();
+  spread = party = 0;
+  ghost = 1;
+  $("#stage").classList.remove("split");
   saving = true;
   through = true;
   late = null;
   preview = null;
   delete $("#stage").dataset.card;
-  c = yellowTop(c);
-  const n = entry(c);
+  if (!rejoin) c = yellowTop(c);
+  const n = rejoin ? guidedStep(c, session) : entry(c);
   if (n < 3) return start(n === 1 ? 8 : 9, c);
   if (n <= 4) {
     savedCross = c;
@@ -3954,42 +4279,46 @@ function compass(b, progress) {
 }
 // Record settled cards and turns. A reload during an animation resumes at
 // the preceding decision, including its undo history.
+function snapshot() {
+  return {
+    achieved: [...achieved],
+    level,
+    through,
+    done,
+    chapter,
+    spread,
+    ghost,
+    yaw,
+    pitch,
+    selected,
+    hint,
+    buttonsOpen,
+    assists,
+    singleTurns,
+    initial: run.initial.key,
+    history: run.history.map((cube) => cube.key),
+    tokens: run.tokens,
+    cube: run.cube.key,
+    savedCross: savedCross?.key,
+    yellowBoard: yellowBoard?.key,
+    completed: [...completedLessons],
+    compared: [...compared],
+    plan: level < 3 ? undefined : plan,
+    preview: preview && { ...preview, cube: preview.cube.key },
+    slot: slot && {
+      ...slot,
+      example: slot.example?.key,
+      caption: undefined,
+    },
+    late: late && { ...late, c: late.c.key, cards: undefined },
+  };
+}
 function saveProgress() {
   if (!saving || !run) return;
   try {
     localStorage.setItem(
       storageKey,
-      JSON.stringify({
-        level,
-        through,
-        done,
-        chapter,
-        spread,
-        ghost,
-        yaw,
-        pitch,
-        selected,
-        hint,
-        buttonsOpen,
-        assists,
-        singleTurns,
-        initial: run.initial.key,
-        history: run.history.map((cube) => cube.key),
-        tokens: run.tokens,
-        cube: run.cube.key,
-        savedCross: savedCross?.key,
-        yellowBoard: yellowBoard?.key,
-        completed: [...completedLessons],
-        compared: [...compared],
-        plan: level < 3 ? undefined : plan,
-        preview: preview && { ...preview, cube: preview.cube.key },
-        slot: slot && {
-          ...slot,
-          example: slot.example?.key,
-          caption: undefined,
-        },
-        late: late && { ...late, c: late.c.key, cards: undefined },
-      }),
+      JSON.stringify({ ...snapshot(), session, hideStatus }),
     );
     const url = new URL(location.href);
     if (url.searchParams.has("cube")) {
@@ -3999,6 +4328,9 @@ function saveProgress() {
   } catch {}
 }
 function restoreProgress(state) {
+  session = state.session ?? journey();
+  hideStatus = state.hideStatus ?? hideStatus;
+  for (const n of state.achieved ?? []) achieved.add(n);
   const cube = (key) => (key ? Cube.fromKey(key) : undefined);
   // Older saves placed a separate corner quiz immediately after the cross.
   if (state.level === 10) {
@@ -4009,7 +4341,7 @@ function restoreProgress(state) {
     yellowBoard = cube(state.yellowBoard);
     return start(11, cube(state.cube));
   }
-  if (!order.includes(state.level) && ![14, 15, 16].includes(state.level))
+  if (!order.includes(state.level) && ![14, 15, 16, 17].includes(state.level))
     throw Error("Unknown quest step");
   const restored = new Attempt(cube(state.initial));
   restored.history = state.history.map((key) => Cube.fromKey(key));

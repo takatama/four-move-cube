@@ -740,3 +740,28 @@ for (const [w, h] of [
   for (const [x, y] of faces.flat()) assert(x > 0 && x < w && y > 0 && y < h);
   assert.equal(projection(w, h, 0, 0).blockFaces().length, 1);
 }
+
+import {
+  journey,
+  progressAt,
+  recordBoard,
+  guidedStep,
+} from "./src/quest-journey.js";
+for (let seed = 0; seed < 50; seed++) {
+  const session = journey();
+  const initial = board(seed);
+  const daisy = initial.apply(guide(initial, false).map((a) => a.token));
+  recordBoard(session, daisy);
+  recordBoard(session, daisy.turn("y"));
+  assert.equal(session.checkpoints.length, 1);
+  assert.equal(session.checkpoints[0].cube, daisy.key);
+  let c = daisy;
+  for (const a of guide(daisy, true)) {
+    assert.equal(guidedStep(c, session), 2);
+    c = c.turn(a.token);
+  }
+  recordBoard(session, c);
+  assert.equal(progressAt(c.turn("x2")).rank, progressAt(c).rank);
+  assert.equal(guidedStep(c.turn("F"), session), 2);
+}
+assert.equal(progressAt(new Cube()).rank, 9);

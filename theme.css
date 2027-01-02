@@ -796,3 +796,16 @@ body[data-page] :is(.font-serif-jp, h1, h2, .brand) {
     height: calc(100svh - 145px);
   }
 }
+.sitebar {
+  gap: clamp(5px, 2vw, 22px);
+  white-space: nowrap;
+}
+[data-page="trailer"] .sitebar {
+  gap: min(2vw, 10px);
+}
+@media (max-width: 360px) {
+  .sitebar {
+    font-size: 10.5px;
+    letter-spacing: 0;
+  }
+}
