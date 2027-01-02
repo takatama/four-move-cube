@@ -2,6 +2,7 @@ import { attention, lit } from "./direction.js";
 import * as T from "three";
 
 import {
+  blockOffset,
   palette,
   CUBIE_SPACING,
   SURFACE,
@@ -274,7 +275,8 @@ function studio() {
     if (surface.width !== width || surface.height !== height)
       renderer.setSize(width, height, false);
     camera.aspect = w / h;
-    camera.position.z = cameraDistance(camera.aspect, b.demo);
+    camera.position.z =
+      cameraDistance(camera.aspect, b.demo) + (b.separation || 0) * 2;
     camera.updateProjectionMatrix();
     root.rotation.set(pitch, -yaw, 0, "XYZ");
     const move = b.token && moveGeometry(b.token);
@@ -334,6 +336,8 @@ function studio() {
       obj.position
         .set(...point)
         .multiplyScalar(CUBIE_SPACING * (1 + 0.087 * lift));
+      if (b.separation)
+        obj.position.add(V(...blockOffset(point, b.separation)));
       obj.rotation.set(0, 0, 0);
       if (t && move?.includes(point)) {
         const axis = V().setComponent(move.axis, 1);

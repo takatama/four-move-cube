@@ -70,7 +70,7 @@ try {
   assert.match(await page.innerText("h1"), /あと3手/);
   await click("#tools button");
   assert.match(await page.innerText("h1"), /あと4手/);
-  for (const i of [0, 1, 2, 3, 4, 5, 8, 6, 9, 10]) {
+  for (const i of [0, 1, 2, 3, 4, 5, 8, 6, 9]) {
     await snap(i);
     if ([5, 6, 8, 9].includes(i)) {
       assert.match(await page.innerText("h1"), /デイジー|白十字/);
@@ -80,6 +80,15 @@ try {
         assert.match(await page.innerText("#message"), /クリア/);
       }
       await click("#actions button");
+      if (i === 6) {
+        // The learner's own daisy can have no matching side at all.
+        const first = await page.getAttribute("#stage", "data-turn");
+        assert.match(first, /^(F2|Dw[2']?)$/);
+        assert.match(
+          await page.innerText("#message"),
+          first === "F2" ? /同じ色/ : /違うので/,
+        );
+      }
       if (i === 5) {
         const stage = page.locator("#stage");
         const mode = () => stage.getAttribute("data-mode");
@@ -99,6 +108,11 @@ try {
         await snap("left-search");
         await tapAt(0.48 - 137 * 0.015, 0.48, [-1.51, 1, 0]);
         assert.match(await page.innerText("h1"), /緑/);
+        assert.match(await page.innerText("#message"), /中段/);
+        await click(".grip-control.left");
+        await click(".grip-control.right");
+        assert.equal(await mode(), "turn");
+        assert(await page.locator("#tools button").first().isDisabled());
         await page.getByText("やり直す", { exact: true }).click();
         await click("#actions button");
         await swipe(0.5, 0.55, 0, -150);
@@ -121,6 +135,16 @@ try {
         const state = () =>
           page.evaluate(() => JSON.parse(localStorage["four.quest.v1"]));
         const before = await state();
+        if (i === 8) {
+          await page.emulateMedia({ reducedMotion: "no-preference" });
+          await page.evaluate(() => {
+            document.querySelector(".grip-control.left").click();
+            document.querySelector(".grip-control.right").click();
+          });
+          await page.waitForSelector('main[aria-busy="false"]');
+          assert.equal((await state()).cube, before.cube);
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
         await click(".grip-control.left");
         assert.equal(
           (await state()).cube,
@@ -145,19 +169,34 @@ try {
       await snap("axis");
       await swipe(0.5, 0.5, 100, 70);
       await snap("axis2");
+      await click(".center-color[data-color=R]");
+      assert.match(await page.innerText("#message"), /軸/);
+      await click(".center-color[data-color=G]");
+      assert.match(await page.innerText("h1"), /緑/);
+      await page.reload();
+      assert.match(await page.innerText("h1"), /緑/);
       await click("#actions button");
       await snap("ghost");
       await swipe(0.5, 0.4, -50, 0);
       await click("#actions .primary");
       await snap("blue");
     }
-    if ([3, 4, 10].includes(i)) {
+    if (i === 4) {
+      assert.match(await page.innerText("h1"), /角/);
+      await click("#actions button:nth-child(3)");
       await click("#actions button");
-      await click(
-        i === 10
-          ? "#actions button:nth-child(3)"
-          : "#actions button:nth-child(2)",
-      );
+      assert.match(await page.innerText("#message"), /両端/);
+      const rect = await page.locator("#stage > canvas").boundingBox();
+      const [x, y] = projection(rect.width, rect.height, 0.48, 0.48).screen([
+        0, 1, 1.51,
+      ]);
+      await page.mouse.click(rect.x + x, rect.y + y);
+      assert.match(await page.innerText("#message"), /両端.*角.*1個/);
+      await click("#actions button:nth-child(2)");
+      assert.match(await page.innerText("h1"), /角は3色、辺は2色/);
+    } else if (i === 3) {
+      await click("#actions button");
+      await click("#actions button:nth-child(2)");
     } else {
       let n = 0;
       while (
@@ -182,6 +221,7 @@ try {
     await snap(i + "end");
     await click("#actions button");
   }
+  assert.match(await page.innerText("#message"), /2×2/);
   await click("#map");
   assert.match(await page.innerText("#tag"), /03 \/ 08/);
   await snap("map");
@@ -256,6 +296,33 @@ try {
         /[ぁ-ヺ一-龯]/,
       );
   }
+  // Watching the tour is optional, even with full animation.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("#map");
+  await page.locator("#list button").filter({ hasText: /^02/ }).first().click();
+  assert.equal(await page.getAttribute("main", "aria-busy"), "false");
+  await click("#actions button");
+  assert.equal(await page.getAttribute("#stage", "data-turn"), "F2");
+  await snap("skipCrossTour");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (
+    let i = 0;
+    i < 16 && !/3 \/ 4/.test(await page.innerText("#meter"));
+    i++
+  ) {
+    await click("#actions button");
+  }
+  while ((await page.getAttribute("#stage", "data-turn")) !== "F2") {
+    assert.match(await page.innerText("#meter"), /3 \/ 4/);
+    await click("#actions button");
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await click("#actions button");
+  await page.waitForSelector('body[data-scene="won"]');
+  assert.equal(await page.getAttribute("main", "aria-busy"), "false");
+  await click("#actions button");
+  await snap("skipCompletedCross");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   // A settled move, including its Undo, crosses both a reload and locale change.
   await page.evaluate(() => localStorage.removeItem("four.quest.v1"));
   await page.goto("http://localhost/ja/quest/");
@@ -278,6 +345,16 @@ try {
   await click("#map");
   await page.locator("#list button").filter({ hasText: /^03/ }).first().click();
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const name of ["base", "pair", "slot", "right"]) {
+    await click("#actions button");
+    await page.waitForSelector('main[aria-busy="false"]');
+    await snap("intro-" + name);
+  }
+  await click("#actions button");
+  await page.waitForSelector('main[aria-busy="false"]');
+  assert.match(await page.innerText("#meter"), /1 \/ 4/);
+  await page.reload();
+  assert.match(await page.innerText("#meter"), /1 \/ 4/);
   await click("#tag .hand-help");
   await click("#handGuide .replay");
   await page.getByRole("button", { name: "Replay", exact: true }).waitFor();

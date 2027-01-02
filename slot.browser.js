@@ -153,9 +153,32 @@ try {
     assert.match(await title(), new RegExp("あと" + n + "回"));
   const ready = () => page.waitForSelector('main[aria-busy="false"]');
   await ready();
-  await snap("skills4");
-  await go();
   await snap("goal3");
+  assert.match(await page.innerText("#message"), /2×2/);
+  await go();
+  await snap("base3");
+  await go();
+  await snap("pairBlock");
+  await page.reload();
+  assert.match(await title(), /角と辺/);
+  await click("#tools button");
+  assert.match(await title(), /土台/);
+  await go(2);
+  assert.match(await title(), /スロット/);
+  await go();
+  for (const side of ["右", "左"]) {
+    assert.match(await title(), new RegExp(side));
+    await go(2);
+    assert.match(await page.innerText("#message"), /崩れた/);
+    await undo();
+    assert.match(await page.innerText("#meter"), /1 \/ 4/);
+    await go(3);
+    assert.match(await title(), /白十字が戻った/);
+    await snap("practice" + side);
+    await go();
+  }
+  await ready();
+  await snap("skills4");
   await go();
   await snap("first3");
   await remaining(1);

@@ -10,8 +10,10 @@ import {
 import { planStep, planSlot } from "./engine/solver.js";
 
 export const lessons = [
-  "skills",
   "goal",
+  "rightPractice",
+  "leftPractice",
+  "skills",
   "insert",
   "pair",
   "corner",
@@ -78,7 +80,21 @@ export function slotReferences(cube) {
   ];
 }
 export const countSlots = (c) => workSlots(c).filter((s) => s.solved).length;
+// Track the same physical pieces while a side column is turned.
+export const crossPieces = (c) =>
+  [..."DFRBL"].map((f) => c.center(f)).concat(D_EDGES.map((p) => c.piece(p)));
 export function slotPlan(kind, cross, target) {
+  if (kind === "rightPractice" || kind === "leftPractice") {
+    const initial = cross ?? ready;
+    const right = kind === "rightPractice";
+    const moves = (right ? IS : MIRIS).map((token, j) => ({
+      token,
+      j,
+      side: right ? "right" : "left",
+      rule: "protect-cross",
+    }));
+    return { initial, moves };
+  }
   if (kind === "recap") return slotPlan("corner");
   if (kind === "exceptions" || kind === "goal") {
     return { initial: redFront, moves: [] };

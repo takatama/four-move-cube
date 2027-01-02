@@ -119,6 +119,8 @@ async function through() {
     requestAnimationFrame(checkCelebration);
   });
   const seen = new Set();
+  let cross,
+    resumed = false;
   for (let i = 0; i < 200; i++) {
     await page.waitForSelector(
       'main[aria-busy="false"],main:not([aria-busy])',
@@ -137,8 +139,8 @@ async function through() {
         );
       const text = buttons.map((b) => b.textContent).join(" ");
       if (title === "All six sides!") return { title, tag, done: true };
-      if (title === "Colors on one corner?") buttons[2].click();
-      else if (q("[data-search]")) {
+      const cube = JSON.parse(localStorage["four.quest.v1"]).cube;
+      if (q("[data-search]")) {
         if (/^[^0-9]*[24] \/ 4/.test(q("#meter").textContent))
           q("[data-confirm]").click();
         else buttons[0].click();
@@ -155,13 +157,20 @@ async function through() {
       } else if (q("#toast").textContent.includes("right set"))
         q("[data-side=right]")?.click();
       else buttons[0]?.click();
-      return { title, card, tag, text };
+      return { title, card, tag, text, cube };
     });
+    if (state.title === "White cross complete!") cross = state.cube;
+    if (state.title === "Pick your first slot") {
+      assert(cross);
+      assert.equal(state.cube, cross);
+      resumed = true;
+    }
     if (process.env.TRACE) console.log(i, state.title, state.text);
     await snap("full quest " + i);
     const num = state.tag.match(/0[1-8]/)?.[0];
     if (num) seen.add(num);
     if (state.done) {
+      assert(resumed);
       assert.equal(seen.size, 8);
       assert.equal(
         await page.evaluate(() => Boolean(window.celebrationOverflow)),
