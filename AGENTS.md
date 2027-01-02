@@ -1,10 +1,16 @@
 # four-move-cube の作業手順
 
+## ディレクトリ構成
+
+- `pages/` はビルド元の HTML と CSS、`src/` は画面と解法のソース、`audio/` は収録音声を置く。
+- `scripts/` はビルド・配信検査・書き出し、`tests/` はテストを置く。npm コマンドはリポジトリルートで実行する。
+- `web/` はコミットする配信用 HTML、`dist/` はローカルの生成物を置く。
+
 ## 検証
 
 - 教材の変更は `CHARTER.md` に従う。日英両方の画面を確認する。
 - ソース変更後は `npm run build:local` で再生成し、配信用の `web/` を変更と一緒にコミットする。
-- 完了前に `npm test`、`npm run build:local`、`npm run test:quest`、`npm run test:product` を実行する。
+- 完了前に `npm test`、`npm run verify`、`npm run build:local`、`npm run browser`、`npm run test:mobile`、`npm run test:quest`、`npm run test:product` を実行する。
 
 ## Cloudflare の PR プレビュー
 

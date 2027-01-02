@@ -76,12 +76,6 @@ export function wording(p) {
     p.kind
   ];
 }
-export function angle(p) {
-  if (p.kind === "corner") return [0.18, p.face === "U" ? 1.23 : -1.23];
-  if (p.token === "F2") return [0, 0];
-  const left = p.face === "L" || p.token === "R";
-  return [left ? -0.59 : 0.59, 0.49];
-}
 export function trace(p) {
   const { point, normal } = at(p.from, p.face),
     { axis, turns } = moveGeometry(p.token);

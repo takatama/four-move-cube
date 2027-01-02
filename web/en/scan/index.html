@@ -562,19 +562,21 @@ body[data-page] {
   flex: none;
   display: flex;
   align-items: center;
-  gap: clamp(9px, 3vw, 28px);
+  gap: clamp(10px, 3vw, 28px);
+  white-space: nowrap;
   max-width: 1120px;
   width: 94%;
   margin: auto auto 0;
   font:
-    500 clamp(11px, 2.8vw, 13px) Inter,
+    500 clamp(13px, 2.8vw, 14px) Inter,
     system-ui,
     sans-serif;
   letter-spacing: 0.02em;
   border-bottom: 1px solid #ffffff15;
 }
 .sitebar a {
-  padding: 10px 0;
+  display: inline-block;
+  padding: 10px 2px;
   color: #c3c3c3;
   text-decoration: none;
 }
@@ -1055,9 +1057,6 @@ body[data-page="trailer"] {
     margin-bottom: 1px;
   }
 }
-[data-page="learn"] header {
-  display: none;
-}
 :is([data-page="learn"], [data-page="practice"]) {
   --green: var(--ice);
   accent-color: var(--gold);
@@ -1083,7 +1082,7 @@ body[data-page="trailer"] {
 [data-page="practice"] :is(p, footer, #counter, #save, .brand span, .bottom) {
   color: #c1bcb6;
 }
-[data-page="learn"] :is(nav i, #chapter, header a),
+[data-page="learn"] :is(nav i, #chapter),
 [data-page="practice"] :is(#tag, .over, .panel .over),
 .sitebar a[aria-current] {
   color: var(--gold);
@@ -1338,21 +1337,8 @@ body[data-page] :is(.font-serif-jp, h1, h2, .brand) {
     height: calc(100svh - 145px);
   }
 }
-.sitebar {
-  gap: clamp(5px, 2vw, 22px);
-  white-space: nowrap;
-}
-[data-page="trailer"] .sitebar {
-  gap: min(2vw, 10px);
-}
-@media (max-width: 360px) {
-  .sitebar {
-    font-size: 10.5px;
-    letter-spacing: 0;
-  }
-}
 </style></head>
-  <body data-page="scan"><div class="sitebar"><a href="../">Try it</a><a href="../learn/">Learn</a><a href="../quest/">Quest</a><a href="../practice/">Practice</a><a aria-current="page" href="../scan/">Scan</a><span><a data-lang="ja" lang="ja" href="../../ja/scan/">JA</a> / <a data-lang="en" lang="en" aria-current="true" href="../../en/scan/">EN</a></span></div>
+  <body data-page="scan"><div class="sitebar" role="navigation" aria-label="Site navigation"><a href="../">Try</a><a href="../quest/">Quest</a><a href="../learn/">Learn</a><a aria-current="page" href="../scan/">Scan</a><span><a data-lang="ja" lang="ja" href="../../ja/scan/">JA</a> / <a data-lang="en" lang="en" aria-current="true" href="../../en/scan/">EN</a></span></div>
     <div id="toastContainer" role="status"></div>
     <main id="scanner">
       <section id="capture">

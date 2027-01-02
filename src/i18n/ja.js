@@ -160,7 +160,6 @@ export const ui = {
   learn: [
     "４手メソッド ｜ あこがれの６面完成へ",
     "４手メソッド",
-    "手元のキューブで練習 ↗",
     "回転する３×３キューブ",
     "再生位置",
     "前の場面",
@@ -370,5 +369,3 @@ export const ui = {
     "よけなかったら",
   ],
 };
-export { titles as chapters } from "../lesson.js";
-export { goals, asides, script as lessons, recordings } from "../script.js";

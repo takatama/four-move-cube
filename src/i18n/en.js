@@ -160,7 +160,6 @@ export const ui = {
   learn: [
     "Four Moves at a Time — Learn",
     "Four Moves at a Time",
-    "Practice with your cube ↗",
     "Animated 3×3 cube",
     "Seek",
     "Previous scene",
